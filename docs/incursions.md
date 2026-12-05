@@ -23,6 +23,11 @@ command; the automatic schedule, tiers and story chains from the design doc come
 Raid explosions and mob griefing can damage builds, including loose Create blocks, but never blocks
 that belong to an Aeronautics/Sable ship or other physics build.
 
+Rifts pick the flattest dry spot they can find near a player, and raid mobs never spawn in water.
+When a countdown starts, everyone within 160 blocks hears a raid horn, plus a bell 10 seconds before
+the rift opens. Background music stops during raids and inside dungeons. To play your own tracks
+there, see [incursions-music.md](incursions-music.md).
+
 ## Commands (ops only)
 
 | Command | What it does |

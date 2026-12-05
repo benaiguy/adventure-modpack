@@ -23,6 +23,10 @@ public final class Incursions {
         NeoForge.EVENT_BUS.addListener(IncursionCommand::onRegisterCommands);
         GriefGuard.registerEvents(NeoForge.EVENT_BUS);
         IncursionEvents.register(NeoForge.EVENT_BUS);
+        modBus.addListener(net.adventurepack.incursions.network.IncursionNetwork::onRegisterPayloads);
+        if (net.neoforged.fml.loading.FMLEnvironment.dist == net.neoforged.api.distmarker.Dist.CLIENT) {
+            net.adventurepack.incursions.client.IncursionClient.register(NeoForge.EVENT_BUS);
+        }
     }
 
     public static ResourceLocation id(String path) {

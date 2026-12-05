@@ -188,6 +188,34 @@ public final class IncursionGameTests {
         helper.succeed();
     }
 
+    /** Water counts against a rift site, and wave mobs aren't placed in it. */
+    @GameTest(template = PLATFORM, timeoutTicks = 400)
+    public static void riftsAvoidWater(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        for (int x = 0; x < 16; x++) {
+            for (int z = 0; z < 16; z++) {
+                if (x < 4 || x > 12 || z < 7 || z > 10) helper.setBlock(new BlockPos(x, 1, z), Blocks.WATER);
+            }
+        }
+        BlockPos wet = helper.absolutePos(new BlockPos(1, 1, 1));
+        BlockPos dry = helper.absolutePos(new BlockPos(8, 1, 8));
+        helper.assertTrue(!IncursionManager.isDryLand(level, wet.getX(), wet.getZ()), "water column counted as dry");
+        helper.assertTrue(IncursionManager.isDryLand(level, dry.getX(), dry.getZ()), "stone column counted as wet");
+        helper.assertTrue(IncursionManager.siteScore(level, wet) >= 1000, "site on water not penalised");
+        // Portal in the dry middle; spawn radius 3 reaches the water ring, but mobs must land on stone.
+        Incursion inc = IncursionManager.start(level, QUICK, helper.absolutePos(new BlockPos(6, 1, 8)), true);
+        helper.startSequence()
+                .thenWaitUntil(() -> helper.assertTrue(!inc.mobs.isEmpty(), "wave not spawned"))
+                .thenExecute(() -> {
+                    for (UUID u : inc.mobs) {
+                        Entity e = level.getEntity(u);
+                        helper.assertTrue(e != null && !e.isInWater(), "raid mob spawned in water");
+                    }
+                    IncursionManager.forceEnd(level.getServer(), inc, "cancel");
+                })
+                .thenSucceed();
+    }
+
     @GameTest(template = PLATFORM)
     public static void sableFallbackIsSafeWithoutSable(GameTestHelper helper) {
         String impl = SableCompat.implementationName();

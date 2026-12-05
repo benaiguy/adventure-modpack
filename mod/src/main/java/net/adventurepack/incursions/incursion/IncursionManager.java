@@ -119,23 +119,68 @@ public final class IncursionManager {
         return new BlockPos(pos.getX(), y, pos.getZ());
     }
 
-    /** A spot 20 to 32 blocks from the player, on the surface. */
+    /** True if the surface at this column is solid ground, not water or lava. */
+    public static boolean isDryLand(ServerLevel level, int x, int z) {
+        int y = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z);
+        BlockPos ground = new BlockPos(x, y - 1, z);
+        return level.getFluidState(ground).isEmpty() && level.getFluidState(ground.above()).isEmpty();
+    }
+
+    /**
+     * How bad a spot is for a rift: water or lava around it, and uneven ground, within the raid's
+     * fighting area (radius {@link #SITE_CHECK_RADIUS}). Lower is better; 0 is flat dry land.
+     */
+    public static int siteScore(ServerLevel level, BlockPos column) {
+        int baseY = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, column.getX(), column.getZ());
+        int score = isDryLand(level, column.getX(), column.getZ()) ? 0 : 1000;
+        for (int dx = -SITE_CHECK_RADIUS; dx <= SITE_CHECK_RADIUS; dx += 2) {
+            for (int dz = -SITE_CHECK_RADIUS; dz <= SITE_CHECK_RADIUS; dz += 2) {
+                int x = column.getX() + dx;
+                int z = column.getZ() + dz;
+                if (!isDryLand(level, x, z)) score += 25;
+                int dy = Math.abs(level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z) - baseY);
+                score += dy <= 1 ? 0 : dy * dy;
+            }
+        }
+        return score;
+    }
+
+    public static final int SITE_CHECK_RADIUS = 8;
+
+    /**
+     * The flattest dry spot among candidates {@code minDist} to {@code maxDist} blocks from
+     * {@code around}, on the surface.
+     */
+    public static BlockPos findRiftSite(ServerLevel level, BlockPos around, int minDist, int maxDist) {
+        RandomSource random = level.getRandom();
+        BlockPos best = null;
+        int bestScore = Integer.MAX_VALUE;
+        for (int i = 0; i < 48 && bestScore > 0; i++) {
+            double angle = random.nextDouble() * Math.PI * 2;
+            double dist = minDist + random.nextDouble() * Math.max(0, maxDist - minDist);
+            BlockPos column = BlockPos.containing(around.getX() + Math.cos(angle) * dist, around.getY(), around.getZ() + Math.sin(angle) * dist);
+            int score = siteScore(level, column);
+            if (score < bestScore) {
+                bestScore = score;
+                best = column;
+            }
+        }
+        return surface(level, best == null ? around : best);
+    }
+
+    /** A flat, dry spot 16 to 40 blocks from the player. */
     public static BlockPos nearPlayer(ServerPlayer player) {
-        RandomSource random = player.getRandom();
-        double angle = random.nextDouble() * Math.PI * 2;
-        double dist = 20 + random.nextDouble() * 12;
-        BlockPos column = BlockPos.containing(player.getX() + Math.cos(angle) * dist, player.getY(), player.getZ() + Math.sin(angle) * dist);
-        return surface(player.serverLevel(), column);
+        return findRiftSite(player.serverLevel(), player.blockPosition(), 16, 40);
     }
 
     /**
      * Opens a rift for {@code raidId}. With {@code exact} the frame's bottom-left corner goes exactly at
-     * {@code pos}; otherwise at the surface of that column.
+     * {@code pos}; otherwise at the flattest dry spot within 12 blocks of it.
      */
     public static Incursion start(ServerLevel level, ResourceLocation raidId, BlockPos pos, boolean exact) {
         RaidDefinition def = IncursionContent.raid(raidId)
                 .orElseThrow(() -> new IllegalArgumentException("Unknown raid " + raidId));
-        BlockPos origin = exact ? pos : surface(level, pos);
+        BlockPos origin = exact ? pos : findRiftSite(level, pos, 0, 12);
         IncursionSavedData data = data(level.getServer());
         Incursion inc = new Incursion(data.nextId++, raidId, level.dimension(), origin);
         data.incursions.add(inc);
@@ -146,7 +191,7 @@ public final class IncursionManager {
         inc.phaseTicks = 0;
         Incursions.LOGGER.info("Incursions: #{} {} opening at {} in {}", inc.id, raidId, origin, level.dimension().location());
 
-        level.playSound(null, origin, SoundEvents.ELDER_GUARDIAN_CURSE, SoundSource.HOSTILE, 1.0F, 0.6F);
+        alarm(level, origin);
         Component title = Component.literal(def.warningTitle().orElse("A rift is tearing open")).withStyle(ChatFormatting.DARK_PURPLE);
         Component sub = Component.literal(def.name()).withStyle(ChatFormatting.LIGHT_PURPLE);
         for (ServerPlayer p : playersNear(level, origin)) {
@@ -178,6 +223,9 @@ public final class IncursionManager {
         if (server.getTickCount() % 40 == 0) {
             checkPlayersOutsideRift(server);
         }
+        if (server.getTickCount() % 20 == 0) {
+            net.adventurepack.incursions.network.IncursionNetwork.syncMusic(server);
+        }
     }
 
     public static void tickIncursion(ServerLevel level, Incursion inc) {
@@ -193,6 +241,14 @@ public final class IncursionManager {
                 if (inc.phaseTicks % 10 == 0) {
                     level.sendParticles(ParticleTypes.PORTAL, inc.origin.getX() + 2.0, inc.origin.getY() + 2.5, inc.origin.getZ() + 0.5,
                             40, 1.2, 1.8, 0.4, 0.6);
+                }
+                if (left == 200 && total > 400) {
+                    // Ten seconds to go.
+                    for (ServerPlayer p : playersNear(level, inc.origin)) {
+                        p.playNotifySound(SoundEvents.BELL_BLOCK, SoundSource.HOSTILE, 1.0F, 0.6F);
+                        p.connection.send(new ClientboundSetActionBarTextPacket(
+                                Component.literal("The rift opens in 10 seconds!").withStyle(ChatFormatting.RED)));
+                    }
                 }
                 if (inc.phaseTicks >= total) {
                     startRaid(level, inc, def);
@@ -210,6 +266,7 @@ public final class IncursionManager {
                 if (inc.phaseTicks >= total) {
                     inc.phase = Phase.WARNING;
                     inc.phaseTicks = 0;
+                    alarm(level, inc.origin);
                     for (ServerPlayer p : playersNear(level, inc.origin)) {
                         title(p, Component.literal("The rift surges again").withStyle(ChatFormatting.DARK_PURPLE),
                                 Component.literal(def.name()).withStyle(ChatFormatting.LIGHT_PURPLE));
@@ -241,6 +298,9 @@ public final class IncursionManager {
         }
         inc.waveDelay = Math.max(1, def.waves().get(0).delaySeconds() * 20);
         level.playSound(null, inc.origin, SoundEvents.END_PORTAL_SPAWN, SoundSource.HOSTILE, 1.0F, 0.8F);
+        for (ServerPlayer p : playersNear(level, inc.origin)) {
+            p.playNotifySound(SoundEvents.END_PORTAL_SPAWN, SoundSource.HOSTILE, 0.8F, 0.8F);
+        }
         for (ServerPlayer p : playersNear(level, inc.origin)) {
             title(p, Component.literal("The rift tears open!").withStyle(ChatFormatting.DARK_RED),
                     Component.literal("Hold the line").withStyle(ChatFormatting.RED));
@@ -309,17 +369,23 @@ public final class IncursionManager {
         for (SpawnEntry entry : wave.spawns()) {
             int n = entry.countFor(players);
             for (int i = 0; i < n; i++) {
-                double x = cx;
-                double z = cz + 2;
-                for (int attempt = 0; attempt < 12; attempt++) {
+                // Fallback: just in front of the rift.
+                int bx = inc.origin.getX() + 2;
+                int bz = inc.origin.getZ() + 2;
+                for (int attempt = 0; attempt < 24; attempt++) {
                     double angle = random.nextDouble() * Math.PI * 2;
                     double r = radius * (0.4 + 0.6 * random.nextDouble());
-                    x = cx + Math.cos(angle) * r;
-                    z = cz + Math.sin(angle) * r;
-                    if (Math.abs(x - cx) > 2.5 || Math.abs(z - cz) > 1.5) break;
+                    double x = cx + Math.cos(angle) * r;
+                    double z = cz + Math.sin(angle) * r;
+                    if (Math.abs(x - cx) <= 2.5 && Math.abs(z - cz) <= 1.5) continue; // inside the frame
+                    int tx = Mth.floor(x);
+                    int tz = Mth.floor(z);
+                    int ty = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, tx, tz);
+                    if (Math.abs(ty - inc.origin.getY()) > 8 || !isDryLand(level, tx, tz)) continue;
+                    bx = tx;
+                    bz = tz;
+                    break;
                 }
-                int bx = Mth.floor(x);
-                int bz = Mth.floor(z);
                 int y = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, bx, bz);
                 if (Math.abs(y - inc.origin.getY()) > 16) y = inc.origin.getY();
                 Entity e = IncursionMobs.spawn(level, entry, bx + 0.5, y, bz + 0.5, IncursionMobs.RAID_TAG, inc.id);
@@ -763,6 +829,14 @@ public final class IncursionManager {
         player.connection.send(new ClientboundSetTitlesAnimationPacket(10, 60, 20));
         player.connection.send(new ClientboundSetSubtitleTextPacket(subtitle));
         player.connection.send(new ClientboundSetTitleTextPacket(title));
+    }
+
+    /** The countdown alarm: a raid horn every nearby player hears wherever they stand. */
+    private static void alarm(ServerLevel level, BlockPos origin) {
+        level.playSound(null, origin, SoundEvents.ELDER_GUARDIAN_CURSE, SoundSource.HOSTILE, 1.0F, 0.6F);
+        for (ServerPlayer p : playersNear(level, origin)) {
+            p.playNotifySound(SoundEvents.RAID_HORN.value(), SoundSource.HOSTILE, 1.0F, 1.0F);
+        }
     }
 
     static void broadcast(MinecraftServer server, Component message) {
