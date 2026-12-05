@@ -90,6 +90,9 @@ if grep -nE 'Mod loading has failed|Failed to load mod|ModLoadingException|Missi
 fi
 
 grep -E '\]: Done \(' server.log || true
+# Non-fatal: list logged errors so they show up in the job log.
+echo "--- $(grep -c '/ERROR\]' server.log || true) ERROR lines in server.log (non-fatal) ---"
+grep '/ERROR\]' server.log | cut -c1-300 | sort | uniq -c | sort -rn | head -40 || true
 if [[ $problems -ne 0 ]]; then
   echo "--- last 150 lines of server.log ---"; tail -150 server.log
   exit 1
