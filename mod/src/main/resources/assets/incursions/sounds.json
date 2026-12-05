@@ -1,0 +1,50 @@
+{
+  "music.raid_countdown": {
+    "sounds": [
+      {
+        "name": "incursions:music/raid_countdown",
+        "stream": true
+      }
+    ]
+  },
+  "music.raid_combat": {
+    "sounds": [
+      {
+        "name": "incursions:music/raid_combat",
+        "stream": true
+      }
+    ]
+  },
+  "music.dungeon": {
+    "sounds": [
+      {
+        "name": "incursions:music/dungeon",
+        "stream": true
+      }
+    ]
+  },
+  "music.boss": {
+    "sounds": [
+      {
+        "name": "incursions:music/boss",
+        "stream": true
+      }
+    ]
+  },
+  "music.victory": {
+    "sounds": [
+      {
+        "name": "incursions:music/victory",
+        "stream": true
+      }
+    ]
+  },
+  "music.defeat": {
+    "sounds": [
+      {
+        "name": "incursions:music/defeat",
+        "stream": true
+      }
+    ]
+  }
+}

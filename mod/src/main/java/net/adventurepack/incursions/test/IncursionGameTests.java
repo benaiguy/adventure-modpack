@@ -164,6 +164,30 @@ public final class IncursionGameTests {
         helper.succeed();
     }
 
+    /** Even in creative mode, players can't break the heart or frame; anchors stay breakable. */
+    @GameTest(template = PLATFORM)
+    public static void riftCoreBlocksResistPlayers(GameTestHelper helper) {
+        BlockPos heart = new BlockPos(4, 1, 4);
+        BlockPos frame = new BlockPos(5, 1, 4);
+        BlockPos anchor = new BlockPos(6, 1, 4);
+        helper.setBlock(heart, ModContent.RIFT_HEART.get());
+        helper.setBlock(frame, ModContent.RIFT_FRAME.get());
+        helper.setBlock(anchor, ModContent.RIFT_ANCHOR.get());
+        ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        try {
+            player.setGameMode(GameType.CREATIVE);
+            player.gameMode.destroyBlock(helper.absolutePos(heart));
+            player.gameMode.destroyBlock(helper.absolutePos(frame));
+            player.gameMode.destroyBlock(helper.absolutePos(anchor));
+            helper.assertBlockPresent(ModContent.RIFT_HEART.get(), heart);
+            helper.assertBlockPresent(ModContent.RIFT_FRAME.get(), frame);
+            helper.assertBlockNotPresent(ModContent.RIFT_ANCHOR.get(), anchor);
+        } finally {
+            helper.getLevel().getServer().getPlayerList().remove(player);
+        }
+        helper.succeed();
+    }
+
     @GameTest(template = PLATFORM)
     public static void sableFallbackIsSafeWithoutSable(GameTestHelper helper) {
         String impl = SableCompat.implementationName();

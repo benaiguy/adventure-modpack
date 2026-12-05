@@ -27,10 +27,10 @@
     "2": {
       "block": "minecraft:dark_oak_wall_sign[facing=north]",
       "lines": [
-        "The heart beats",
-        "for the far side.",
-        "Still it, and",
-        "the door closes."
+        "When the guards",
+        "have fallen,",
+        "right-click the",
+        "heart to close it."
       ]
     }
   },
