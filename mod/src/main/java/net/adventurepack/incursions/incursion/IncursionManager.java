@@ -94,9 +94,21 @@ public final class IncursionManager {
         return list.isEmpty() ? Optional.empty() : Optional.of(list.get(list.size() - 1));
     }
 
+    /**
+     * The rift dimension. NeoForge's GameTest server doesn't load datapack dimensions, so there (and
+     * only there) dungeons use far-off plots of the overworld instead.
+     */
     @Nullable
     public static ServerLevel riftLevel(MinecraftServer server) {
-        return server.getLevel(RIFT);
+        ServerLevel rift = server.getLevel(RIFT);
+        if (rift == null && net.neoforged.neoforge.gametest.GameTestHooks.isGametestServer()) {
+            return server.overworld();
+        }
+        return rift;
+    }
+
+    public static boolean isRift(Level level) {
+        return level instanceof ServerLevel sl && sl == riftLevel(sl.getServer());
     }
 
     // ------------------------------------------------------------------ starting
@@ -581,7 +593,7 @@ public final class IncursionManager {
     public static void onHeartUsed(ServerLevel level, BlockPos pos, ServerPlayer player) {
         MinecraftServer server = level.getServer();
         for (Incursion inc : data(server).incursions) {
-            if (inc.phase != Phase.DUNGEON_OPEN || inc.dungeonId == null || !level.dimension().equals(RIFT)) continue;
+            if (inc.phase != Phase.DUNGEON_OPEN || inc.dungeonId == null || !isRift(level)) continue;
             DungeonDefinition def = IncursionContent.dungeon(inc.dungeonId).orElse(null);
             if (def == null || !pos.equals(inc.heartPos(def.heart()))) continue;
             pruneDead(level, inc.guardians);
@@ -689,7 +701,7 @@ public final class IncursionManager {
     public static void onLogin(ServerPlayer player) {
         if (!isInRun(player)) return;
         Incursion inc = runOf(player).orElse(null);
-        boolean inRift = player.level().dimension().equals(RIFT);
+        boolean inRift = isRift(player.level());
         if (inc != null && inc.phase == Phase.DUNGEON_OPEN) {
             if (inRift) inc.playersInside.add(player.getUUID());
             else clearReturn(player);
@@ -703,7 +715,7 @@ public final class IncursionManager {
     /** Anyone who left the rift some other way (a command, a mod's teleport) gets their game mode back. */
     private static void checkPlayersOutsideRift(MinecraftServer server) {
         for (ServerPlayer p : server.getPlayerList().getPlayers()) {
-            if (p.isAlive() && isInRun(p) && !p.level().dimension().equals(RIFT) && !PENDING_SEND_BACK.contains(p.getUUID())) {
+            if (p.isAlive() && isInRun(p) && !isRift(p.level()) && !PENDING_SEND_BACK.contains(p.getUUID())) {
                 clearReturn(p);
             }
         }

@@ -23,6 +23,7 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.monster.Zombie;
 import net.minecraft.world.level.GameType;
+import net.minecraft.world.level.Explosion;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
 import net.neoforged.neoforge.gametest.GameTestHolder;
@@ -137,15 +138,23 @@ public final class IncursionGameTests {
         BlockPos absProtected = helper.absolutePos(protectedPos);
         Runnable remove = GriefGuard.addProtector((lvl, pos) -> lvl == level && pos.equals(absProtected));
         try {
-            Zombie zombie = helper.spawn(EntityType.ZOMBIE, center.above(3));
-            zombie.addTag(IncursionMobs.RAID_TAG);
             BlockPos c = helper.absolutePos(center);
-            level.explode(zombie, c.getX() + 0.5, c.getY() + 0.5, c.getZ() + 0.5, 3.0F, Level.ExplosionInteraction.TNT);
+            Zombie raider = helper.spawn(EntityType.ZOMBIE, center.above(3));
+            raider.addTag(IncursionMobs.RAID_TAG);
+            Explosion raidBlast = new Explosion(level, raider, c.getX() + 0.5, c.getY() + 0.5, c.getZ() + 0.5, 3.0F, false, Explosion.BlockInteraction.DESTROY);
+            raidBlast.explode(); // computes the blast and fires ExplosionEvent.Detonate
+            helper.assertTrue(GriefGuard.isCausedByIncursion(raidBlast), "raid blast not recognised");
+            helper.assertTrue(raidBlast.getToBlow().contains(helper.absolutePos(ordinaryPos)),
+                    "ordinary block not in raid blast (" + raidBlast.getToBlow().size() + " blocks)");
+            helper.assertTrue(!raidBlast.getToBlow().contains(absProtected), "protected block in raid blast");
+
+            Zombie bystander = helper.spawn(EntityType.ZOMBIE, center.above(4));
+            Explosion otherBlast = new Explosion(level, bystander, c.getX() + 0.5, c.getY() + 0.5, c.getZ() + 0.5, 3.0F, false, Explosion.BlockInteraction.DESTROY);
+            otherBlast.explode();
+            helper.assertTrue(otherBlast.getToBlow().contains(absProtected), "non-raid blast was filtered");
         } finally {
             remove.run();
         }
-        helper.assertBlockPresent(Blocks.DIRT, protectedPos);
-        helper.assertBlockNotPresent(Blocks.DIRT, ordinaryPos);
         helper.succeed();
     }
 
@@ -178,7 +187,7 @@ public final class IncursionGameTests {
                 })
                 .thenWaitUntil(() -> {
                     ServerPlayer player = playerRef.get();
-                    helper.assertTrue(player.level().dimension().equals(IncursionManager.RIFT), "player not in rift");
+                    helper.assertTrue(IncursionManager.isRift(player.level()) && IncursionManager.isInRun(player), "player not in the dungeon");
                     helper.assertTrue(player.gameMode.getGameModeForPlayer() == GameType.ADVENTURE, "not adventure mode");
                 })
                 .thenExecute(() -> {
@@ -198,7 +207,8 @@ public final class IncursionGameTests {
                     ServerLevel rift = IncursionManager.riftLevel(level.getServer());
                     IncursionManager.onHeartUsed(rift, inc.heartPos(def.heart()), player);
                     helper.assertTrue(inc.phase == Phase.CLOSED, "heart did not close the rift, phase " + inc.phase);
-                    helper.assertTrue(player.level().dimension().equals(level.dimension()), "player not sent home");
+                    helper.assertTrue(player.level() == level && player.distanceToSqr(inc.origin.getX(), inc.origin.getY(), inc.origin.getZ()) < 100
+                            && !IncursionManager.isInRun(player), "player not sent home");
                     helper.assertTrue(player.gameMode.getGameModeForPlayer() == GameType.SURVIVAL, "game mode not restored");
                     helper.assertTrue(player.getInventory().countItem(ModContent.RIFT_SHARD.get()) > 0, "no reward");
                     helper.assertBlockNotPresent(ModContent.RIFT_PORTAL.get(), PORTAL.offset(1, 1, 0));
