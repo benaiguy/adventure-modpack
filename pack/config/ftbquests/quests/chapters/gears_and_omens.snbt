@@ -1,0 +1,405 @@
+{
+	default_hide_dependency_lines: false
+	default_quest_shape: ""
+	filename: "gears_and_omens"
+	group: ""
+	hide_quest_until_deps_complete: true
+	icon: {
+		count: 1
+		id: "create:cogwheel"
+	}
+	id: "3E4E8CB15CC4A400"
+	order_index: 0
+	quest_links: [ ]
+	quests: [
+		{
+			icon: {
+				count: 1
+				id: "minecraft:white_banner"
+			}
+			id: "0E2B7E718295BF5B"
+			rewards: [
+				{
+					count: 8
+					id: "3A142B99FC5B1326"
+					item: {
+						count: 1
+						id: "minecraft:bread"
+					}
+					type: "item"
+				}
+			]
+			shape: "gear"
+			size: 1.5d
+			tasks: [
+				{
+					id: "1CA7145A302E3A79"
+					type: "checkmark"
+				}
+			]
+			x: 0.0d
+			y: 0.0d
+		}
+		{
+			dependencies: [
+				"0E2B7E718295BF5B"
+			]
+			icon: {
+				count: 1
+				id: "minecraft:paper"
+			}
+			id: "236E783531B92808"
+			rewards: [
+				{
+					count: 16
+					id: "493AC6AFC49C2EA3"
+					item: {
+						count: 1
+						id: "minecraft:torch"
+					}
+					type: "item"
+				}
+			]
+			tasks: [
+				{
+					id: "535C3A8B0EFDA6EC"
+					type: "checkmark"
+				}
+			]
+			x: 2.0d
+			y: 0.0d
+		}
+		{
+			dependencies: [
+				"236E783531B92808"
+			]
+			icon: {
+				count: 1
+				id: "minecraft:furnace"
+			}
+			id: "446C75BF66220E6B"
+			rewards: [
+				{
+					count: 8
+					id: "5CAE99ED4B8F2232"
+					item: {
+						count: 1
+						id: "minecraft:cooked_mutton"
+					}
+					type: "item"
+				}
+				{
+					id: "1615FFCA2C26795C"
+					type: "xp"
+					xp: 50
+				}
+			]
+			tasks: [
+				{
+					count: 1L
+					id: "507EE999A4D7B2DF"
+					item: {
+						count: 1
+						id: "minecraft:furnace"
+					}
+					type: "item"
+				}
+				{
+					count: 1L
+					id: "2360D4F8D0AAE90E"
+					item: {
+						count: 1
+						id: "minecraft:chest"
+					}
+					type: "item"
+				}
+			]
+			x: 4.0d
+			y: -1.0d
+		}
+		{
+			dependencies: [
+				"236E783531B92808"
+			]
+			icon: {
+				count: 1
+				id: "minecraft:iron_ingot"
+			}
+			id: "47CC573E16BB7BED"
+			rewards: [
+				{
+					count: 1
+					id: "0AEDB56057C6FB83"
+					item: {
+						count: 1
+						id: "minecraft:bucket"
+					}
+					type: "item"
+				}
+				{
+					id: "7D6B53D4713AB4B0"
+					type: "xp"
+					xp: 100
+				}
+			]
+			tasks: [
+				{
+					count: 16L
+					id: "49637AA1E0609B9A"
+					item: {
+						count: 1
+						id: "minecraft:iron_ingot"
+					}
+					type: "item"
+				}
+			]
+			x: 4.0d
+			y: 1.0d
+		}
+		{
+			dependencies: [
+				"446C75BF66220E6B"
+			]
+			icon: {
+				count: 1
+				id: "create:andesite_alloy"
+			}
+			id: "30662C145BCB586F"
+			rewards: [
+				{
+					count: 8
+					id: "6B0F4A52B06EE651"
+					item: {
+						count: 1
+						id: "create:cogwheel"
+					}
+					type: "item"
+				}
+			]
+			tasks: [
+				{
+					count: 16L
+					id: "5F487FA3A01C4666"
+					item: {
+						count: 1
+						id: "create:andesite_alloy"
+					}
+					type: "item"
+				}
+			]
+			x: 6.0d
+			y: -1.0d
+		}
+		{
+			dependencies: [
+				"30662C145BCB586F"
+			]
+			icon: {
+				count: 1
+				id: "create:water_wheel"
+			}
+			id: "247AC9177FFDAF94"
+			rewards: [
+				{
+					count: 16
+					id: "14DA1B92B357807C"
+					item: {
+						count: 1
+						id: "create:shaft"
+					}
+					type: "item"
+				}
+			]
+			tasks: [
+				{
+					count: 1L
+					id: "3829230B253D74A9"
+					item: {
+						count: 1
+						id: "create:water_wheel"
+					}
+					type: "item"
+				}
+			]
+			x: 8.0d
+			y: -1.0d
+		}
+		{
+			dependencies: [
+				"247AC9177FFDAF94"
+				"47CC573E16BB7BED"
+			]
+			icon: {
+				count: 1
+				id: "create:mechanical_press"
+			}
+			id: "662542BBFB6AD4EA"
+			rewards: [
+				{
+					count: 8
+					id: "498E0C51B3F91A45"
+					item: {
+						count: 1
+						id: "create:iron_sheet"
+					}
+					type: "item"
+				}
+				{
+					id: "1F697F0D24F300C3"
+					type: "xp"
+					xp: 100
+				}
+			]
+			tasks: [
+				{
+					count: 1L
+					id: "2E8ABE70DD5C20CF"
+					item: {
+						count: 1
+						id: "create:mechanical_press"
+					}
+					type: "item"
+				}
+			]
+			x: 8.0d
+			y: 1.0d
+		}
+		{
+			dependencies: [
+				"662542BBFB6AD4EA"
+			]
+			icon: {
+				count: 1
+				id: "create:goggles"
+			}
+			id: "6AFCE0420A774511"
+			rewards: [
+				{
+					id: "6139270C6227C3FA"
+					type: "xp"
+					xp: 150
+				}
+			]
+			tasks: [
+				{
+					count: 1L
+					id: "4940EA2A4A07195C"
+					item: {
+						count: 1
+						id: "create:goggles"
+					}
+					type: "item"
+				}
+			]
+			x: 10.0d
+			y: 0.0d
+		}
+		{
+			dependencies: [
+				"6AFCE0420A774511"
+			]
+			icon: {
+				count: 1
+				id: "minecraft:sculk_sensor"
+			}
+			id: "56D190765EBE3965"
+			rewards: [
+				{
+					id: "137A52D9526F11F4"
+					type: "xp"
+					xp: 100
+				}
+			]
+			tasks: [
+				{
+					id: "4A35C6DC1ADB203E"
+					type: "checkmark"
+				}
+			]
+			x: 12.0d
+			y: 0.0d
+		}
+		{
+			dependencies: [
+				"56D190765EBE3965"
+				"47CC573E16BB7BED"
+			]
+			icon: {
+				count: 1
+				id: "minecraft:shield"
+			}
+			id: "4CFCC9D78CE725DD"
+			rewards: [
+				{
+					count: 1
+					id: "7C38F54F3E712190"
+					item: {
+						count: 1
+						id: "minecraft:golden_apple"
+					}
+					type: "item"
+				}
+				{
+					count: 16
+					id: "4865832D3F2288C4"
+					item: {
+						count: 1
+						id: "minecraft:arrow"
+					}
+					type: "item"
+				}
+			]
+			tasks: [
+				{
+					count: 1L
+					id: "7BB449B2C2AD4AA0"
+					item: {
+						count: 1
+						id: "minecraft:shield"
+					}
+					type: "item"
+				}
+				{
+					count: 1L
+					id: "11FB4EF6AD334C57"
+					item: {
+						count: 1
+						id: "minecraft:iron_chestplate"
+					}
+					type: "item"
+				}
+			]
+			x: 14.0d
+			y: 0.0d
+		}
+		{
+			dependencies: [
+				"4CFCC9D78CE725DD"
+			]
+			icon: {
+				count: 1
+				id: "incursions:rift_stone"
+			}
+			id: "2B9FE5E3C52E68B1"
+			rewards: [
+				{
+					command: "/incursion story trigger first_breach incursions:first_breach"
+					id: "0D4A59D4340DA03E"
+					permission_level: 2
+					team_reward: true
+					type: "command"
+				}
+			]
+			shape: "gear"
+			size: 1.5d
+			tasks: [
+				{
+					id: "6B905C3C64853BFC"
+					type: "checkmark"
+				}
+			]
+			x: 16.0d
+			y: 0.0d
+		}
+	]
+}

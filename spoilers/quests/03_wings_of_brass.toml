@@ -1,0 +1,147 @@
+# Chapter 3. Brass, precision mechanisms and the first Aeronautics flight.
+# Ends on a teaser for the next chapter (to be written as new rifts and bosses arrive).
+
+[chapter]
+id = "wings_of_brass"
+title = "3. Wings of Brass"
+subtitle = ["The Makers never walked between their cities."]
+icon = "create:propeller"
+order = 2
+hide_until_deps_complete = true
+
+[[quest]]
+id = "the_makers_flew"
+title = "The Makers Flew"
+subtitle = "A new page"
+icon = "minecraft:feather"
+x = 0.0
+y = 0.0
+deps = ["they_will_return"]
+desc = '''
+&o"The Makers did not walk between their cities. They flew, in great ships of brass and canvas.
+
+&oAs the Host grows bolder, its rifts will open further from your home. One day they will open somewhere you cannot walk to. You will need wings, and a crew."
+'''
+[[quest.task]]
+type = "checkmark"
+title = "Then we'll fly"
+[[quest.reward]]
+xp = 100
+
+[[quest]]
+id = "brass_ambitions"
+title = "Brass Ambitions"
+subtitle = "Copper and zinc, mixed with heat"
+icon = "create:brass_ingot"
+x = 2.0
+y = 0.0
+deps = ["the_makers_flew"]
+desc = '''
+Brass is made by mixing copper and zinc in a &6Mechanical Mixer&r over a heated &6Basin&r (a Blaze Burner underneath does the heating). Zinc ore is found deep underground.
+'''
+[[quest.task]]
+item = "create:brass_ingot"
+count = 16
+[[quest.reward]]
+item = "create:electron_tube"
+count = 4
+[[quest.reward]]
+xp = 150
+
+[[quest]]
+id = "precision_work"
+title = "Precision Work"
+subtitle = "The heart of fine machines"
+icon = "create:precision_mechanism"
+x = 4.0
+y = -1.0
+deps = ["brass_ambitions"]
+desc = '''
+&6Precision Mechanisms&r are built in steps on a belt or by hand: gold sheet, then cogs, then buttons, then iron nuggets, repeated. Use the recipe viewer (EMI) to follow along.
+'''
+[[quest.task]]
+item = "create:precision_mechanism"
+count = 2
+[[quest.reward]]
+xp = 200
+
+[[quest]]
+id = "spin_up"
+title = "Spin Up"
+subtitle = "Something to push the air"
+icon = "create:propeller"
+x = 4.0
+y = 1.0
+deps = ["brass_ambitions"]
+desc = '''
+Propellers move air, and air moves ships. Make a few.
+'''
+[[quest.task]]
+item = "create:propeller"
+count = 4
+[[quest.reward]]
+xp = 100
+
+[[quest]]
+id = "lift_off"
+title = "Lift Off"
+subtitle = "Your first flight"
+icon = "minecraft:elytra"
+x = 6.0
+y = 0.0
+shape = "gear"
+size = 1.5
+deps = ["precision_work", "spin_up"]
+desc = '''
+Build any flying vehicle with Create: Aeronautics, however small and wobbly, and get it at least 30 blocks off the ground.
+
+Ships built with Aeronautics are safe from rift damage: explosions and raiders can't harm blocks that are part of a ship.
+'''
+[[quest.task]]
+type = "checkmark"
+title = "We flew"
+[[quest.reward]]
+item = "minecraft:firework_rocket"
+count = 16
+[[quest.reward]]
+xp = 300
+
+[[quest]]
+id = "full_crew"
+title = "Full Crew"
+subtitle = "All four aboard"
+icon = "minecraft:spyglass"
+x = 8.0
+y = 0.0
+deps = ["lift_off"]
+desc = '''
+Get all four of you aboard the same ship and fly it somewhere new, at least 500 blocks from home. Land it, and plant a flag (a banner will do).
+'''
+[[quest.task]]
+type = "checkmark"
+title = "We made the voyage"
+[[quest.reward]]
+item = "minecraft:spyglass"
+[[quest.reward]]
+xp = 400
+
+[[quest]]
+id = "a_signal_beyond"
+title = "A Signal Beyond the Horizon"
+subtitle = "To be continued"
+icon = "incursions:rift_shard"
+x = 10.0
+y = 0.0
+deps = ["full_crew"]
+desc = '''
+High above the clouds, your Rift Shards hum in harmony, all pointing the same way, toward somewhere far beyond the horizon.
+
+&o"You hear it too, then. Good. Follow it when you are ready. Bring every shard."
+
+&7The next chapter of the story is still being written. Keep sealing rifts.
+'''
+[[quest.task]]
+type = "checkmark"
+title = "We'll follow it"
+[[quest.reward]]
+xp = 100

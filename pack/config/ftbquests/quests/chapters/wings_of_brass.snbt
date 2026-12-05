@@ -1,0 +1,236 @@
+{
+	default_hide_dependency_lines: false
+	default_quest_shape: ""
+	filename: "wings_of_brass"
+	group: ""
+	hide_quest_until_deps_complete: true
+	icon: {
+		count: 1
+		id: "create:propeller"
+	}
+	id: "495334C10BA46435"
+	order_index: 2
+	quest_links: [ ]
+	quests: [
+		{
+			dependencies: [
+				"5FDE3CEAF09AB61A"
+			]
+			icon: {
+				count: 1
+				id: "minecraft:feather"
+			}
+			id: "76597FA72E9409F8"
+			rewards: [
+				{
+					id: "212DDA58FADE5708"
+					type: "xp"
+					xp: 100
+				}
+			]
+			tasks: [
+				{
+					id: "56E54FCDB95EDE18"
+					type: "checkmark"
+				}
+			]
+			x: 0.0d
+			y: 0.0d
+		}
+		{
+			dependencies: [
+				"76597FA72E9409F8"
+			]
+			icon: {
+				count: 1
+				id: "create:brass_ingot"
+			}
+			id: "014AAC92B33F2435"
+			rewards: [
+				{
+					count: 4
+					id: "5BFAD9065BE8D88A"
+					item: {
+						count: 1
+						id: "create:electron_tube"
+					}
+					type: "item"
+				}
+				{
+					id: "7342507E70881BB5"
+					type: "xp"
+					xp: 150
+				}
+			]
+			tasks: [
+				{
+					count: 16L
+					id: "18B3AA3B8D37F4FC"
+					item: {
+						count: 1
+						id: "create:brass_ingot"
+					}
+					type: "item"
+				}
+			]
+			x: 2.0d
+			y: 0.0d
+		}
+		{
+			dependencies: [
+				"014AAC92B33F2435"
+			]
+			icon: {
+				count: 1
+				id: "create:precision_mechanism"
+			}
+			id: "2F3003585FE25EC9"
+			rewards: [
+				{
+					id: "4BE6D86542206947"
+					type: "xp"
+					xp: 200
+				}
+			]
+			tasks: [
+				{
+					count: 2L
+					id: "5EE5B05FC93542A0"
+					item: {
+						count: 1
+						id: "create:precision_mechanism"
+					}
+					type: "item"
+				}
+			]
+			x: 4.0d
+			y: -1.0d
+		}
+		{
+			dependencies: [
+				"014AAC92B33F2435"
+			]
+			icon: {
+				count: 1
+				id: "create:propeller"
+			}
+			id: "3F7761FBC7000D6A"
+			rewards: [
+				{
+					id: "46C86DF66EAD93BC"
+					type: "xp"
+					xp: 100
+				}
+			]
+			tasks: [
+				{
+					count: 4L
+					id: "13A0D840A86EC5DF"
+					item: {
+						count: 1
+						id: "create:propeller"
+					}
+					type: "item"
+				}
+			]
+			x: 4.0d
+			y: 1.0d
+		}
+		{
+			dependencies: [
+				"2F3003585FE25EC9"
+				"3F7761FBC7000D6A"
+			]
+			icon: {
+				count: 1
+				id: "minecraft:elytra"
+			}
+			id: "639D07AC4BC3C8C4"
+			rewards: [
+				{
+					count: 16
+					id: "61D1B19D8FD6CC49"
+					item: {
+						count: 1
+						id: "minecraft:firework_rocket"
+					}
+					type: "item"
+				}
+				{
+					id: "6C9191F5AD0E9E8C"
+					type: "xp"
+					xp: 300
+				}
+			]
+			shape: "gear"
+			size: 1.5d
+			tasks: [
+				{
+					id: "3F2C588D0E4BF943"
+					type: "checkmark"
+				}
+			]
+			x: 6.0d
+			y: 0.0d
+		}
+		{
+			dependencies: [
+				"639D07AC4BC3C8C4"
+			]
+			icon: {
+				count: 1
+				id: "minecraft:spyglass"
+			}
+			id: "15BF454021F8A88E"
+			rewards: [
+				{
+					count: 1
+					id: "13A762076D93D1C2"
+					item: {
+						count: 1
+						id: "minecraft:spyglass"
+					}
+					type: "item"
+				}
+				{
+					id: "0796CC9C2C6BF49E"
+					type: "xp"
+					xp: 400
+				}
+			]
+			tasks: [
+				{
+					id: "70F7F4C5827BE059"
+					type: "checkmark"
+				}
+			]
+			x: 8.0d
+			y: 0.0d
+		}
+		{
+			dependencies: [
+				"15BF454021F8A88E"
+			]
+			icon: {
+				count: 1
+				id: "incursions:rift_shard"
+			}
+			id: "505E06EBC2A3246A"
+			rewards: [
+				{
+					id: "6ECA87E9277422E9"
+					type: "xp"
+					xp: 100
+				}
+			]
+			tasks: [
+				{
+					id: "491E924E1D97B327"
+					type: "checkmark"
+				}
+			]
+			x: 10.0d
+			y: 0.0d
+		}
+	]
+}

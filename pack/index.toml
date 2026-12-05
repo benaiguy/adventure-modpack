@@ -1,6 +1,34 @@
 hash-format = "sha256"
 
 [[files]]
+file = "config/ftbquests/quests/chapter_groups.snbt"
+hash = "e57d8311aec9f524911ed1313cabf138bb7fa5a2d3ba985a00a2a267ff35ef78"
+
+[[files]]
+file = "config/ftbquests/quests/chapters/field_guide.snbt"
+hash = "16a664c775f16baafeee2664cb0434c92569475081bb87ff3d0beef5b04c815d"
+
+[[files]]
+file = "config/ftbquests/quests/chapters/gears_and_omens.snbt"
+hash = "1c592d0dd0f0ee6f617b7b0927390d4134477dd6fd428ff85b3ae2bb26caa4ec"
+
+[[files]]
+file = "config/ftbquests/quests/chapters/the_first_breach.snbt"
+hash = "34a1c8ede8937df779e7c2b42fcea47decfbf0e837877de0e915601884a013fe"
+
+[[files]]
+file = "config/ftbquests/quests/chapters/wings_of_brass.snbt"
+hash = "40405b00ba2c135201cab5d075a5c2df7faf0b74981443514cf98f2efb751db7"
+
+[[files]]
+file = "config/ftbquests/quests/data.snbt"
+hash = "54f8194b1fc9f39e694efc2568170a7ef0794b31af34a01213d32c0e8ab7bc3a"
+
+[[files]]
+file = "config/ftbquests/quests/lang/en_us.snbt"
+hash = "ac3aa2876216d055fbfbe9557a82e800a7a75146e46b14b2496a474a68022417"
+
+[[files]]
 file = "mods/appleskin.pw.toml"
 hash = "716d930feff599bf9ce732e05979fbae8025dc8a3c13ccf4f1cb207a70883bc6"
 metafile = true
@@ -196,8 +224,8 @@ hash = "496f96a4d4ed8abaf356094ca3622022c1666453c32248262d7ef79973b10329"
 metafile = true
 
 [[files]]
-file = "mods/incursions-0.1.5.jar"
-hash = "1f9824de78c6fc7aafc5109d60388c51721203d06c9a0ef7e645173986bc424b"
+file = "mods/incursions-0.1.6.jar"
+hash = "18e4b1e5a0c23af6621bfe85ac9f3e2e2bf3ad26739c1cc623092e493e3258f1"
 
 [[files]]
 file = "mods/interiors.pw.toml"

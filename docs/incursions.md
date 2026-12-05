@@ -83,6 +83,14 @@ posts NeoForge events that KubeJS can listen to: `IncursionEvent$Started`, `$Rai
 | `/incursion reload` | Reloads raids, dungeons and loot tables (same as `/reload`) |
 | `/incursion selftest` | CI check. It builds and removes test rifts near world spawn, so don't run it on the real world |
 
+Story hooks, used by the quest book's rewards (you normally never need these):
+
+| Command | What it does |
+|---|---|
+| `/incursion story trigger <flag> <raid>` | Opens a scripted rift near the player once per world, then sets `<flag>` so it never repeats |
+| `/incursion story flags` | Lists the story events that have happened |
+| `/incursion story flag <flag> set\|clear` | Marks a story event as done or not done (e.g. `clear first_breach` to replay the first rift) |
+
 To make yourself an operator on the server, type `op <your name>` in the server console window.
 
 ## Trying it solo
@@ -90,6 +98,18 @@ To make yourself an operator on the server, type `op <your name>` in the server 
 1. Start the server and join. In the console: `op <your name>`.
 2. Stand somewhere open, with gear. Run `/incursion start incursions:first_breach`.
 3. Fight the waves (or cheat with `/incursion end win`), then walk into the purple rift.
+
+## Story and quests
+
+The opening questline lives in `spoilers/quests/*.toml` (players: don't read it) and is compiled by
+`tools/compile_quests.py` into FTB Quests files under `pack/config/ftbquests/quests/`, which the pack
+installs on the server and clients. Don't edit quests in game: the next pack update overwrites them.
+
+Quests follow the story through advancements that the mod awards (they never pop up on screen):
+`incursions:story/rift_sighted`, `raid_won`, `entered_rift`, `rift_sealed`, plus
+`<ns>:story/raids/<raid>` and `<ns>:story/dungeons/<dungeon>` when a datapack defines them.
+The final quest of chapter 1 opens the First Breach (once), and a chapter 2 quest turns the rift
+schedule on with `/incursion schedule on`.
 
 ## Where things live
 

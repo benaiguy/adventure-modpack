@@ -1,0 +1,112 @@
+{
+	default_hide_dependency_lines: false
+	default_quest_shape: ""
+	filename: "field_guide"
+	group: ""
+	hide_quest_until_deps_complete: false
+	icon: {
+		count: 1
+		id: "minecraft:writable_book"
+	}
+	id: "072D0B83A16FF98C"
+	order_index: 9
+	quest_links: [ ]
+	quests: [
+		{
+			icon: {
+				count: 1
+				id: "incursions:rift_stone"
+			}
+			id: "18C60A52F74CBA2D"
+			rewards: [ ]
+			tasks: [
+				{
+					id: "1C90B18C7AEB7E6F"
+					type: "checkmark"
+				}
+			]
+			x: 0.0d
+			y: 0.0d
+		}
+		{
+			icon: {
+				count: 1
+				id: "incursions:rift_anchor"
+			}
+			id: "657A08C084B0FEC3"
+			rewards: [ ]
+			tasks: [
+				{
+					id: "2AAAB26AC7F539CF"
+					type: "checkmark"
+				}
+			]
+			x: 2.0d
+			y: 0.0d
+		}
+		{
+			icon: {
+				count: 1
+				id: "minecraft:clock"
+			}
+			id: "5885F0B3D39C81AB"
+			rewards: [ ]
+			tasks: [
+				{
+					id: "62122B3AE5C12CE4"
+					type: "checkmark"
+				}
+			]
+			x: 4.0d
+			y: 0.0d
+		}
+		{
+			icon: {
+				count: 1
+				id: "minecraft:heart_of_the_sea"
+			}
+			id: "458387230C1D8272"
+			rewards: [ ]
+			tasks: [
+				{
+					id: "74DC600E40F6884E"
+					type: "checkmark"
+				}
+			]
+			x: 6.0d
+			y: 0.0d
+		}
+		{
+			icon: {
+				count: 1
+				id: "minecraft:skeleton_skull"
+			}
+			id: "07C866745479CAF9"
+			rewards: [ ]
+			tasks: [
+				{
+					id: "555015070656E77F"
+					type: "checkmark"
+				}
+			]
+			x: 8.0d
+			y: 0.0d
+		}
+		{
+			icon: {
+				count: 1
+				id: "minecraft:jukebox"
+			}
+			id: "13238F5F9FCFC504"
+			rewards: [ ]
+			tasks: [
+				{
+					id: "4D035E17E8FFA216"
+					type: "checkmark"
+				}
+			]
+			x: 10.0d
+			y: 0.0d
+		}
+	]
+}

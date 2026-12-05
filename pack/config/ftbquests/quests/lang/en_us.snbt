@@ -1,0 +1,284 @@
+{
+	chapter.072D0B83A16FF98C.chapter_subtitle: [
+		"How rifts, raids and dungeons work."
+	]
+	chapter.072D0B83A16FF98C.title: "Rift Field Guide"
+	chapter.1B98E5DAF0CC4BAE.chapter_subtitle: [
+		"The sky splits open."
+	]
+	chapter.1B98E5DAF0CC4BAE.title: "2. The First Breach"
+	chapter.3E4E8CB15CC4A400.chapter_subtitle: [
+		"A whole world, humming in its sleep."
+	]
+	chapter.3E4E8CB15CC4A400.title: "1. Gears and Omens"
+	chapter.495334C10BA46435.chapter_subtitle: [
+		"The Makers never walked between their cities."
+	]
+	chapter.495334C10BA46435.title: "3. Wings of Brass"
+	file.0000000000000001.title: "Adventure Pack"
+	quest.014AAC92B33F2435.quest_desc: [
+		"Brass is made by mixing copper and zinc in a &6Mechanical Mixer&r over a heated &6Basin&r (a Blaze Burner underneath does the heating). Zinc ore is found deep underground."
+	]
+	quest.014AAC92B33F2435.quest_subtitle: "Copper and zinc, mixed with heat"
+	quest.014AAC92B33F2435.title: "Brass Ambitions"
+	quest.07C866745479CAF9.quest_desc: [
+		"When you die outside a rift, your items stay in a &6corpse&r where you fell. Go back and open it to get everything back."
+	]
+	quest.07C866745479CAF9.quest_subtitle: "Your stuff is safe"
+	quest.07C866745479CAF9.title: "If You Fall"
+	quest.0E2B7E718295BF5B.quest_desc: [
+		"Before anything else, make one party for all four of you. Everyone in a party shares this quest book, so a quest one of you finishes is finished for everyone."
+		""
+		"&eOne of you&r creates the party: type &b/ftbteams party create&r."
+		""
+		"That person invites the others: &b/ftbteams party invite <name>&r."
+		""
+		"Everyone else joins: &b/ftbteams party join <party name>&r."
+		""
+		"When all four of you are in the same party, tick this off."
+	]
+	quest.0E2B7E718295BF5B.quest_subtitle: "Four travellers, one quest book"
+	quest.0E2B7E718295BF5B.title: "Band Together"
+	quest.0F562BBCD4F55DA3.quest_desc: [
+		"A dark frame has torn its way into the world. &dYou have about 90 seconds.&r"
+		""
+		"&e1.&r Gather near the frame and stick together."
+		""
+		"&e2.&r When it lights up, enemies pour out in waves. There are three."
+		""
+		"&e3.&r The two glowing &bRift Anchors&r at the bottom corners of the frame hold it open. Break both (iron pickaxe or better, and they're tough) to end the raid early."
+		""
+		"&e4.&r If the timer runs out, the enemy pulls back and the rift surges again a few minutes later. Regroup and try again."
+	]
+	quest.0F562BBCD4F55DA3.quest_subtitle: "Read this during the countdown!"
+	quest.0F562BBCD4F55DA3.title: "The Sky Splits"
+	quest.13238F5F9FCFC504.quest_desc: [
+		"Raids and dungeons have their own music. To change the volume, open &bMods > Incursions > Config&r from the title screen or pause menu. There's a slider for all music and one for each track."
+	]
+	quest.13238F5F9FCFC504.quest_subtitle: "Turn it up or down"
+	quest.13238F5F9FCFC504.title: "Sound and Music"
+	quest.15BF454021F8A88E.quest_desc: [
+		"Get all four of you aboard the same ship and fly it somewhere new, at least 500 blocks from home. Land it, and plant a flag (a banner will do)."
+	]
+	quest.15BF454021F8A88E.quest_subtitle: "All four aboard"
+	quest.15BF454021F8A88E.title: "Full Crew"
+	quest.18C60A52F74CBA2D.quest_desc: [
+		"A dark frame appears near a player, a horn sounds, and a bar at the top of the screen counts down. Everyone online gets a chat message with the location."
+		""
+		"When the countdown ends, the frame lights up and the raid begins: waves of enemies pour out. Waves get bigger when more of you are online."
+		""
+		"You win by clearing every wave, or by breaking both Rift Anchors."
+	]
+	quest.18C60A52F74CBA2D.quest_subtitle: "What happens when one opens"
+	quest.18C60A52F74CBA2D.title: "Rifts"
+	quest.232084E3B4DCE3AF.quest_desc: [
+		"Among the loot is a sliver of glowing stone, a &dRift Shard&r. When you hold it, the letter in your pocket finally fills in, page after page:"
+		""
+		"&o\"My name is Ilsa Marrow. I was the last Keeper of the Vault."
+		""
+		"&oLong ago our world, Vael, was whole like yours. The Makers held it together with great engines they called seals. Something in the dark between worlds, a hunger we named the Hollow, kept testing those seals."
+		""
+		"&oThe great seal failed. Vael broke into a thousand shards, and the Hollow has been gnawing on the pieces ever since. What crawls out of it now we call the Sundered Host: the lost and the drowned of every broken world, marching for whatever leads them."
+		""
+		"&oThe heart you silenced was one of our seal-cores, stolen and twisted to hold a rift open. Every rift has one. Silence a heart and a shard of Vael comes free. Keep them. I have a reason.\""
+	]
+	quest.232084E3B4DCE3AF.quest_subtitle: "The Keeper's story"
+	quest.232084E3B4DCE3AF.title: "What the Vault Kept"
+	quest.236E783531B92808.quest_desc: [
+		"Each of you finds the same folded letter in your pocket, sealed with a blob of brass-coloured wax. None of you remember putting it there."
+		""
+		"&o\"To whoever finds this: the land beneath your feet is whole. You cannot know how rare that is."
+		""
+		"&oBuild. Grow strong. Learn the old craft of gears."
+		""
+		"&oAnd when the ground begins to hum, do not ignore it.\""
+		""
+		"&7Signed only: I.M."
+	]
+	quest.236E783531B92808.quest_subtitle: "A letter none of you remember"
+	quest.236E783531B92808.title: "A Quiet World"
+	quest.247AC9177FFDAF94.quest_desc: [
+		"Machines need something to turn them. Put a &6Water Wheel&r in flowing water and connect a shaft to it. Watch it spin."
+		""
+		"Tip: hold Shift and look at Create blocks with &6Engineer's Goggles&r later to see speed and stress."
+	]
+	quest.247AC9177FFDAF94.quest_subtitle: "Your first rotational power"
+	quest.247AC9177FFDAF94.title: "Turning the Wheel"
+	quest.2B9FE5E3C52E68B1.quest_desc: [
+		"The hum is a summons, and it won't wait forever."
+		""
+		"&cWhen all four of you are together, armed and fed, one of you claims the reward below.&r"
+		""
+		"Something will open close to whoever claims it, so stand somewhere open and flat, away from your favourite builds."
+		""
+		"&7It only happens once, however many of you press the button."
+	]
+	quest.2B9FE5E3C52E68B1.quest_subtitle: "When you're ready, and not before"
+	quest.2B9FE5E3C52E68B1.title: "Answer the Call"
+	quest.2F3003585FE25EC9.quest_desc: [
+		"&6Precision Mechanisms&r are built in steps on a belt or by hand: gold sheet, then cogs, then buttons, then iron nuggets, repeated. Use the recipe viewer (EMI) to follow along."
+	]
+	quest.2F3003585FE25EC9.quest_subtitle: "The heart of fine machines"
+	quest.2F3003585FE25EC9.title: "Precision Work"
+	quest.30662C145BCB586F.quest_desc: [
+		"The back of the letter has a sketch: a cog, and a note in tiny handwriting."
+		""
+		"&o\"Andesite and iron, pressed together. The Makers called it the bones of every engine.\""
+		""
+		"Mix andesite with iron nuggets (or zinc) in a crafting grid to make &6Andesite Alloy&r."
+	]
+	quest.30662C145BCB586F.quest_subtitle: "Andesite alloy"
+	quest.30662C145BCB586F.title: "The Bones of Every Engine"
+	quest.37CB9FE9D57C323A.quest_desc: [
+		"Clear every wave, or shatter both anchors. Watch for the &cBreach Captain&r in the last wave. He hits hard."
+		""
+		"If one of you goes down, your belongings stay with your body. Go back for them once it's safe."
+	]
+	quest.37CB9FE9D57C323A.quest_subtitle: "Beat the First Breach"
+	quest.37CB9FE9D57C323A.title: "Hold the Line"
+	quest.3F7761FBC7000D6A.quest_desc: [
+		"Propellers move air, and air moves ships. Make a few."
+	]
+	quest.3F7761FBC7000D6A.quest_subtitle: "Something to push the air"
+	quest.3F7761FBC7000D6A.title: "Spin Up"
+	quest.4054FBBA8A9F8F65.quest_desc: [
+		"The attackers are gone, but the rift is still there, glowing purple. It isn't closing on its own."
+		""
+		"The letter has one new line: &o\"Every rift is tied to something on the far side. Cut the tie.\""
+		""
+		"Walk into the rift together. On the other side:"
+		""
+		"&e-&r You can't break or place blocks, but chests, doors and buttons work."
+		"&e-&r If you fall, you wake at the entrance and can go again."
+	]
+	quest.4054FBBA8A9F8F65.quest_subtitle: "The rift stays open"
+	quest.4054FBBA8A9F8F65.title: "Step Through"
+	quest.446C75BF66220E6B.quest_desc: [
+		"Every good adventure needs a home to come back to. Pick a spot you all like, ideally near water (you'll want it soon), and set up camp."
+	]
+	quest.446C75BF66220E6B.quest_subtitle: "Somewhere to come back to"
+	quest.446C75BF66220E6B.title: "Hearth and Home"
+	quest.458387230C1D8272.quest_desc: [
+		"A beaten rift stays open as a purple doorway. Walk in to enter its dungeon."
+		""
+		"&e-&r You're in adventure mode: no breaking or placing blocks. Chests, doors and buttons still work."
+		"&e-&r If you die inside, you wake at the dungeon entrance."
+		"&e-&r Defeat the guardians, then right-click the &dRift Heart&r. Everyone inside is sent home with loot and the rift closes for good."
+	]
+	quest.458387230C1D8272.quest_subtitle: "Rift dungeons"
+	quest.458387230C1D8272.title: "Inside a Rift"
+	quest.47CC573E16BB7BED.quest_desc: [
+		"Iron for tools, iron for armour, iron for machines. Find a cave, bring torches, stick together."
+	]
+	quest.47CC573E16BB7BED.quest_subtitle: "Every engine starts with iron"
+	quest.47CC573E16BB7BED.title: "Iron Will"
+	quest.4CFCC9D78CE725DD.quest_desc: [
+		"Whatever is coming, you'll meet it together. Make sure the group has at least a shield and some iron armour between you. More is better: one shield each is ideal."
+		""
+		"Bows help too. The second wave likes to shoot back."
+	]
+	quest.4CFCC9D78CE725DD.quest_subtitle: "Shields up"
+	quest.4CFCC9D78CE725DD.title: "Ready the Defence"
+	quest.505E06EBC2A3246A.quest_desc: [
+		"High above the clouds, your Rift Shards hum in harmony, all pointing the same way, toward somewhere far beyond the horizon."
+		""
+		"&o\"You hear it too, then. Good. Follow it when you are ready. Bring every shard.\""
+		""
+		"&7The next chapter of the story is still being written. Keep sealing rifts."
+	]
+	quest.505E06EBC2A3246A.quest_subtitle: "To be continued"
+	quest.505E06EBC2A3246A.title: "A Signal Beyond the Horizon"
+	quest.56D190765EBE3965.quest_desc: [
+		"At night now, all four of you can hear it: a low hum under the soil, like a vast machine turning over. The animals won't graze near it. The letter in your pocket is warm."
+		""
+		"A new line has appeared at the bottom, written in a hurry:"
+		""
+		"&o\"It has found the seam. It always finds the seam. Arm yourselves: shields, iron, food. They come in waves, and the last wave is the cruellest."
+		""
+		"&oThere will be anchors. Break the anchors.\""
+	]
+	quest.56D190765EBE3965.quest_subtitle: "Something is turning in its sleep"
+	quest.56D190765EBE3965.title: "The Ground Hums"
+	quest.5885F0B3D39C81AB.quest_desc: [
+		"Raids have a time limit. If it runs out, the enemies retreat, but the rift stays, and it surges again a few minutes later. Use the break to heal, eat and re-arm."
+		""
+		"Raiders can damage your builds, including loose Create machines. Blocks that are part of an Aeronautics ship are never damaged."
+	]
+	quest.5885F0B3D39C81AB.quest_subtitle: "Not the end"
+	quest.5885F0B3D39C81AB.title: "Losing a Raid"
+	quest.5FDE3CEAF09AB61A.quest_desc: [
+		"&o\"You have won a battle, and you have been noticed. A whole world is a feast to the Hollow. They will come again, on their own time, not yours."
+		""
+		"&oWhen you hear the horn, drop what you're doing.\""
+		""
+		"From now on, rifts open by themselves every so often. Each one you beat opens a doorway; each one you seal frees another shard."
+		""
+		"Claim the reward to accept what's coming."
+	]
+	quest.5FDE3CEAF09AB61A.quest_subtitle: "The Host knows you're here"
+	quest.5FDE3CEAF09AB61A.title: "They Will Return"
+	quest.639D07AC4BC3C8C4.quest_desc: [
+		"Build any flying vehicle with Create: Aeronautics, however small and wobbly, and get it at least 30 blocks off the ground."
+		""
+		"Ships built with Aeronautics are safe from rift damage: explosions and raiders can't harm blocks that are part of a ship."
+	]
+	quest.639D07AC4BC3C8C4.quest_subtitle: "Your first flight"
+	quest.639D07AC4BC3C8C4.title: "Lift Off"
+	quest.657A08C084B0FEC3.quest_desc: [
+		"The two glowing blocks at the bottom corners of a rift frame are its &bAnchors&r. Break both and the raid ends at once, as a win."
+		""
+		"They need an iron pickaxe or better and take a while to break, so someone has to guard whoever is mining."
+	]
+	quest.657A08C084B0FEC3.quest_subtitle: "The shortcut"
+	quest.657A08C084B0FEC3.title: "Rift Anchors"
+	quest.662542BBFB6AD4EA.quest_desc: [
+		"A &6Mechanical Press&r flattens ingots into sheets, and sheets go into nearly everything the Makers built. Put it above a depot or belt and feed it iron."
+	]
+	quest.662542BBFB6AD4EA.quest_subtitle: "Sheets of metal, by machine"
+	quest.662542BBFB6AD4EA.title: "Press On"
+	quest.6AFCE0420A774511.quest_desc: [
+		"A second page is folded into the first. You're sure it wasn't there before."
+		""
+		"&o\"The Makers wore lenses of brass and glass so they could see the strain on every gear. Wear them. You will see the stress of your machines."
+		""
+		"&oYou may also see the seams. Every world has them. Ours had too many.\""
+	]
+	quest.6AFCE0420A774511.quest_subtitle: "See what others can't"
+	quest.6AFCE0420A774511.title: "Eyes of the Maker"
+	quest.76597FA72E9409F8.quest_desc: [
+		"&o\"The Makers did not walk between their cities. They flew, in great ships of brass and canvas."
+		""
+		"&oAs the Host grows bolder, its rifts will open further from your home. One day they will open somewhere you cannot walk to. You will need wings, and a crew.\""
+	]
+	quest.76597FA72E9409F8.quest_subtitle: "A new page"
+	quest.76597FA72E9409F8.title: "The Makers Flew"
+	quest.77A395557FD9B990.quest_desc: [
+		"Somewhere in this place, something beats like a heart but isn't alive."
+		""
+		"Defeat everything guarding it, then right-click the &dRift Heart&r to close the rift. It won't respond while any guardian still stands."
+	]
+	quest.77A395557FD9B990.quest_subtitle: "Close the rift for good"
+	quest.77A395557FD9B990.title: "Silence the Heart"
+	reward.0D4A59D4340DA03E.title: "Answer the call"
+	reward.222B61A6829EE72D.title: "The Host takes notice"
+	task.1C90B18C7AEB7E6F.title: "Got it"
+	task.1CA7145A302E3A79.title: "We're one party"
+	task.2AAAB26AC7F539CF.title: "Got it"
+	task.3F2C588D0E4BF943.title: "We flew"
+	task.43D06FD29595875C.title: "Hold a Rift Shard"
+	task.48C1875AF7D55E91.title: "Enter the rift"
+	task.491E924E1D97B327.title: "We'll follow it"
+	task.4A35C6DC1ADB203E.title: "We hear it too"
+	task.4D035E17E8FFA216.title: "Got it"
+	task.4EB81D91EAC0DCDC.title: "Let them come"
+	task.535C3A8B0EFDA6EC.title: "Read the letter"
+	task.555015070656E77F.title: "Got it"
+	task.56E54FCDB95EDE18.title: "Then we'll fly"
+	task.5F8607D1C79C1A60.title: "See a rift open"
+	task.60387E45FF942D2B.title: "Seal the Shattered Vault"
+	task.62122B3AE5C12CE4.title: "Got it"
+	task.6B905C3C64853BFC.title: "We're ready"
+	task.6CAD7D22B2EF7201.title: "Win the First Breach"
+	task.70F7F4C5827BE059.title: "We made the voyage"
+	task.74DC600E40F6884E.title: "Got it"
+}
