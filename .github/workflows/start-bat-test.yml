@@ -78,8 +78,9 @@ jobs:
           if ($o -notmatch 'Skipping backup') { throw 'expected "Skipping backup"' }
 
           # 3. A non-watched mod changes version (simulated by renaming its jar).
-          $apple = Get-ChildItem "$srv\mods" -Filter 'appleskin*.jar' | Select-Object -First 1
-          Rename-Item $apple.FullName 'appleskin-neoforge-mc1.21-0.0.1.jar'
+          $chunky = Get-ChildItem "$srv\mods" -Filter 'Chunky*.jar' | Select-Object -First 1
+          if (-not $chunky) { throw 'Chunky jar not found' }
+          Rename-Item $chunky.FullName 'Chunky-NeoForge-0.0.1.jar'
           Start-Sleep 2
           Run 'non-watched mod changed' | Out-Null
           Expect 1 'non-watched mod changed'
@@ -98,9 +99,9 @@ jobs:
           Expect 2 'forced backup with pruning'
           if ((Backups).Name -contains (Split-Path $zip -Leaf)) { throw 'oldest backup was not pruned' }
 
-          # 6. No world yet: no backup, no error.
+          # 6. No world yet: even a forced backup is skipped without an error.
           Remove-Item -Recurse "$srv\world"
-          $o = Run 'no world'
+          $o = Run 'no world' 'backup'
           if ($o -notmatch 'No world yet') { throw 'expected "No world yet"' }
           Expect 2 'no world'
 
