@@ -46,7 +46,12 @@ jobs:
           mkdir -p "$RUNNER_TEMP/inst" && cd "$RUNNER_TEMP/inst"
           curl -fsSL -o bootstrap.jar \
             https://github.com/packwiz/packwiz-installer-bootstrap/releases/latest/download/packwiz-installer-bootstrap.jar
-          java -jar bootstrap.jar -g -s ${{ matrix.side }} http://127.0.0.1:8765/pack.toml
+          # Retry: a single slow mod download (CurseForge/Modrinth CDN) otherwise fails the job.
+          for attempt in 1 2 3; do
+            java -jar bootstrap.jar -g -s ${{ matrix.side }} http://127.0.0.1:8765/pack.toml && break
+            [[ $attempt == 3 ]] && exit 1
+            echo "Install attempt $attempt failed, retrying"; sleep 10
+          done
           echo "Installed $(ls mods/*.jar | wc -l) mods"
 
       - name: Check dependencies
