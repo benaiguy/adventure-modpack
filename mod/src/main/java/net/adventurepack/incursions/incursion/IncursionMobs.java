@@ -38,6 +38,13 @@ public final class IncursionMobs {
      */
     @Nullable
     public static Entity spawn(ServerLevel level, SpawnEntry entry, double x, double y, double z, String tag, int incursionId) {
+        return spawn(level, entry, x, y, z, tag, incursionId, 1.0F);
+    }
+
+    /** As above, with mob health also multiplied by {@code healthScale} (difficulty tier). */
+    @Nullable
+    public static Entity spawn(ServerLevel level, SpawnEntry entry, double x, double y, double z, String tag, int incursionId,
+                               float healthScale) {
         Entity entity = entry.entity().create(level);
         if (entity == null) {
             net.adventurepack.incursions.Incursions.LOGGER.warn("Incursions: could not create {}", entry.entity());
@@ -51,10 +58,11 @@ public final class IncursionMobs {
                 mob.setItemSlot(e.getKey(), new ItemStack(e.getValue()));
                 mob.setDropChance(e.getKey(), 0.0F);
             }
-            if (entry.healthMultiplier() != 1.0F) {
+            float healthMultiplier = entry.healthMultiplier() * healthScale;
+            if (healthMultiplier != 1.0F) {
                 AttributeInstance health = mob.getAttribute(Attributes.MAX_HEALTH);
                 if (health != null) {
-                    health.setBaseValue(health.getBaseValue() * entry.healthMultiplier());
+                    health.setBaseValue(health.getBaseValue() * healthMultiplier);
                     mob.setHealth(mob.getMaxHealth());
                 }
             }

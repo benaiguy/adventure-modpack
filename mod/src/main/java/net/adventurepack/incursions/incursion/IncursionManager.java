@@ -199,6 +199,7 @@ public final class IncursionManager {
         BlockPos origin = exact ? pos : findRiftSite(level, pos, 0, 12);
         IncursionSavedData data = data(level.getServer());
         Incursion inc = new Incursion(data.nextId++, raidId, level.dimension(), origin);
+        inc.tier = data.schedule.tier;
         data.incursions.add(inc);
         data.setDirty();
 
@@ -216,6 +217,7 @@ public final class IncursionManager {
         StoryHooks.riftOpening(level, inc);
         broadcast(level.getServer(), Component.literal("A rift is tearing open near " + origin.getX() + ", " + origin.getY() + ", " + origin.getZ() + ".")
                 .withStyle(ChatFormatting.LIGHT_PURPLE));
+        IncursionEvent.post(new IncursionEvent.Started(level.getServer(), inc));
         if (def.warningSeconds() == 0) {
             startRaid(level, inc, def);
         }
@@ -226,6 +228,7 @@ public final class IncursionManager {
 
     public static void tick(MinecraftServer server) {
         processPending(server);
+        IncursionScheduler.tick(server);
         IncursionSavedData data = data(server);
         if (!data.incursions.isEmpty()) {
             for (Incursion inc : new ArrayList<>(data.incursions)) {
@@ -384,7 +387,7 @@ public final class IncursionManager {
         double cz = inc.origin.getZ() + 0.5;
         int radius = def.spawnRadius();
         for (SpawnEntry entry : wave.spawns()) {
-            int n = entry.countFor(players);
+            int n = Difficulty.count(entry.countFor(players), inc.tier);
             for (int i = 0; i < n; i++) {
                 // Fallback: just in front of the rift.
                 int bx = inc.origin.getX() + 2;
@@ -405,7 +408,7 @@ public final class IncursionManager {
                 }
                 int y = groundAt(level, bx, bz, inc.origin.getY()).getY() + 1;
                 if (Math.abs(y - inc.origin.getY()) > 16) y = inc.origin.getY();
-                Entity e = IncursionMobs.spawn(level, entry, bx + 0.5, y, bz + 0.5, IncursionMobs.RAID_TAG, inc.id);
+                Entity e = IncursionMobs.spawn(level, entry, bx + 0.5, y, bz + 0.5, IncursionMobs.RAID_TAG, inc.id, Difficulty.health(inc.tier));
                 if (e != null) {
                     inc.mobs.add(e.getUUID());
                     level.sendParticles(ParticleTypes.REVERSE_PORTAL, e.getX(), e.getY() + 1, e.getZ(), 20, 0.3, 0.6, 0.3, 0.05);
@@ -449,11 +452,13 @@ public final class IncursionManager {
             net.adventurepack.incursions.network.IncursionNetwork.cue(p, net.adventurepack.incursions.network.MusicCuePayload.VICTORY);
         }
         StoryHooks.raidWon(level, inc);
+        IncursionEvent.post(new IncursionEvent.RaidWon(level.getServer(), inc));
         ResourceLocation dungeon = inc.dungeonOverride != null ? inc.dungeonOverride : def.dungeon().orElse(null);
         if (dungeon != null && openDungeon(level, inc, dungeon)) {
             return;
         }
         collapse(level, inc);
+        IncursionEvent.post(new IncursionEvent.Sealed(level.getServer(), inc));
     }
 
     private static void lose(ServerLevel level, Incursion inc, RaidDefinition def) {
@@ -469,6 +474,7 @@ public final class IncursionManager {
         for (ServerPlayer p : playersNear(level, inc.origin)) {
             net.adventurepack.incursions.network.IncursionNetwork.cue(p, net.adventurepack.incursions.network.MusicCuePayload.DEFEAT);
         }
+        IncursionEvent.post(new IncursionEvent.RaidLost(level.getServer(), inc));
     }
 
     /** Removes the rift from the world and marks the incursion finished. */
@@ -515,8 +521,10 @@ public final class IncursionManager {
         int players = server.getPlayerCount();
         for (DungeonDefinition.Guardian g : def.guardians()) {
             BlockPos at = plotOrigin.offset(g.pos());
-            for (int i = 0; i < g.mob().countFor(players); i++) {
-                Entity e = IncursionMobs.spawn(rift, g.mob(), at.getX() + 0.5, at.getY(), at.getZ() + 0.5, IncursionMobs.GUARDIAN_TAG, inc.id);
+            int n = Difficulty.count(g.mob().countFor(players), inc.tier);
+            for (int i = 0; i < n; i++) {
+                Entity e = IncursionMobs.spawn(rift, g.mob(), at.getX() + 0.5, at.getY(), at.getZ() + 0.5, IncursionMobs.GUARDIAN_TAG, inc.id,
+                        Difficulty.health(inc.tier));
                 if (e != null) inc.guardians.add(e.getUUID());
             }
         }
@@ -720,6 +728,7 @@ public final class IncursionManager {
         broadcast(server, Component.literal(name + " has been sealed.").withStyle(ChatFormatting.GOLD));
         if (level != null) collapse(level, inc);
         else inc.phase = Phase.CLOSED;
+        if (rewards) IncursionEvent.post(new IncursionEvent.Sealed(server, inc));
     }
 
     /** Sends every player of this run home. Returns the living players that were moved. */

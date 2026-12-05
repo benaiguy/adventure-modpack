@@ -3,8 +3,9 @@
 Rifts open near the players, raid waves pour out, and a rift that the group beats stays open as a
 doorway into a pocket-dimension dungeon. Clearing the dungeon closes the rift for good.
 
-Status: **prototype**. One raid (The First Breach) and one dungeon behind it. Ben triggers rifts by
-command; the automatic schedule, tiers and story chains from the design doc come later.
+Status: **prototype**. One raid (The First Breach) and one dungeon behind it. Rifts open by command
+or on an automatic schedule (off until someone turns it on), and a difficulty tier rises as the
+group seals rifts. Story chains from the design doc come later.
 
 ## How a rift plays out
 
@@ -28,6 +29,46 @@ When a countdown starts, everyone within 160 blocks hears a raid horn, plus a be
 the rift opens. Minecraft's calm background music stops during raids and inside dungeons, and Incursions plays its
 own tracks instead, with a victory or defeat sting at the end of a raid. Volume sliders (all tracks and
 per track) are under Mods > Incursions > Config; see [incursions-music.md](incursions-music.md).
+
+## The rift schedule
+
+Once the schedule is on, rifts open by themselves near a random player in the Overworld, so nobody
+has to run commands mid-session. It starts **off** on every world (the opening story turns it on).
+
+- The countdown is **play time**, not real time: it only runs while the schedule is on, enough
+  players are online (2 by default) and no rift is open. Time offline or spent dealing with a rift
+  doesn't count, so rifts never pile up.
+- Each countdown is a random length inside a window (45 to 75 minutes by default).
+- About 2 minutes before a rift, everyone gets a vague hint in chat.
+- The next rift is the first raid in the **queue**, or, if the queue is empty, a random pick from
+  raids that opt in with `"schedule_weight"` (see below).
+
+| Command | What it does |
+|---|---|
+| `/incursion schedule` | Shows whether it's on, the window, time until the next rift, the queue and the tier |
+| `/incursion schedule on` / `off` | Resume or pause. `on` also starts a fresh countdown |
+| `/incursion schedule every 60` | A rift every 60 minutes of play |
+| `/incursion schedule every 45 90` | A random time between 45 and 90 minutes each time |
+| `/incursion schedule in 10` | The next rift in 10 minutes of play |
+| `/incursion schedule players 3` | The countdown only runs with at least 3 people online |
+| `/incursion next` | Opens the next scheduled rift right now (and restarts the countdown) |
+| `/incursion queue add <raid>` | Puts a raid next in line. `/incursion queue` lists it, `/incursion queue clear` empties it |
+| `/incursion tier` | Shows the difficulty tier |
+| `/incursion tier set <0-10>` | Sets the tier (new rifts use it) |
+| `/incursion tier auto <n>` / `off` | The tier rises after every n sealed rifts (3 by default), or never |
+
+**Difficulty tier.** Tier 0 is every raid and dungeon exactly as written. Each tier adds about a
+quarter more mobs and 15% more mob health, for raid waves and dungeon guardians. A rift keeps the
+tier it opened at. A rift counts as sealed when its dungeon is cleared (or a raid with no dungeon is
+won).
+
+**Raid JSON fields for the schedule.** `"schedule_weight": 1` puts a raid in the random pool (higher
+is more likely; 0, the default, keeps it out). `"min_tier"` and `"max_tier"` limit which tiers it
+can be picked at.
+
+**Hooks for quests and scripts.** The commands above work from quest command rewards. The mod also
+posts NeoForge events that KubeJS can listen to: `IncursionEvent$Started`, `$RaidWon`, `$RaidLost`,
+`$Sealed` and `$TierChanged` (all in `net.adventurepack.incursions.incursion`).
 
 ## Commands (ops only)
 
