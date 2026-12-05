@@ -40,6 +40,7 @@ public final class IncursionMobs {
     public static Entity spawn(ServerLevel level, SpawnEntry entry, double x, double y, double z, String tag, int incursionId) {
         Entity entity = entry.entity().create(level);
         if (entity == null) {
+            net.adventurepack.incursions.Incursions.LOGGER.warn("Incursions: could not create {}", entry.entity());
             return null;
         }
         entity.moveTo(x, y, z, level.getRandom().nextFloat() * 360F, 0F);
@@ -70,7 +71,12 @@ public final class IncursionMobs {
         });
         entity.addTag(tag);
         entity.getPersistentData().putInt(INCURSION_KEY, incursionId);
+        if (entity instanceof Mob mob && mob.isSpawnCancelled()) {
+            net.adventurepack.incursions.Incursions.LOGGER.warn("Incursions: another mod cancelled spawning {} at {} {} {}", entry.entity(), x, y, z);
+            return null;
+        }
         if (!level.tryAddFreshEntityWithPassengers(entity)) {
+            net.adventurepack.incursions.Incursions.LOGGER.warn("Incursions: could not add {} at {} {} {}", entry.entity(), x, y, z);
             return null;
         }
         return entity;
