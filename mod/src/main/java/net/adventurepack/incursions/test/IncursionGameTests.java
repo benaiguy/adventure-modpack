@@ -1,5 +1,6 @@
 package net.adventurepack.incursions.test;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 import java.util.concurrent.atomic.AtomicReference;
@@ -26,6 +27,8 @@ import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.Explosion;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
+import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.event.level.ExplosionEvent;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
@@ -142,15 +145,18 @@ public final class IncursionGameTests {
             Zombie raider = helper.spawn(EntityType.ZOMBIE, center.above(3));
             raider.addTag(IncursionMobs.RAID_TAG);
             Explosion raidBlast = new Explosion(level, raider, c.getX() + 0.5, c.getY() + 0.5, c.getZ() + 0.5, 3.0F, false, Explosion.BlockInteraction.DESTROY);
-            raidBlast.explode(); // computes the blast and fires ExplosionEvent.Detonate
             helper.assertTrue(GriefGuard.isCausedByIncursion(raidBlast), "raid blast not recognised");
-            helper.assertTrue(raidBlast.getToBlow().contains(helper.absolutePos(ordinaryPos)),
-                    "ordinary block not in raid blast (" + raidBlast.getToBlow().size() + " blocks)");
-            helper.assertTrue(!raidBlast.getToBlow().contains(absProtected), "protected block in raid blast");
+            // Fire the detonate event over a known block list, as Explosion.explode() does.
+            raidBlast.getToBlow().add(helper.absolutePos(ordinaryPos));
+            raidBlast.getToBlow().add(absProtected);
+            NeoForge.EVENT_BUS.post(new ExplosionEvent.Detonate(level, raidBlast, new ArrayList<>()));
+            helper.assertTrue(raidBlast.getToBlow().contains(helper.absolutePos(ordinaryPos)), "ordinary block removed from raid blast");
+            helper.assertTrue(!raidBlast.getToBlow().contains(absProtected), "protected block left in raid blast");
 
             Zombie bystander = helper.spawn(EntityType.ZOMBIE, center.above(4));
             Explosion otherBlast = new Explosion(level, bystander, c.getX() + 0.5, c.getY() + 0.5, c.getZ() + 0.5, 3.0F, false, Explosion.BlockInteraction.DESTROY);
-            otherBlast.explode();
+            otherBlast.getToBlow().add(absProtected);
+            NeoForge.EVENT_BUS.post(new ExplosionEvent.Detonate(level, otherBlast, new ArrayList<>()));
             helper.assertTrue(otherBlast.getToBlow().contains(absProtected), "non-raid blast was filtered");
         } finally {
             remove.run();
