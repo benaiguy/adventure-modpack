@@ -31,6 +31,7 @@ See [docs/server-setup.md](docs/server-setup.md).
 | `prism/AdventurePack.zip` | The Prism instance players import. Rebuilt by the Action. |
 | `build-report.md` | Which mods resolved and from where, after the last build. |
 | `scripts/` | Build scripts the Action runs. |
+| `mod/`, `spoilers/`, `tools/` | The custom Incursions mod, its adventure content (players: don't peek in `spoilers/`), and the dungeon compiler. See [docs/incursions.md](docs/incursions.md). |
 
-Mod jars are never stored here. packwiz records each mod's download URL and hash, and the launcher fetches them from Modrinth or CurseForge.
+Mod jars are never stored here, except our own Incursions jar in `pack/mods/`. packwiz records each mod's download URL and hash, and the launcher fetches them from Modrinth or CurseForge.
 The repo must stay **public**, so players' launchers can read `pack/pack.toml` without signing in.

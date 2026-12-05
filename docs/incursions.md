@@ -52,7 +52,7 @@ To make yourself an operator on the server, type `op <your name>` in the server 
 | `spoilers/` | Adventure content: raids, dungeons, loot. Players, please don't read it. |
 | `mod/testcontent/` | Small raids and a dungeon used only by the tests. |
 | `tools/compile_content.py` | Turns dungeon text layouts into Minecraft structure files at build time. |
-| `pack/mods/incursions-*.jar` | The built mod as shipped in the pack. Update with `scripts/update-mod-jar.sh` after CI passes. |
+| `pack/mods/incursions-*.jar` | The built mod as shipped in the pack. On a pull request, CI commits the freshly built jar here once every test passes, so merging ships exactly what was tested. |
 
 ## Tests
 
