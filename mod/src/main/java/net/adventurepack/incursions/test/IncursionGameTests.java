@@ -456,21 +456,30 @@ public final class IncursionGameTests {
     @GameTest(template = PLATFORM, timeoutTicks = 800, batch = "incursions_lingering")
     public static void failedRunLingersAndReturnsStronger(GameTestHelper helper) {
         ServerLevel level = helper.getLevel();
-        // Ground: dirt to corrupt, plus a chest (a "build") that must survive.
-        for (int x = 1; x < 15; x++) {
-            for (int z = 1; z < 15; z++) helper.setBlock(new BlockPos(x, 0, z), Blocks.DIRT);
-        }
         BlockPos chest = new BlockPos(9, 0, 9);
-        helper.setBlock(chest, Blocks.CHEST);
-        Incursion inc = IncursionManager.start(level, QUICK, helper.absolutePos(PORTAL), true);
-        inc.dungeonOverride = MINI_VAULT;
+        AtomicReference<Incursion> incRef = new AtomicReference<>();
         AtomicReference<ServerPlayer> playerRef = new AtomicReference<>();
         helper.startSequence()
+                .thenIdle(1)
+                .thenExecute(() -> {
+                    // Ground: dirt to corrupt, plus a chest (a "build") that must survive. Set a tick in,
+                    // once the template is surely in place.
+                    for (int x = 1; x < 15; x++) {
+                        for (int z = 1; z < 15; z++) helper.setBlock(new BlockPos(x, 0, z), Blocks.DIRT);
+                    }
+                    helper.setBlock(chest, Blocks.CHEST);
+                    helper.assertBlockPresent(Blocks.DIRT, new BlockPos(8, 0, 10));
+                    Incursion started = IncursionManager.start(level, QUICK, helper.absolutePos(PORTAL), true);
+                    started.dungeonOverride = MINI_VAULT;
+                    incRef.set(started);
+                })
                 .thenWaitUntil(() -> {
+                    Incursion inc = incRef.get();
                     killAll(level, inc.mobs);
                     helper.assertTrue(inc.phase == Phase.DUNGEON_OPEN, "dungeon not open, phase " + inc.phase);
                 })
                 .thenExecute(() -> {
+                    Incursion inc = incRef.get();
                     ServerPlayer player = helper.makeMockServerPlayerInLevel();
                     playerRef.set(player);
                     player.setGameMode(GameType.SURVIVAL);
@@ -484,8 +493,9 @@ public final class IncursionGameTests {
                     // Simulate the whole group going down.
                     IncursionManager.onPlayerDeath(player);
                 })
-                .thenWaitUntil(() -> helper.assertTrue(inc.phase == Phase.LINGERING, "run did not fail, phase " + inc.phase))
+                .thenWaitUntil(() -> helper.assertTrue(incRef.get().phase == Phase.LINGERING, "run did not fail, phase " + incRef.get().phase))
                 .thenExecute(() -> {
+                    Incursion inc = incRef.get();
                     ServerPlayer player = playerRef.get();
                     helper.assertTrue(!IncursionManager.isInRun(player) && player.level() == level, "player not sent home");
                     helper.assertTrue(player.gameMode.getGameModeForPlayer() == GameType.SURVIVAL, "game mode not restored");
