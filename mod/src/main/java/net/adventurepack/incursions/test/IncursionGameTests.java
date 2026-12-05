@@ -525,7 +525,9 @@ public final class IncursionGameTests {
                     level.getServer().getPlayerList().remove(player);
                     // The next scheduled rift reopens this portal rather than opening a new one.
                     IncursionScheduler.Fired fired = IncursionScheduler.fireNext(level.getServer(), null, null);
-                    helper.assertTrue(fired.incursion() == inc && inc.phase == Phase.WARNING, "lingering portal not reopened: " + fired.error());
+                    // test/quick has no warning, so it goes straight to the raid.
+                    helper.assertTrue(fired.incursion() == inc && inc.phase == Phase.RAID, "lingering portal not reopened: " + fired.error() + ", phase " + inc.phase);
+                    helper.assertBlockPresent(ModContent.RIFT_PORTAL.get(), PORTAL.offset(1, 1, 0));
                     // Win the raid: the dungeon opens at the rift's own tier, not the boosted one.
                     IncursionManager.forceEnd(level.getServer(), inc, "win");
                     helper.assertTrue(inc.phase == Phase.DUNGEON_OPEN && MINI_VAULT.equals(inc.dungeonId), "dungeon not reopened");
