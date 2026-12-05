@@ -1,0 +1,102 @@
+# Build report
+
+Minecraft 1.21.1, neoforge = "21.1.268"
+
+## Added or present (41)
+- create (Modrinth)
+- sable (Modrinth)
+- create-aeronautics (Modrinth)
+- create-enchantment-industry (Modrinth)
+- createaddition (Modrinth)
+- create-big-cannons (Modrinth)
+- copycats (Modrinth)
+- create-deco (Modrinth)
+- create-design-n-decor (Modrinth)
+- interiors (Modrinth)
+- slice-and-dice (Modrinth)
+- farmers-delight (Modrinth)
+- create-central-kitchen (Modrinth)
+- create-bits-n-bobs (Modrinth)
+- create-connected (Modrinth)
+- create-dreams-and-desires (Modrinth)
+- create-aeroworks (Modrinth)
+- create-propulsion-simulated (Modrinth)
+- create-aeronautics-toolgun (Modrinth)
+- climbable-ropes-for-create-aeronautics (Modrinth)
+- copycats-aeronautics-weight (Modrinth)
+- create-aero-cables (Modrinth)
+- create-tracks (Modrinth)
+- waystones (Modrinth)
+- waystones-sable (Modrinth)
+- shtreimel-sable-server-utility (CurseForge)
+- ftb-quests (Modrinth)
+- kubejs (Modrinth)
+- rhino (already in pack)
+- l_enders-cataclysm (Modrinth)
+- mowzies-mobs (Modrinth)
+- yungs-better-dungeons (Modrinth)
+- yungs-api (already in pack)
+- corpse (Modrinth)
+- jade (Modrinth)
+- emi (Modrinth)
+- modernfix (Modrinth)
+- ferrite-core (Modrinth)
+- lithium (Modrinth)
+- spark (Modrinth)
+- chunky (Modrinth)
+
+## Failed (1)
+- create-steam-n-rails
+
+## Resolved files (check names match what was intended)
+- azimuth-api: Azimuth API, azimuth-1.4.10.jar, side=both
+- balm: Balm, balm-neoforge-1.21.1-21.0.68.jar, side=both
+- better-advanced-tooltips: Better Advanced Tooltips, better-advanced-tooltips-2101.1.0-build.5.jar, side=both
+- chunky: Chunky, Chunky-NeoForge-1.4.23.jar, side=both
+- copycats-plus-aeronautics-weight: Copycats+ aeronautics weight, aerocopycats-1.1.1.jar, side=both
+- copycats: Create: Copycats+, copycats-3.0.11+mc.1.21.1-neoforge.jar, side=both
+- corpse: Corpse, corpse-neoforge-1.21.1-1.1.22.jar, side=both
+- create-aero-cables: Create: Aero Cables, aerocables-0.4.0.jar, side=both
+- create-aeronautics-climbable-rope: Climbable Ropes for Create Aeronautics, climbable_ropes-2.2.3.jar, side=both
+- create-aeronautics-toolgun: Create Aeronautics: Toolgun, create_aeronautics_toolgun-0.3.9.jar, side=both
+- create-aeronautics: Create Aeronautics, create-aeronautics-bundled-1.21.1-1.3.3.jar, side=both
+- create-aeroworks: Create: Aeroworks, aeroworks-1.5.0.jar, side=both
+- create-big-cannons: Create Big Cannons, createbigcannons-5.11.7+mc.1.21.1.jar, side=both
+- create-bits-n-bobs: Create: Bits 'n' Bobs, bits_n_bobs-2.3.5.jar, side=both
+- create-central-kitchen: Create: Central Kitchen, create-central-kitchen-2.6.2b.jar, side=both
+- create-connected: Create: Connected, create_connected-1.3.4-mc1.21.1.jar, side=both
+- create-deco: Create Deco, createdeco-2.1.3.jar, side=both
+- create-design-n-decor: Create: Design n' Decor, Design-n-Decor-1.21.1-2.2b.jar, side=both
+- create-dragons-plus: Create: Dragons Plus, CreateDragonsPlus-1.11.9.jar, side=both
+- create-dreams-and-desires: Create: Dreams & Desires, DnDesires-1.21.1-2.3a-BETA.jar, side=both
+- create-enchantment-industry: Create: Enchantment Industry, create-enchantment-industry-2.5.4b.jar, side=both
+- create-propulsion-simulated: Create Propulsion: Simulated, createpropulsion-2.1.jar, side=both
+- create-tracks: Create: Tracks, tracks-neoforge-1.21.1-1.0.1.jar, side=both
+- create: Create, create-1.21.1-6.0.10.jar, side=both
+- createaddition: Create Crafts & Additions, createaddition-1.7.2.jar, side=both
+- curios: Curios API, curios-neoforge-9.6.1+1.21.1.jar, side=both
+- emi: EMI, emi-1.1.24+1.21.1+neoforge.jar, side=both
+- farmers-delight: Farmer's Delight, FarmersDelight-1.21.1-1.3.4.jar, side=both
+- ferrite-core: FerriteCore, ferritecore-7.0.3-neoforge.jar, side=both
+- ftb-quests-optimizer: FTB Quests Optimizer, FTBQuestsOptimizer-neoforge-3.2.0-1.21.1.jar, side=both
+- geckolib: Geckolib, geckolib-neoforge-1.21.1-4.9.6.jar, side=both
+- interiors: Create: Interiors, interiors-1.21.1-neoforge-0.6.1.jar, side=both
+- jade: Jade 🔍, Jade-1.21.1-NeoForge-15.10.6.jar, side=both
+- kotlin-for-forge: Kotlin for Forge, kotlinforforge-5.13.0-all.jar, side=both
+- kubejs: KubeJS, kubejs-neoforge-2101.7.2-build.381.jar, side=both
+- l_enders-cataclysm: L_Ender's Cataclysm, L_Ender's Cataclysm 1.21.1-3.33.jar, side=both
+- lionfish-api: Lionfish-API, lionfishapi-3.1.jar, side=both
+- lithium: Lithium, lithium-neoforge-0.15.4+mc1.21.1.jar, side=both
+- modernfix: ModernFix, modernfix-neoforge-5.28.0+mc1.21.1.jar, side=both
+- mowzies-mobs: Mowzie's Mobs, mowziesmobs-1.21.1-1.8.2.jar, side=both
+- rhino: Rhino, rhino-2101.2.7-build.85.jar, side=both
+- rpl: Ritchie's Projectile Library, ritchiesprojectilelib-2.1.2+mc.1.21.1-neoforge.jar, side=both
+- sable: Sable, sable-neoforge-1.21.1-2.0.6.jar, side=both
+- shtreimel-sable-server-utility: Shtreimel - Sable Utility, shtreimel-neoforge-1.21.1-0.7.0.jar, side=both
+- slice-and-dice: Create Slice & Dice, sliceanddice-4.3.4-neoforge.jar, side=both
+- spark: spark, spark-1.10.124-neoforge.jar, side=both
+- strut-your-stuff: Strut Your Stuff (Struts), struts-1.3.1.jar, side=both
+- waystones-sable: Waystones: Sable (Create Aeronautics Addon), waystonessable-2.0.0-SNAPSHOT.jar, side=both
+- waystones: Waystones, waystones-neoforge-1.21.1-21.1.48.jar, side=both
+- yungs-api: YUNG's API, YungsApi-1.21.1-NeoForge-5.1.9.jar, side=both
+- yungs-better-dungeons: YUNG's Better Dungeons, YungsBetterDungeons-1.21.1-NeoForge-5.1.4.jar, side=both
