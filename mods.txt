@@ -7,7 +7,10 @@
 #   mr:<slug>     Modrinth only
 #   cf:<slug>     CurseForge only
 #
-# Client/server side is taken from each mod's own metadata.
+# To remove a mod: delete its line here, its line in resolved.txt, and its
+# pack/mods/<name>.pw.toml file.
+#
+# Client/server side comes from each mod's metadata (override in its .pw.toml).
 # NEVER add Valkyrien Skies, Clockwork or Eureka: they conflict with Sable.
 
 ## Core
@@ -16,7 +19,7 @@ sable
 create-aeronautics
 
 ## Create addons
-create-steam-n-rails
+cf:steam-n-rails-neoforge
 create-enchantment-industry
 createaddition
 create-big-cannons
@@ -44,7 +47,7 @@ waystones-sable
 shtreimel-sable-server-utility
 
 ## Adventure, quests, bosses
-ftb-quests
+cf:ftb-quests-forge
 kubejs
 rhino
 l_enders-cataclysm

@@ -8,6 +8,9 @@ ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 PACK="$ROOT/pack"
 MC_VERSION="1.21.1"
 REPORT="$ROOT/build-report.md"
+# Entries from mods.txt that already resolved, so reruns skip them.
+RESOLVED="$ROOT/resolved.txt"
+touch "$RESOLVED"
 
 mkdir -p "$PACK"
 cd "$PACK"
@@ -34,7 +37,7 @@ for entry in "${ENTRIES[@]}"; do
     cf:*) source="cf"; slug="${entry#cf:}" ;;
   esac
 
-  if [[ -f "mods/$slug.pw.toml" ]]; then
+  if grep -qxF "$entry" "$RESOLVED"; then
     ok+=("$slug (already in pack)"); continue
   fi
 
@@ -46,7 +49,11 @@ for entry in "${ENTRIES[@]}"; do
     if packwiz curseforge add "$slug" -y </dev/null; then added="CurseForge"; fi
   fi
 
-  if [[ -n "$added" ]]; then ok+=("$slug ($added)"); else failed+=("$slug"); fi
+  if [[ -n "$added" ]]; then
+    ok+=("$slug ($added)"); echo "$entry" >> "$RESOLVED"
+  else
+    failed+=("$slug")
+  fi
 done
 
 packwiz refresh
