@@ -31,7 +31,7 @@ Minecraft 1.21.1, neoforge = "21.1.268"
 - bits-n-tracks-ce (already in pack)
 - more-wheels (already in pack)
 - create-aeronautics-compatability (already in pack)
-- sound-physics-aeronautics (Modrinth)
+- sound-physics-aeronautics (already in pack)
 - sZbcIrJb (already in pack)
 - waystones (already in pack)
 - waystones-sable (already in pack)
