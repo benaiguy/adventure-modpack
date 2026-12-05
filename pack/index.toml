@@ -306,7 +306,7 @@ metafile = true
 
 [[files]]
 file = "mods/sound-physics-aeronautics.pw.toml"
-hash = "a2e8a89a1218f742eb315ae56229b458b7bfc4b852cfa41dc641ea223463f936"
+hash = "87d3dc3a06d04eac34019ee1e50821fb136558100fc05ec58e630f3333205633"
 metafile = true
 
 [[files]]
