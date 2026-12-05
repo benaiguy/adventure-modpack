@@ -3,7 +3,7 @@
 Incursions turns off Minecraft's calm background music when a rift is counting down or raiding within
 160 blocks of you, and the whole time you're inside a rift dungeon. On its own that means silence.
 
-The mod has five music sound events. Original chiptune tracks for them ship in the mod jar, in
+The mod has six music sound events. Original chiptune tracks for them ship in the mod jar, in
 `mod/src/main/resources/assets/incursions/`. Any event with no track defined is silent.
 
 | Sound event | When it plays |
@@ -13,6 +13,7 @@ The mod has five music sound events. Original chiptune tracks for them ship in t
 | `incursions:music.dungeon` | Inside a rift dungeon |
 | `incursions:music.boss` | Reserved for boss fights (no bosses yet) |
 | `incursions:music.victory` | A short sting when a raid is won or a dungeon is cleared |
+| `incursions:music.defeat` | A short sting when a raid is lost (the rift holds and goes dormant) |
 
 ## Optional: replace the tracks with your own (private resource pack)
 
@@ -56,7 +57,8 @@ the other players. Never commit third-party music to the public GitHub repo.
      }
    }
    ```
-   Events you leave out keep the built-in tracks.
+   Events you leave out keep the built-in tracks. The mod loops raid and dungeon tracks itself, so a
+   track should loop cleanly (no silence at the start or end); one is picked each time the music starts.
 5. Zip the **contents** of the folder, so `pack.mcmeta` sits at the top level of the zip, not inside a
    subfolder. Name it `IncursionsMusic.zip`.
 
@@ -69,4 +71,12 @@ the other players. Never commit third-party music to the public GitHub repo.
 The pack's auto-updater leaves this file alone, so you only install it once. To share it, send the zip
 privately (Discord, Google Drive and so on). Don't commit it to the GitHub repo.
 
-The music volume follows the **Music** slider in Options > Music & Sounds.
+## Volume
+
+Each player sets their own music volume in game: **Mods** (title screen, or Options > Mods in game) >
+**Incursions** > **Config**. There is one slider for all Incursions music and one per track (raid countdown,
+raid combat, dungeon, boss, victory sting, defeat sting), in percent. Changes apply immediately, even
+while a track is playing.
+
+The actual loudness is Minecraft's **Music** slider (Options > Music & Sounds) times the Incursions slider
+times the track's slider. The settings live in `config/incursions-client.toml` in the instance folder.

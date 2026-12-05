@@ -445,7 +445,7 @@ public final class IncursionManager {
                     Component.literal(def.name()).withStyle(ChatFormatting.YELLOW));
         }
         for (ServerPlayer p : playersNear(level, inc.origin)) {
-            p.playNotifySound(net.adventurepack.incursions.ModContent.MUSIC_VICTORY.get(), SoundSource.MUSIC, 1.0F, 1.0F);
+            net.adventurepack.incursions.network.IncursionNetwork.cue(p, net.adventurepack.incursions.network.MusicCuePayload.VICTORY);
         }
         ResourceLocation dungeon = inc.dungeonOverride != null ? inc.dungeonOverride : def.dungeon().orElse(null);
         if (dungeon != null && openDungeon(level, inc, dungeon)) {
@@ -464,6 +464,9 @@ public final class IncursionManager {
         int minutes = Math.max(1, (def.retrySeconds() + 59) / 60);
         broadcast(level.getServer(), Component.literal("The rift holds. It will surge again in about " + minutes + " minute(s).")
                 .withStyle(ChatFormatting.RED));
+        for (ServerPlayer p : playersNear(level, inc.origin)) {
+            net.adventurepack.incursions.network.IncursionNetwork.cue(p, net.adventurepack.incursions.network.MusicCuePayload.DEFEAT);
+        }
     }
 
     /** Removes the rift from the world and marks the incursion finished. */
@@ -708,7 +711,7 @@ public final class IncursionManager {
                 .withStyle(ChatFormatting.GOLD);
         for (ServerPlayer p : home) {
             title(p, title, Component.literal(name).withStyle(ChatFormatting.YELLOW));
-            p.playNotifySound(net.adventurepack.incursions.ModContent.MUSIC_VICTORY.get(), SoundSource.MUSIC, 1.0F, 1.0F);
+            net.adventurepack.incursions.network.IncursionNetwork.cue(p, net.adventurepack.incursions.network.MusicCuePayload.VICTORY);
         }
         broadcast(server, Component.literal(name + " has been sealed.").withStyle(ChatFormatting.GOLD));
         if (level != null) collapse(level, inc);

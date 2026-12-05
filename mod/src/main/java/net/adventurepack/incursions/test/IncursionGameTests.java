@@ -68,6 +68,23 @@ public final class IncursionGameTests {
         helper.succeed();
     }
 
+    /** Every volume slider has a matching registered music event (and the reverse), including the defeat sting. */
+    @GameTest(template = PLATFORM)
+    public static void musicSlidersMatchSoundEvents(GameTestHelper helper) {
+        java.util.Set<String> sliders = new java.util.HashSet<>(java.util.Arrays.asList(
+                net.adventurepack.incursions.client.MusicConfig.TRACKS));
+        java.util.Set<String> events = new java.util.HashSet<>();
+        for (ResourceLocation id : net.minecraft.core.registries.BuiltInRegistries.SOUND_EVENT.keySet()) {
+            if (id.getNamespace().equals(Incursions.MOD_ID) && id.getPath().startsWith("music.")) {
+                events.add(id.getPath().substring("music.".length()));
+            }
+        }
+        helper.assertTrue(sliders.equals(events), "sliders " + sliders + " vs music events " + events);
+        helper.assertTrue(events.contains("defeat"), "music.defeat not registered");
+        helper.assertTrue(net.adventurepack.incursions.client.MusicConfig.volume("defeat") >= 0F, "volume lookup failed");
+        helper.succeed();
+    }
+
     /** The same checks the full-pack CI job runs with /incursion selftest. */
     @GameTest(template = PLATFORM, timeoutTicks = 200)
     public static void selfTestPasses(GameTestHelper helper) {

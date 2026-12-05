@@ -21,6 +21,13 @@ public final class IncursionNetwork {
     public static void onRegisterPayloads(RegisterPayloadHandlersEvent event) {
         event.registrar("1").optional().playToClient(MusicStatePayload.TYPE, MusicStatePayload.STREAM_CODEC,
                 (payload, context) -> IncursionClientState.raidState = payload.state());
+        event.registrar("1").optional().playToClient(MusicCuePayload.TYPE, MusicCuePayload.STREAM_CODEC,
+                (payload, context) -> IncursionClientState.pendingCue = payload.cue());
+    }
+
+    /** Plays a one-shot music sting (victory, defeat) on this player's client, at their Incursions volume. */
+    public static void cue(ServerPlayer player, int cue) {
+        PacketDistributor.sendToPlayer(player, new MusicCuePayload(cue));
     }
 
     /** Tells each player's client which raid phase is near them (it picks the music from that). */
