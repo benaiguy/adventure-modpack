@@ -14,14 +14,15 @@ packwiz-installer in **server mode**, which skips client-only mods.
    ```
 4. Download `packwiz-installer-bootstrap.jar` from
    <https://github.com/packwiz/packwiz-installer-bootstrap/releases/latest> into the same folder.
-5. Save this as `start.bat` in that folder:
-   ```bat
-   @echo off
-   cd /d "%~dp0"
-   java -jar packwiz-installer-bootstrap.jar -g -s server https://raw.githubusercontent.com/benaiguy/adventure-modpack/main/pack/pack.toml
-   call run.bat nogui
-   pause
+5. Download [`server/start.bat`](https://raw.githubusercontent.com/benaiguy/adventure-modpack/main/server/start.bat)
+   into that folder. The easiest way is to open a Command Prompt in the folder and run:
    ```
+   curl -L -o start.bat https://raw.githubusercontent.com/benaiguy/adventure-modpack/main/server/start.bat
+   ```
+   Each time it runs, it:
+   - updates the pack with packwiz-installer in server mode,
+   - backs up the world automatically if the update changed a world-critical mod (see [Automatic backups](#automatic-backups)),
+   - starts the server.
 6. Edit `user_jvm_args.txt` and set the memory:
    ```
    -Xms8G
@@ -37,8 +38,30 @@ packwiz-installer in **server mode**, which skips client-only mods.
 - Pre-generate the world so exploring doesn't lag: `/chunky radius 3000` then `/chunky start`.
 - In `config/simulated-server.toml`, consider lowering `maxBlocksMoved` (default 128000) if huge ships cause lag.
 - Keep `sub_level_substeps_per_tick = 2` in `config/sable-server.toml`.
-- Back up the `world` folder before every pack update that changes Create, Sable or Aeronautics versions.
 
 ## Updating
 
-Just restart the server: `start.bat` pulls the latest pack before it boots.
+Just restart the server: `start.bat` pulls the latest pack before it boots, and backs up the
+world first when the update touches a world-critical mod.
+
+## Automatic backups
+
+`start.bat` lists the mod jars in `mods\` before and after the pack update. If a jar whose name
+contains one of the words in `WATCH` was added, removed or changed version, it zips the world
+folder (the `level-name` from `server.properties`, normally `world`) into
+`backups\world-YYYY-MM-DD_HH-MM-SS.zip` **before** the server starts, and lists what changed.
+
+- **Watched by default:** `create sable aeronautics simulated incursions`. That covers Create,
+  Sable, Create: Aeronautics, every Create or Aeronautics addon (their jar names contain those
+  words) and our Incursions mod.
+- **Keeps** the newest 5 automatic backups and deletes older ones.
+- **Manual backup:** run `start.bat backup` to back up no matter what changed.
+- If the zip fails, it says so and asks whether to start anyway.
+- To change any of this, edit the **Settings** block at the top of `start.bat`: add words to
+  `WATCH`, set `BACKUP_ON_ANY_CHANGE=1` to back up on every mod change, or change `KEEP_BACKUPS`.
+
+To restore a backup: stop the server, rename the current `world` folder (e.g. to `world-broken`),
+then extract the zip into the server folder so you get `world\level.dat` back.
+
+NeoForge and Minecraft versions are not updated by `start.bat` (you install NeoForge by hand), so
+when you update NeoForge, run `start.bat backup` once afterwards, or copy the `world` folder first.

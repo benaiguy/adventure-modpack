@@ -1,0 +1,109 @@
+name: start.bat backup test
+
+# Runs server/start.bat on Windows against this commit's pack and checks that it backs up the
+# world only when a watched mod (Create, Sable, Aeronautics...) changes. NeoForge itself is
+# replaced by a stub run.bat, so this only tests the update + backup logic.
+
+on:
+  pull_request:
+    paths:
+      - server/**
+      - .github/workflows/start-bat-test.yml
+  push:
+    branches: [main]
+    paths:
+      - server/**
+      - .github/workflows/start-bat-test.yml
+  workflow_dispatch:
+
+jobs:
+  test:
+    runs-on: windows-latest
+    timeout-minutes: 20
+    steps:
+      # Keep LF endings so the pack's file hashes match (Windows runners default to CRLF).
+      - run: git config --global core.autocrlf false
+
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - name: Run start.bat through update scenarios
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $srv = Join-Path $env:RUNNER_TEMP 'server'
+          New-Item -ItemType Directory -Force "$srv\world" | Out-Null
+          Copy-Item server\start.bat $srv
+          Set-Content "$srv\world\level.dat" 'fake world'
+          Set-Content "$srv\run.bat" "@echo STUB SERVER STARTED`r`n@exit /b 0"
+          Invoke-WebRequest -OutFile "$srv\packwiz-installer-bootstrap.jar" https://github.com/packwiz/packwiz-installer-bootstrap/releases/latest/download/packwiz-installer-bootstrap.jar
+
+          $http = Start-Process python -ArgumentList '-m','http.server','8765','--bind','127.0.0.1' -WorkingDirectory "$PWD\pack" -PassThru -WindowStyle Hidden
+          Start-Sleep 3
+          $env:PACK_URL = 'http://127.0.0.1:8765/pack.toml'
+          $env:NO_PAUSE = '1'
+          $env:KEEP_BACKUPS = '2'
+
+          function Run([string]$name, [string]$arg = '') {
+            Write-Host "`n===== $name ====="
+            Push-Location $srv
+            $out = cmd /c "start.bat $arg" 2>&1 | Out-String
+            Pop-Location
+            Write-Host $out
+            if ($out -notmatch 'STUB SERVER STARTED') { throw "$name : server stub did not start" }
+            return $out
+          }
+          function Backups { @(Get-ChildItem "$srv\backups" -Filter 'world-*.zip' -ErrorAction SilentlyContinue) }
+          function Expect([int]$n, [string]$name) {
+            $c = (Backups).Count
+            if ($c -ne $n) { throw "$name : expected $n backups, found $c" }
+            Write-Host "OK: $name -> $c backup(s)"
+          }
+
+          # 1. First install: every mod is new, so Create etc. count as changed.
+          Run 'first install' | Out-Null
+          Expect 1 'first install'
+          $zip = (Backups)[0].FullName
+          $list = tar -tf $zip | Out-String
+          if ($list -notmatch 'world/level.dat') { throw "backup zip is missing world/level.dat: $list" }
+
+          # 2. Nothing changed.
+          Start-Sleep 2
+          $o = Run 'no change'
+          Expect 1 'no change'
+          if ($o -notmatch 'Skipping backup') { throw 'expected "Skipping backup"' }
+
+          # 3. A non-watched mod changes version (simulated by renaming its jar).
+          $chunky = Get-ChildItem "$srv\mods" -Filter 'Chunky*.jar' | Select-Object -First 1
+          if (-not $chunky) { throw 'Chunky jar not found' }
+          Rename-Item $chunky.FullName 'Chunky-NeoForge-0.0.1.jar'
+          Start-Sleep 2
+          Run 'non-watched mod changed' | Out-Null
+          Expect 1 'non-watched mod changed'
+
+          # 4. Create changes version.
+          $create = Get-ChildItem "$srv\mods" -Filter 'create-1.21.1-*.jar' | Select-Object -First 1
+          Rename-Item $create.FullName 'create-1.21.1-6.0.9.jar'
+          Start-Sleep 2
+          $o = Run 'Create changed'
+          Expect 2 'Create changed'
+          if ($o -notmatch 'new: +create-1\.21\.1-') { throw 'expected the Create change to be listed' }
+
+          # 5. Forced backup; KEEP_BACKUPS=2 prunes the oldest.
+          Start-Sleep 2
+          Run 'forced backup' 'backup' | Out-Null
+          Expect 2 'forced backup with pruning'
+          if ((Backups).Name -contains (Split-Path $zip -Leaf)) { throw 'oldest backup was not pruned' }
+
+          # 6. No world yet: even a forced backup is skipped without an error.
+          Remove-Item -Recurse "$srv\world"
+          $o = Run 'no world' 'backup'
+          if ($o -notmatch 'No world yet') { throw 'expected "No world yet"' }
+          Expect 2 'no world'
+
+          Stop-Process $http -ErrorAction SilentlyContinue
+          Write-Host "`nAll start.bat scenarios passed."
