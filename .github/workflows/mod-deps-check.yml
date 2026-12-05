@@ -1,0 +1,53 @@
+name: Mod dependency check
+
+# Installs the pack the way a player's client (and the server) would, then checks every mod's
+# declared dependency and incompatibility rules. Catches client-only crashes that the server boot
+# test can't see, because the server never loads client-side mods. Takes about a minute.
+
+on:
+  workflow_run:
+    workflows: ["Build pack"]
+    types: [completed]
+  push:
+    paths:
+      - pack/**
+      - scripts/check-mod-deps.py
+      - .github/workflows/mod-deps-check.yml
+  pull_request:
+    paths:
+      - pack/**
+      - mods.txt
+      - scripts/check-mod-deps.py
+  workflow_dispatch:
+
+jobs:
+  check:
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        side: [client, server]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event_name == 'workflow_run' && 'main' || github.ref }}
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - name: Install the pack (${{ matrix.side }} side)
+        run: |
+          (cd pack && python3 -m http.server 8765 --bind 127.0.0.1 >/dev/null 2>&1) &
+          sleep 2
+          mkdir -p "$RUNNER_TEMP/inst" && cd "$RUNNER_TEMP/inst"
+          curl -fsSL -o bootstrap.jar \
+            https://github.com/packwiz/packwiz-installer-bootstrap/releases/latest/download/packwiz-installer-bootstrap.jar
+          java -jar bootstrap.jar -g -s ${{ matrix.side }} http://127.0.0.1:8765/pack.toml
+          echo "Installed $(ls mods/*.jar | wc -l) mods"
+
+      - name: Check dependencies
+        run: python3 scripts/check-mod-deps.py ${{ matrix.side }} "$RUNNER_TEMP/inst/mods"

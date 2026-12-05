@@ -291,7 +291,7 @@ metafile = true
 
 [[files]]
 file = "mods/sodium.pw.toml"
-hash = "e6821991cf8e447f25b405812ab12ae78a6ff1223d3af2cca90826f1b6a8bdaa"
+hash = "2a001cdb3d5ac4970d422914083c27380eba8ebd40dfd435754fe6566ba78beb"
 metafile = true
 
 [[files]]
@@ -302,11 +302,6 @@ metafile = true
 [[files]]
 file = "mods/sophisticated-core.pw.toml"
 hash = "c3f830995508e4d3c6603c8a2eebe65c1578f5fa8b70856f7b6f436a8b68bb3a"
-metafile = true
-
-[[files]]
-file = "mods/sound-physics-aeronautics.pw.toml"
-hash = "87d3dc3a06d04eac34019ee1e50821fb136558100fc05ec58e630f3333205633"
 metafile = true
 
 [[files]]
