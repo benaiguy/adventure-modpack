@@ -1,0 +1,24 @@
+{
+  "name": "Test Raid",
+  "warning_seconds": 0,
+  "time_limit_seconds": 0,
+  "spawn_radius": 3,
+  "waves": [
+    {
+      "delay_seconds": 1,
+      "spawns": [
+        {
+          "entity": "minecraft:husk"
+        }
+      ]
+    },
+    {
+      "delay_seconds": 1,
+      "spawns": [
+        {
+          "entity": "minecraft:husk"
+        }
+      ]
+    }
+  ]
+}

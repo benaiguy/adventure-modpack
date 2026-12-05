@@ -1,0 +1,18 @@
+{
+  "name": "Test Timeout Raid",
+  "warning_seconds": 0,
+  "time_limit_seconds": 2,
+  "retry_seconds": 600,
+  "spawn_radius": 3,
+  "waves": [
+    {
+      "delay_seconds": 0,
+      "spawns": [
+        {
+          "entity": "minecraft:husk",
+          "health_multiplier": 50
+        }
+      ]
+    }
+  ]
+}

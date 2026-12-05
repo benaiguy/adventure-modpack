@@ -1,0 +1,10 @@
+{
+  "itemGroup.incursions": "Incursions",
+  "block.incursions.rift_portal": "Rift",
+  "block.incursions.rift_frame": "Rift Frame",
+  "block.incursions.rift_anchor": "Rift Anchor",
+  "block.incursions.rift_heart": "Rift Heart",
+  "block.incursions.rift_stone": "Rift Stone",
+  "item.incursions.rift_shard": "Rift Shard",
+  "dimension.incursions.rift": "The Rift"
+}

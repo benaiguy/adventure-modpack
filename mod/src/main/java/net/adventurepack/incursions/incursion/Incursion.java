@@ -1,0 +1,151 @@
+package net.adventurepack.incursions.incursion;
+
+import java.util.HashSet;
+import java.util.Optional;
+import java.util.Set;
+import java.util.UUID;
+import javax.annotation.Nullable;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.ListTag;
+import net.minecraft.nbt.NbtUtils;
+import net.minecraft.nbt.StringTag;
+import net.minecraft.nbt.Tag;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.level.ServerBossEvent;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.phys.AABB;
+
+/** One active incursion: a rift in the world, its raid progress, and the dungeon it may hold open. */
+public final class Incursion {
+    public final int id;
+    public final ResourceLocation raidId;
+    public final ResourceKey<Level> dimension;
+    /** Bottom-left corner of the portal frame. The frame spans +x 0..3, +y 0..4. */
+    public final BlockPos origin;
+
+    public Phase phase = Phase.WARNING;
+    /** Ticks spent in the current phase. */
+    public int phaseTicks;
+    /** Ticks since the raid phase started (for the time limit). */
+    public int raidTicks;
+    public int waveIndex;
+    /** Ticks until the current wave spawns; -1 once it has spawned. */
+    public int waveDelay = -1;
+    public final Set<UUID> mobs = new HashSet<>();
+
+    /** Dungeon this rift opens when the raid is won; overrides the raid definition's when set. */
+    @Nullable
+    public ResourceLocation dungeonOverride;
+    @Nullable
+    public ResourceLocation dungeonId;
+    @Nullable
+    public BlockPos dungeonOrigin;
+    @Nullable
+    public BlockPos dungeonSize;
+    public final Set<UUID> guardians = new HashSet<>();
+    public final Set<UUID> playersInside = new HashSet<>();
+
+    /** Boss bar; not saved. */
+    @Nullable
+    transient ServerBossEvent bossBar;
+
+    public Incursion(int id, ResourceLocation raidId, ResourceKey<Level> dimension, BlockPos origin) {
+        this.id = id;
+        this.raidId = raidId;
+        this.dimension = dimension;
+        this.origin = origin.immutable();
+    }
+
+    public boolean isActive() {
+        return phase != Phase.CLOSED;
+    }
+
+    public BlockPos anchorA() {
+        return origin;
+    }
+
+    public BlockPos anchorB() {
+        return origin.offset(3, 0, 0);
+    }
+
+    public AABB portalBox() {
+        return new AABB(origin.getX(), origin.getY(), origin.getZ(), origin.getX() + 4, origin.getY() + 5, origin.getZ() + 1);
+    }
+
+    public boolean portalContains(BlockPos pos) {
+        return pos.getX() >= origin.getX() && pos.getX() <= origin.getX() + 3
+                && pos.getY() >= origin.getY() && pos.getY() <= origin.getY() + 4
+                && pos.getZ() == origin.getZ();
+    }
+
+    @Nullable
+    public BlockPos heartPos(BlockPos relativeHeart) {
+        return dungeonOrigin == null ? null : dungeonOrigin.offset(relativeHeart);
+    }
+
+    public CompoundTag save() {
+        CompoundTag tag = new CompoundTag();
+        tag.putInt("id", id);
+        tag.putString("raid", raidId.toString());
+        tag.putString("dimension", dimension.location().toString());
+        tag.put("origin", NbtUtils.writeBlockPos(origin));
+        tag.putString("phase", phase.name());
+        tag.putInt("phaseTicks", phaseTicks);
+        tag.putInt("raidTicks", raidTicks);
+        tag.putInt("waveIndex", waveIndex);
+        tag.putInt("waveDelay", waveDelay);
+        tag.put("mobs", writeUuids(mobs));
+        if (dungeonOverride != null) tag.putString("dungeonOverride", dungeonOverride.toString());
+        if (dungeonId != null) tag.putString("dungeon", dungeonId.toString());
+        if (dungeonOrigin != null) tag.put("dungeonOrigin", NbtUtils.writeBlockPos(dungeonOrigin));
+        if (dungeonSize != null) tag.put("dungeonSize", NbtUtils.writeBlockPos(dungeonSize));
+        tag.put("guardians", writeUuids(guardians));
+        tag.put("players", writeUuids(playersInside));
+        return tag;
+    }
+
+    public static Optional<Incursion> load(CompoundTag tag) {
+        ResourceLocation raid = ResourceLocation.tryParse(tag.getString("raid"));
+        ResourceLocation dim = ResourceLocation.tryParse(tag.getString("dimension"));
+        Optional<BlockPos> origin = NbtUtils.readBlockPos(tag, "origin");
+        if (raid == null || dim == null || origin.isEmpty()) {
+            return Optional.empty();
+        }
+        Incursion inc = new Incursion(tag.getInt("id"), raid, ResourceKey.create(Registries.DIMENSION, dim), origin.get());
+        try {
+            inc.phase = Phase.valueOf(tag.getString("phase"));
+        } catch (IllegalArgumentException e) {
+            inc.phase = Phase.WARNING;
+        }
+        inc.phaseTicks = tag.getInt("phaseTicks");
+        inc.raidTicks = tag.getInt("raidTicks");
+        inc.waveIndex = tag.getInt("waveIndex");
+        inc.waveDelay = tag.getInt("waveDelay");
+        readUuids(tag.getList("mobs", Tag.TAG_STRING), inc.mobs);
+        if (tag.contains("dungeonOverride")) inc.dungeonOverride = ResourceLocation.tryParse(tag.getString("dungeonOverride"));
+        if (tag.contains("dungeon")) inc.dungeonId = ResourceLocation.tryParse(tag.getString("dungeon"));
+        inc.dungeonOrigin = NbtUtils.readBlockPos(tag, "dungeonOrigin").orElse(null);
+        inc.dungeonSize = NbtUtils.readBlockPos(tag, "dungeonSize").orElse(null);
+        readUuids(tag.getList("guardians", Tag.TAG_STRING), inc.guardians);
+        readUuids(tag.getList("players", Tag.TAG_STRING), inc.playersInside);
+        return Optional.of(inc);
+    }
+
+    private static ListTag writeUuids(Set<UUID> uuids) {
+        ListTag list = new ListTag();
+        for (UUID u : uuids) list.add(StringTag.valueOf(u.toString()));
+        return list;
+    }
+
+    private static void readUuids(ListTag list, Set<UUID> into) {
+        for (int i = 0; i < list.size(); i++) {
+            try {
+                into.add(UUID.fromString(list.getString(i)));
+            } catch (IllegalArgumentException ignored) {
+            }
+        }
+    }
+}

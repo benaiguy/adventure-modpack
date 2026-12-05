@@ -1,1 +1,5 @@
 .server-test/
+mod/build/
+mod/run/
+mod/.gradle/
+mod/runs/

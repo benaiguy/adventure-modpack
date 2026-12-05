@@ -1,0 +1,105 @@
+package net.adventurepack.incursions;
+
+import net.adventurepack.incursions.block.RiftHeartBlock;
+import net.adventurepack.incursions.block.RiftPortalBlock;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.network.chat.Component;
+import net.minecraft.world.item.BlockItem;
+import net.minecraft.world.item.CreativeModeTab;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Rarity;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.SoundType;
+import net.minecraft.world.level.block.state.BlockBehaviour;
+import net.minecraft.world.level.material.MapColor;
+import net.minecraft.world.level.material.PushReaction;
+import net.neoforged.bus.api.IEventBus;
+import net.neoforged.neoforge.registries.DeferredBlock;
+import net.neoforged.neoforge.registries.DeferredHolder;
+import net.neoforged.neoforge.registries.DeferredItem;
+import net.neoforged.neoforge.registries.DeferredRegister;
+
+/** Every registered thing the mod adds. Anything here must be in the jar on every client. */
+public final class ModContent {
+    private static final DeferredRegister.Blocks BLOCKS = DeferredRegister.createBlocks(Incursions.MOD_ID);
+    private static final DeferredRegister.Items ITEMS = DeferredRegister.createItems(Incursions.MOD_ID);
+    private static final DeferredRegister<CreativeModeTab> TABS = DeferredRegister.create(Registries.CREATIVE_MODE_TAB, Incursions.MOD_ID);
+
+    /** The shimmering inside of a rift. Walk into it when the rift holds open a dungeon. */
+    public static final DeferredBlock<RiftPortalBlock> RIFT_PORTAL = BLOCKS.register("rift_portal",
+            () -> new RiftPortalBlock(BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.COLOR_PURPLE)
+                    .noCollission()
+                    .noOcclusion()
+                    .strength(-1.0F, 3600000.0F)
+                    .noLootTable()
+                    .lightLevel(s -> 11)
+                    .sound(SoundType.GLASS)
+                    .pushReaction(PushReaction.BLOCK)));
+
+    /** The rift's frame. Unbreakable; it disappears when the rift collapses. */
+    public static final DeferredBlock<Block> RIFT_FRAME = BLOCKS.register("rift_frame",
+            () -> new Block(BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.COLOR_BLACK)
+                    .strength(-1.0F, 3600000.0F)
+                    .noLootTable()
+                    .lightLevel(s -> 4)
+                    .sound(SoundType.AMETHYST)
+                    .pushReaction(PushReaction.BLOCK)));
+
+    /** Two anchors pin each rift open. Break both during a raid to collapse it early. */
+    public static final DeferredBlock<Block> RIFT_ANCHOR = BLOCKS.register("rift_anchor",
+            () -> new Block(BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.COLOR_MAGENTA)
+                    .requiresCorrectToolForDrops()
+                    .strength(25.0F, 1200.0F)
+                    .noLootTable()
+                    .lightLevel(s -> 9)
+                    .sound(SoundType.AMETHYST)
+                    .pushReaction(PushReaction.BLOCK)));
+
+    /** The heart at the end of every dungeon. Use it once its guardians fall to close the rift. */
+    public static final DeferredBlock<RiftHeartBlock> RIFT_HEART = BLOCKS.register("rift_heart",
+            () -> new RiftHeartBlock(BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.COLOR_MAGENTA)
+                    .strength(-1.0F, 3600000.0F)
+                    .noLootTable()
+                    .lightLevel(s -> 15)
+                    .sound(SoundType.AMETHYST)
+                    .pushReaction(PushReaction.BLOCK)));
+
+    /** Decorative stone for dungeon builds. */
+    public static final DeferredBlock<Block> RIFT_STONE = BLOCKS.register("rift_stone",
+            () -> new Block(BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.COLOR_PURPLE)
+                    .requiresCorrectToolForDrops()
+                    .strength(2.0F, 6.0F)
+                    .sound(SoundType.DEEPSLATE)));
+
+    public static final DeferredItem<BlockItem> RIFT_STONE_ITEM = ITEMS.registerSimpleBlockItem(RIFT_STONE);
+    public static final DeferredItem<BlockItem> RIFT_ANCHOR_ITEM = ITEMS.registerSimpleBlockItem(RIFT_ANCHOR);
+
+    /** Currency dropped by closed rifts. */
+    public static final DeferredItem<Item> RIFT_SHARD = ITEMS.registerSimpleItem("rift_shard",
+            new Item.Properties().rarity(Rarity.UNCOMMON));
+
+    public static final DeferredHolder<CreativeModeTab, CreativeModeTab> TAB = TABS.register("main",
+            () -> CreativeModeTab.builder()
+                    .title(Component.translatable("itemGroup.incursions"))
+                    .icon(() -> new ItemStack(RIFT_SHARD.get()))
+                    .displayItems((params, output) -> {
+                        output.accept(RIFT_SHARD.get());
+                        output.accept(RIFT_STONE_ITEM.get());
+                        output.accept(RIFT_ANCHOR_ITEM.get());
+                    })
+                    .build());
+
+    private ModContent() {}
+
+    static void register(IEventBus modBus) {
+        BLOCKS.register(modBus);
+        ITEMS.register(modBus);
+        TABS.register(modBus);
+    }
+}
