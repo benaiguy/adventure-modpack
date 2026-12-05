@@ -43,3 +43,12 @@ cf:ftb-quests-forge
 create-deep-seas
 bits-n-tracks-ce
 cf:more-wheels
+create-aeronautics-compatability
+mr:sZbcIrJb
+cf:ftb-chunks-forge
+lootr
+sophisticated-backpacks
+artifacts
+appleskin
+mouse-tweaks
+mr:sound-physics-aeronautics
