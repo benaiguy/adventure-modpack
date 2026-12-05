@@ -1,5 +1,10 @@
 name: Server boot test
 
+# Two jobs:
+#   mod   builds the Incursions mod (mod/) and runs its NeoForge GameTests on their own.
+#   boot  boots a dedicated server with the whole pack plus the freshly built mod jar and runs
+#         /incursion selftest inside it (GameTests can't run in a production server).
+
 on:
   # After every pack build (its commits use [skip ci], so push won't fire).
   workflow_run:
@@ -9,12 +14,20 @@ on:
     branches: [main]
     paths:
       - pack/**
+      - mod/**
+      - spoilers/**
+      - tools/**
       - scripts/server-smoke-test.sh
       - .github/workflows/server-test.yml
   pull_request:
     paths:
       - pack/**
       - mods.txt
+      - mod/**
+      - spoilers/**
+      - tools/**
+      - scripts/server-smoke-test.sh
+      - .github/workflows/server-test.yml
   workflow_dispatch:
 
 concurrency:
@@ -22,8 +35,48 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  boot:
+  mod:
+    name: Build mod and run GameTests
     if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event_name == 'workflow_run' && 'main' || github.ref }}
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - uses: gradle/actions/setup-gradle@v4
+
+      - name: Build and run GameTests
+        working-directory: mod
+        run: ./gradlew --no-daemon --stacktrace build runGameTestServer
+
+      - name: Check the jar committed to the pack is this build
+        run: ./scripts/update-mod-jar.sh --check
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: incursions-jar
+          path: mod/build/libs/incursions-*.jar
+          if-no-files-found: error
+
+      - name: Upload GameTest logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: gametest-logs
+          path: |
+            mod/run/logs/
+            mod/run/crash-reports/
+          if-no-files-found: ignore
+
+  boot:
+    needs: mod
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
@@ -37,8 +90,15 @@ jobs:
           distribution: temurin
           java-version: "21"
 
-      - name: Boot server with the pack
-        run: ./scripts/server-smoke-test.sh "$RUNNER_TEMP/server"
+      - uses: actions/download-artifact@v4
+        with:
+          name: incursions-jar
+          path: ${{ runner.temp }}/incursions-jar
+
+      - name: Boot server with the pack and run the Incursions self-test
+        run: |
+          export INCURSIONS_JAR="$(ls "$RUNNER_TEMP"/incursions-jar/incursions-*.jar | head -1)"
+          ./scripts/server-smoke-test.sh "$RUNNER_TEMP/server"
 
       - name: Upload logs
         if: always()
@@ -52,3 +112,38 @@ jobs:
             ${{ runner.temp }}/server/logs/
             ${{ runner.temp }}/server/crash-reports/
           if-no-files-found: ignore
+
+  # Pull requests only: once both test jobs pass, commit the tested jar into the pack on the PR's
+  # own branch, so merging the PR ships exactly what was tested. Never pushes to main. Pushes made
+  # with GITHUB_TOKEN don't start new workflow runs, so this can't loop.
+  publish-jar:
+    name: Add tested jar to the PR
+    needs: [mod, boot]
+    if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.head_ref }}
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: incursions-jar
+          path: mod/build/libs
+
+      - name: Commit the jar if it changed
+        env:
+          HEAD_REF: ${{ github.head_ref }}
+        run: |
+          ./scripts/update-mod-jar.sh
+          git add pack/mods pack/index.toml pack/pack.toml
+          if git diff --cached --quiet; then
+            echo "The PR already has this jar."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Add tested Incursions jar to the pack"
+          git push origin "HEAD:$HEAD_REF"

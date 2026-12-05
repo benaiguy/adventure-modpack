@@ -1,0 +1,78 @@
+package net.adventurepack.incursions.incursion;
+
+import java.util.Map;
+import javax.annotation.Nullable;
+import net.adventurepack.incursions.content.SpawnEntry;
+import net.minecraft.core.BlockPos;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.MobSpawnType;
+import net.minecraft.world.entity.ai.attributes.AttributeInstance;
+import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.neoforged.neoforge.event.EventHooks;
+
+/** Spawning and recognising mobs that belong to an incursion. */
+public final class IncursionMobs {
+    /** Entity tag on every raid mob. */
+    public static final String RAID_TAG = "incursions.raid";
+    /** Entity tag on every dungeon guardian. */
+    public static final String GUARDIAN_TAG = "incursions.guardian";
+    /** Persistent-data key holding the owning incursion's id. */
+    public static final String INCURSION_KEY = "incursions:incursion";
+
+    private IncursionMobs() {}
+
+    public static boolean isIncursionMob(@Nullable Entity entity) {
+        return entity != null && (entity.getTags().contains(RAID_TAG) || entity.getTags().contains(GUARDIAN_TAG));
+    }
+
+    /**
+     * Spawns one mob of {@code entry} at {@code pos}. Returns the entity, or null if it could not be
+     * created or added.
+     */
+    @Nullable
+    public static Entity spawn(ServerLevel level, SpawnEntry entry, double x, double y, double z, String tag, int incursionId) {
+        Entity entity = entry.entity().create(level);
+        if (entity == null) {
+            return null;
+        }
+        entity.moveTo(x, y, z, level.getRandom().nextFloat() * 360F, 0F);
+        if (entity instanceof Mob mob) {
+            EventHooks.finalizeMobSpawn(mob, level, level.getCurrentDifficultyAt(BlockPos.containing(x, y, z)), MobSpawnType.EVENT, null);
+            mob.setPersistenceRequired();
+            for (Map.Entry<EquipmentSlot, Item> e : entry.equipment().entrySet()) {
+                mob.setItemSlot(e.getKey(), new ItemStack(e.getValue()));
+                mob.setDropChance(e.getKey(), 0.0F);
+            }
+            if (entry.healthMultiplier() != 1.0F) {
+                AttributeInstance health = mob.getAttribute(Attributes.MAX_HEALTH);
+                if (health != null) {
+                    health.setBaseValue(health.getBaseValue() * entry.healthMultiplier());
+                    mob.setHealth(mob.getMaxHealth());
+                }
+            }
+            if (tag.equals(RAID_TAG)) {
+                Player target = level.getNearestPlayer(mob, 64.0);
+                if (target != null && !target.isCreative() && !target.isSpectator()) {
+                    mob.setTarget(target);
+                }
+            }
+        }
+        entry.name().ifPresent(name -> {
+            entity.setCustomName(Component.literal(name));
+            entity.setCustomNameVisible(true);
+        });
+        entity.addTag(tag);
+        entity.getPersistentData().putInt(INCURSION_KEY, incursionId);
+        if (!level.tryAddFreshEntityWithPassengers(entity)) {
+            return null;
+        }
+        return entity;
+    }
+}

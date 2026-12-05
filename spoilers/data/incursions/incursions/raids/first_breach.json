@@ -1,0 +1,67 @@
+{
+  "name": "The First Breach",
+  "warning_title": "The sky splits open",
+  "victory_title": "The breach falters",
+  "warning_seconds": 90,
+  "time_limit_seconds": 900,
+  "retry_seconds": 300,
+  "spawn_radius": 12,
+  "dungeon": "incursions:shattered_vault",
+  "waves": [
+    {
+      "delay_seconds": 3,
+      "title": "Wave 1: the first ones through",
+      "spawns": [
+        {
+          "entity": "minecraft:husk",
+          "count": 4,
+          "per_extra_player": 1
+        }
+      ]
+    },
+    {
+      "delay_seconds": 15,
+      "title": "Wave 2: archers on the rise",
+      "spawns": [
+        {
+          "entity": "minecraft:husk",
+          "count": 3,
+          "per_extra_player": 1
+        },
+        {
+          "entity": "minecraft:stray",
+          "count": 2,
+          "per_extra_player": 1,
+          "equipment": {
+            "head": "minecraft:leather_helmet"
+          }
+        }
+      ]
+    },
+    {
+      "delay_seconds": 20,
+      "title": "Wave 3: the breachers",
+      "spawns": [
+        {
+          "entity": "minecraft:vindicator",
+          "count": 2,
+          "per_extra_player": 1
+        },
+        {
+          "entity": "minecraft:creeper",
+          "count": 2
+        },
+        {
+          "entity": "minecraft:vindicator",
+          "count": 1,
+          "name": "Breach Captain",
+          "health_multiplier": 3.0,
+          "equipment": {
+            "mainhand": "minecraft:iron_axe",
+            "head": "minecraft:iron_helmet"
+          }
+        }
+      ]
+    }
+  ]
+}

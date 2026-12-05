@@ -1,0 +1,70 @@
+{
+  "name": "The Shattered Vault",
+  "intro_title": "The Shattered Vault",
+  "intro_subtitle": "Something was kept here. Something got out.",
+  "completion_title": "The vault falls silent",
+  "palette": {
+    "#": "minecraft:deepslate_bricks",
+    "k": "minecraft:cracked_deepslate_bricks",
+    "t": "minecraft:deepslate_tiles",
+    "p": "minecraft:chiseled_deepslate",
+    "r": "incursions:rift_stone",
+    "L": "minecraft:pearlescent_froglight",
+    "c": "minecraft:crying_obsidian",
+    "o": "minecraft:crying_obsidian",
+    "w": "minecraft:cobweb"
+  },
+  "signs": {
+    "1": {
+      "block": "minecraft:dark_oak_wall_sign[facing=south]",
+      "lines": [
+        "We sealed the",
+        "vault to keep",
+        "it in. It sealed",
+        "the vault on us."
+      ]
+    },
+    "2": {
+      "block": "minecraft:dark_oak_wall_sign[facing=north]",
+      "lines": [
+        "The heart beats",
+        "for the far side.",
+        "Still it, and",
+        "the door closes."
+      ]
+    }
+  },
+  "chests": {
+    "C": {
+      "block": "minecraft:chest[facing=north]",
+      "loot_table": "incursions:chests/shattered_vault"
+    }
+  },
+  "guardians": {
+    "Z": {
+      "entity": "minecraft:zombie",
+      "equipment": {
+        "mainhand": "minecraft:iron_sword",
+        "head": "minecraft:chainmail_helmet"
+      }
+    },
+    "K": {
+      "entity": "minecraft:skeleton",
+      "equipment": {
+        "mainhand": "minecraft:bow"
+      }
+    },
+    "W": {
+      "entity": "minecraft:vindicator",
+      "name": "Vault Warden",
+      "health_multiplier": 2.0,
+      "equipment": {
+        "mainhand": "minecraft:iron_axe"
+      }
+    }
+  },
+  "rewards": [
+    "incursions:dungeon/shattered_vault",
+    "incursions:dungeon/shattered_vault_create"
+  ]
+}

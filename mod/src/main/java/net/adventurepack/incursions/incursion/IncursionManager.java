@@ -1,0 +1,771 @@
+package net.adventurepack.incursions.incursion;
+
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.Set;
+import java.util.UUID;
+import javax.annotation.Nullable;
+import net.adventurepack.incursions.Incursions;
+import net.adventurepack.incursions.content.DungeonDefinition;
+import net.adventurepack.incursions.content.IncursionContent;
+import net.adventurepack.incursions.content.RaidDefinition;
+import net.adventurepack.incursions.content.SpawnEntry;
+import net.adventurepack.incursions.content.WaveDefinition;
+import net.minecraft.ChatFormatting;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Vec3i;
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.protocol.game.ClientboundSetActionBarTextPacket;
+import net.minecraft.network.protocol.game.ClientboundSetSubtitleTextPacket;
+import net.minecraft.network.protocol.game.ClientboundSetTitleTextPacket;
+import net.minecraft.network.protocol.game.ClientboundSetTitlesAnimationPacket;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerBossEvent;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.util.Mth;
+import net.minecraft.util.RandomSource;
+import net.minecraft.world.BossEvent;
+import net.minecraft.world.Clearable;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.GameType;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.levelgen.Heightmap;
+import net.minecraft.world.level.levelgen.structure.templatesystem.StructurePlaceSettings;
+import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate;
+import net.minecraft.world.level.storage.loot.LootParams;
+import net.minecraft.world.level.storage.loot.LootTable;
+import net.minecraft.world.level.storage.loot.parameters.LootContextParamSets;
+import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
+import net.minecraft.world.phys.AABB;
+
+/**
+ * Runs every incursion: warning, raid waves, win or loss, the dungeon a won rift holds open, and
+ * players going in and out of it. All state lives in {@link IncursionSavedData}.
+ */
+public final class IncursionManager {
+    public static final ResourceKey<Level> RIFT = ResourceKey.create(Registries.DIMENSION, Incursions.id("rift"));
+    /** Dungeon plots sit this far apart along x in the rift dimension. */
+    public static final int PLOT_SPACING = 2048;
+    public static final int PLOT_Y = 64;
+    /** Players within this many blocks of a rift see its boss bar and announcements. */
+    public static final int ANNOUNCE_RANGE = 160;
+
+    static final String RETURN_KEY = "incursions_return";
+    static final String COOLDOWN_KEY = "incursions_portal_cooldown";
+
+    private static final Map<UUID, Integer> PENDING_ENTRIES = new HashMap<>();
+    private static final Set<UUID> PENDING_SEND_BACK = new HashSet<>();
+
+    private IncursionManager() {}
+
+    // ------------------------------------------------------------------ lookup
+
+    public static IncursionSavedData data(MinecraftServer server) {
+        return IncursionSavedData.get(server);
+    }
+
+    public static List<Incursion> active(MinecraftServer server) {
+        return data(server).incursions.stream().filter(Incursion::isActive).toList();
+    }
+
+    public static Optional<Incursion> byId(MinecraftServer server, int id) {
+        return data(server).incursions.stream().filter(i -> i.id == id && i.isActive()).findFirst();
+    }
+
+    /** The most recently started active incursion. */
+    public static Optional<Incursion> latest(MinecraftServer server) {
+        List<Incursion> list = active(server);
+        return list.isEmpty() ? Optional.empty() : Optional.of(list.get(list.size() - 1));
+    }
+
+    /**
+     * The rift dimension. NeoForge's GameTest server doesn't load datapack dimensions, so there (and
+     * only there) dungeons use far-off plots of the overworld instead.
+     */
+    @Nullable
+    public static ServerLevel riftLevel(MinecraftServer server) {
+        ServerLevel rift = server.getLevel(RIFT);
+        if (rift == null && net.neoforged.neoforge.gametest.GameTestHooks.isGametestServer()) {
+            return server.overworld();
+        }
+        return rift;
+    }
+
+    public static boolean isRift(Level level) {
+        return level instanceof ServerLevel sl && sl == riftLevel(sl.getServer());
+    }
+
+    // ------------------------------------------------------------------ starting
+
+    /** Surface position at a column: the first free block above the ground. */
+    public static BlockPos surface(ServerLevel level, BlockPos pos) {
+        int y = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, pos.getX(), pos.getZ());
+        return new BlockPos(pos.getX(), y, pos.getZ());
+    }
+
+    /** A spot 20 to 32 blocks from the player, on the surface. */
+    public static BlockPos nearPlayer(ServerPlayer player) {
+        RandomSource random = player.getRandom();
+        double angle = random.nextDouble() * Math.PI * 2;
+        double dist = 20 + random.nextDouble() * 12;
+        BlockPos column = BlockPos.containing(player.getX() + Math.cos(angle) * dist, player.getY(), player.getZ() + Math.sin(angle) * dist);
+        return surface(player.serverLevel(), column);
+    }
+
+    /**
+     * Opens a rift for {@code raidId}. With {@code exact} the frame's bottom-left corner goes exactly at
+     * {@code pos}; otherwise at the surface of that column.
+     */
+    public static Incursion start(ServerLevel level, ResourceLocation raidId, BlockPos pos, boolean exact) {
+        RaidDefinition def = IncursionContent.raid(raidId)
+                .orElseThrow(() -> new IllegalArgumentException("Unknown raid " + raidId));
+        BlockPos origin = exact ? pos : surface(level, pos);
+        IncursionSavedData data = data(level.getServer());
+        Incursion inc = new Incursion(data.nextId++, raidId, level.dimension(), origin);
+        data.incursions.add(inc);
+        data.setDirty();
+
+        PortalStructure.buildFrame(level, origin);
+        inc.phase = Phase.WARNING;
+        inc.phaseTicks = 0;
+        Incursions.LOGGER.info("Incursions: #{} {} opening at {} in {}", inc.id, raidId, origin, level.dimension().location());
+
+        level.playSound(null, origin, SoundEvents.ELDER_GUARDIAN_CURSE, SoundSource.HOSTILE, 1.0F, 0.6F);
+        Component title = Component.literal(def.warningTitle().orElse("A rift is tearing open")).withStyle(ChatFormatting.DARK_PURPLE);
+        Component sub = Component.literal(def.name()).withStyle(ChatFormatting.LIGHT_PURPLE);
+        for (ServerPlayer p : playersNear(level, origin)) {
+            title(p, title, sub);
+        }
+        broadcast(level.getServer(), Component.literal("A rift is tearing open near " + origin.getX() + ", " + origin.getY() + ", " + origin.getZ() + ".")
+                .withStyle(ChatFormatting.LIGHT_PURPLE));
+        if (def.warningSeconds() == 0) {
+            startRaid(level, inc, def);
+        }
+        return inc;
+    }
+
+    // ------------------------------------------------------------------ ticking
+
+    public static void tick(MinecraftServer server) {
+        processPending(server);
+        IncursionSavedData data = data(server);
+        if (!data.incursions.isEmpty()) {
+            for (Incursion inc : new ArrayList<>(data.incursions)) {
+                ServerLevel level = server.getLevel(inc.dimension);
+                if (level != null && inc.isActive()) {
+                    tickIncursion(level, inc);
+                }
+            }
+            data.incursions.removeIf(i -> !i.isActive());
+            data.setDirty();
+        }
+        if (server.getTickCount() % 40 == 0) {
+            checkPlayersOutsideRift(server);
+        }
+    }
+
+    public static void tickIncursion(ServerLevel level, Incursion inc) {
+        RaidDefinition def = IncursionContent.raid(inc.raidId).orElse(null);
+        inc.phaseTicks++;
+        switch (inc.phase) {
+            case WARNING -> {
+                if (def == null) return; // content missing (bad reload?): pause rather than lose state
+                int total = Math.max(1, def.warningSeconds() * 20);
+                int left = Math.max(0, total - inc.phaseTicks);
+                syncBar(level, inc, Component.literal(def.name() + ": rift opening in " + (left + 19) / 20 + "s"),
+                        1.0F - (float) inc.phaseTicks / total, BossEvent.BossBarColor.PURPLE);
+                if (inc.phaseTicks % 10 == 0) {
+                    level.sendParticles(ParticleTypes.PORTAL, inc.origin.getX() + 2.0, inc.origin.getY() + 2.5, inc.origin.getZ() + 0.5,
+                            40, 1.2, 1.8, 0.4, 0.6);
+                }
+                if (inc.phaseTicks >= total) {
+                    startRaid(level, inc, def);
+                }
+            }
+            case RAID -> {
+                if (def == null) return;
+                tickRaid(level, inc, def);
+            }
+            case DORMANT -> {
+                if (def == null) return;
+                int total = Math.max(1, def.retrySeconds() * 20);
+                syncBar(level, inc, Component.literal(def.name() + ": the rift gathers strength"),
+                        (float) inc.phaseTicks / total, BossEvent.BossBarColor.RED);
+                if (inc.phaseTicks >= total) {
+                    inc.phase = Phase.WARNING;
+                    inc.phaseTicks = 0;
+                    for (ServerPlayer p : playersNear(level, inc.origin)) {
+                        title(p, Component.literal("The rift surges again").withStyle(ChatFormatting.DARK_PURPLE),
+                                Component.literal(def.name()).withStyle(ChatFormatting.LIGHT_PURPLE));
+                    }
+                    if (def.warningSeconds() == 0) startRaid(level, inc, def);
+                }
+            }
+            case DUNGEON_OPEN -> {
+                if (inc.phaseTicks % 20 == 0) {
+                    level.sendParticles(ParticleTypes.REVERSE_PORTAL, inc.origin.getX() + 2.0, inc.origin.getY() + 2.5, inc.origin.getZ() + 0.5,
+                            20, 0.8, 1.2, 0.3, 0.05);
+                }
+            }
+            case CLOSED -> {
+            }
+        }
+    }
+
+    private static void startRaid(ServerLevel level, Incursion inc, RaidDefinition def) {
+        PortalStructure.light(level, inc.origin);
+        inc.phase = Phase.RAID;
+        inc.phaseTicks = 0;
+        inc.raidTicks = 0;
+        inc.waveIndex = 0;
+        inc.mobs.clear();
+        if (def.waves().isEmpty()) {
+            win(level, inc, def);
+            return;
+        }
+        inc.waveDelay = Math.max(1, def.waves().get(0).delaySeconds() * 20);
+        level.playSound(null, inc.origin, SoundEvents.END_PORTAL_SPAWN, SoundSource.HOSTILE, 1.0F, 0.8F);
+        for (ServerPlayer p : playersNear(level, inc.origin)) {
+            title(p, Component.literal("The rift tears open!").withStyle(ChatFormatting.DARK_RED),
+                    Component.literal("Hold the line").withStyle(ChatFormatting.RED));
+        }
+    }
+
+    private static void tickRaid(ServerLevel level, Incursion inc, RaidDefinition def) {
+        inc.raidTicks++;
+        int waves = def.waves().size();
+        if (inc.waveIndex >= waves) {
+            win(level, inc, def);
+            return;
+        }
+        if (inc.waveDelay > 0) {
+            inc.waveDelay--;
+            if (inc.waveDelay == 0) {
+                WaveDefinition wave = def.waves().get(inc.waveIndex);
+                spawnWave(level, inc, def, wave);
+                inc.waveDelay = -1;
+                Component waveTitle = Component.literal(wave.title().orElse("Wave " + (inc.waveIndex + 1) + " of " + waves))
+                        .withStyle(ChatFormatting.RED);
+                for (ServerPlayer p : playersNear(level, inc.origin)) {
+                    p.connection.send(new ClientboundSetActionBarTextPacket(waveTitle));
+                }
+            }
+        } else if (inc.raidTicks % 10 == 0) {
+            pruneDead(level, inc.mobs);
+            if (inc.mobs.isEmpty()) {
+                inc.waveIndex++;
+                if (inc.waveIndex >= waves) {
+                    win(level, inc, def);
+                    return;
+                }
+                inc.waveDelay = Math.max(1, def.waves().get(inc.waveIndex).delaySeconds() * 20);
+                Component msg = Component.literal("Wave cleared. The rift stirs...").withStyle(ChatFormatting.GOLD);
+                for (ServerPlayer p : playersNear(level, inc.origin)) {
+                    p.connection.send(new ClientboundSetActionBarTextPacket(msg));
+                }
+            }
+        }
+        if (inc.raidTicks % 20 == 0 && level.isLoaded(inc.anchorA()) && level.isLoaded(inc.anchorB())
+                && PortalStructure.anchorsBroken(level, inc)) {
+            broadcast(level.getServer(), Component.literal("Both anchors shattered: the rift falters!").withStyle(ChatFormatting.GOLD));
+            win(level, inc, def);
+            return;
+        }
+        int limit = def.timeLimitSeconds() * 20;
+        if (limit > 0 && inc.raidTicks >= limit) {
+            lose(level, inc, def);
+            return;
+        }
+        String status = inc.waveDelay > 0
+                ? "next wave in " + (inc.waveDelay + 19) / 20 + "s"
+                : inc.mobs.size() + " left";
+        float progress = limit > 0 ? 1.0F - (float) inc.raidTicks / limit : 1.0F;
+        syncBar(level, inc, Component.literal(def.name() + ": wave " + Math.min(inc.waveIndex + 1, waves) + "/" + waves + ", " + status),
+                progress, BossEvent.BossBarColor.RED);
+    }
+
+    private static void spawnWave(ServerLevel level, Incursion inc, RaidDefinition def, WaveDefinition wave) {
+        int players = level.getServer().getPlayerCount();
+        RandomSource random = level.getRandom();
+        double cx = inc.origin.getX() + 2.0;
+        double cz = inc.origin.getZ() + 0.5;
+        int radius = def.spawnRadius();
+        for (SpawnEntry entry : wave.spawns()) {
+            int n = entry.countFor(players);
+            for (int i = 0; i < n; i++) {
+                double x = cx;
+                double z = cz + 2;
+                for (int attempt = 0; attempt < 12; attempt++) {
+                    double angle = random.nextDouble() * Math.PI * 2;
+                    double r = radius * (0.4 + 0.6 * random.nextDouble());
+                    x = cx + Math.cos(angle) * r;
+                    z = cz + Math.sin(angle) * r;
+                    if (Math.abs(x - cx) > 2.5 || Math.abs(z - cz) > 1.5) break;
+                }
+                int bx = Mth.floor(x);
+                int bz = Mth.floor(z);
+                int y = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, bx, bz);
+                if (Math.abs(y - inc.origin.getY()) > 16) y = inc.origin.getY();
+                Entity e = IncursionMobs.spawn(level, entry, bx + 0.5, y, bz + 0.5, IncursionMobs.RAID_TAG, inc.id);
+                if (e != null) {
+                    inc.mobs.add(e.getUUID());
+                    level.sendParticles(ParticleTypes.REVERSE_PORTAL, e.getX(), e.getY() + 1, e.getZ(), 20, 0.3, 0.6, 0.3, 0.05);
+                }
+            }
+        }
+    }
+
+    private static void pruneDead(ServerLevel level, Set<UUID> uuids) {
+        uuids.removeIf(u -> {
+            Entity e = level.getEntity(u);
+            return e == null || !e.isAlive();
+        });
+    }
+
+    private static void discardAll(@Nullable ServerLevel level, Set<UUID> uuids) {
+        if (level != null) {
+            for (UUID u : uuids) {
+                Entity e = level.getEntity(u);
+                if (e != null) {
+                    level.sendParticles(ParticleTypes.REVERSE_PORTAL, e.getX(), e.getY() + 1, e.getZ(), 15, 0.3, 0.6, 0.3, 0.05);
+                    e.discard();
+                }
+            }
+        }
+        uuids.clear();
+    }
+
+    // ------------------------------------------------------------------ outcomes
+
+    private static void win(ServerLevel level, Incursion inc, RaidDefinition def) {
+        discardAll(level, inc.mobs);
+        IncursionSavedData data = data(level.getServer());
+        data.cleared++;
+        data.setDirty();
+        for (ServerPlayer p : playersNear(level, inc.origin)) {
+            title(p, Component.literal(def.victoryTitle().orElse("The rift falters")).withStyle(ChatFormatting.GOLD),
+                    Component.literal(def.name()).withStyle(ChatFormatting.YELLOW));
+        }
+        ResourceLocation dungeon = inc.dungeonOverride != null ? inc.dungeonOverride : def.dungeon().orElse(null);
+        if (dungeon != null && openDungeon(level, inc, dungeon)) {
+            return;
+        }
+        collapse(level, inc);
+    }
+
+    private static void lose(ServerLevel level, Incursion inc, RaidDefinition def) {
+        discardAll(level, inc.mobs);
+        IncursionSavedData data = data(level.getServer());
+        data.lost++;
+        data.setDirty();
+        inc.phase = Phase.DORMANT;
+        inc.phaseTicks = 0;
+        int minutes = Math.max(1, (def.retrySeconds() + 59) / 60);
+        broadcast(level.getServer(), Component.literal("The rift holds. It will surge again in about " + minutes + " minute(s).")
+                .withStyle(ChatFormatting.RED));
+    }
+
+    /** Removes the rift from the world and marks the incursion finished. */
+    private static void collapse(ServerLevel level, Incursion inc) {
+        discardAll(level, inc.mobs);
+        PortalStructure.remove(level, inc.origin);
+        removeBar(inc);
+        level.playSound(null, inc.origin, SoundEvents.BEACON_DEACTIVATE, SoundSource.HOSTILE, 1.5F, 0.5F);
+        level.sendParticles(ParticleTypes.REVERSE_PORTAL, inc.origin.getX() + 2.0, inc.origin.getY() + 2.5, inc.origin.getZ() + 0.5,
+                120, 1.5, 2.0, 0.5, 0.2);
+        inc.phase = Phase.CLOSED;
+        Incursions.LOGGER.info("Incursions: #{} closed", inc.id);
+    }
+
+    /** Places the dungeon in a fresh plot of the rift dimension and spawns its guardians. */
+    public static boolean openDungeon(ServerLevel level, Incursion inc, ResourceLocation dungeonId) {
+        MinecraftServer server = level.getServer();
+        DungeonDefinition def = IncursionContent.dungeon(dungeonId).orElse(null);
+        if (def == null) {
+            Incursions.LOGGER.error("Incursions: #{} wants unknown dungeon {}", inc.id, dungeonId);
+            return false;
+        }
+        ServerLevel rift = riftLevel(server);
+        if (rift == null) {
+            Incursions.LOGGER.error("Incursions: rift dimension {} is missing", RIFT.location());
+            return false;
+        }
+        StructureTemplate template = rift.getStructureManager().get(def.structure()).orElse(null);
+        if (template == null) {
+            Incursions.LOGGER.error("Incursions: dungeon {} structure {} is missing", dungeonId, def.structure());
+            return false;
+        }
+        IncursionSavedData data = data(server);
+        int plot = data.nextPlot++;
+        data.setDirty();
+        BlockPos plotOrigin = new BlockPos(plot * PLOT_SPACING, PLOT_Y, 0);
+        template.placeInWorld(rift, plotOrigin, plotOrigin, new StructurePlaceSettings(), rift.getRandom(), Block.UPDATE_CLIENTS);
+        Vec3i size = template.getSize();
+
+        inc.dungeonId = dungeonId;
+        inc.dungeonOrigin = plotOrigin;
+        inc.dungeonSize = new BlockPos(size);
+        inc.guardians.clear();
+        int players = server.getPlayerCount();
+        for (DungeonDefinition.Guardian g : def.guardians()) {
+            BlockPos at = plotOrigin.offset(g.pos());
+            for (int i = 0; i < g.mob().countFor(players); i++) {
+                Entity e = IncursionMobs.spawn(rift, g.mob(), at.getX() + 0.5, at.getY(), at.getZ() + 0.5, IncursionMobs.GUARDIAN_TAG, inc.id);
+                if (e != null) inc.guardians.add(e.getUUID());
+            }
+        }
+        inc.phase = Phase.DUNGEON_OPEN;
+        inc.phaseTicks = 0;
+        removeBar(inc);
+        PortalStructure.light(level, inc.origin);
+        broadcast(server, Component.literal("The rift holds open. Step through and silence its heart to close it.")
+                .withStyle(ChatFormatting.LIGHT_PURPLE));
+        Incursions.LOGGER.info("Incursions: #{} opened dungeon {} at plot {} ({})", inc.id, dungeonId, plot, plotOrigin);
+        return true;
+    }
+
+    /**
+     * Ends an incursion now. {@code win}: counts as beaten (opens its dungeon, or finishes the dungeon
+     * with rewards). {@code lose}: the raid is lost and the rift goes dormant. {@code cancel}: removes
+     * it entirely, sends players home, no rewards.
+     */
+    public static void forceEnd(MinecraftServer server, Incursion inc, String outcome) {
+        ServerLevel level = server.getLevel(inc.dimension);
+        if (level == null) {
+            inc.phase = Phase.CLOSED;
+            return;
+        }
+        RaidDefinition def = IncursionContent.raid(inc.raidId).orElse(null);
+        switch (outcome) {
+            case "win" -> {
+                if (inc.phase == Phase.DUNGEON_OPEN) completeDungeon(server, inc, true);
+                else if (def != null) win(level, inc, def);
+                else collapse(level, inc);
+            }
+            case "lose" -> {
+                if ((inc.phase == Phase.RAID || inc.phase == Phase.WARNING) && def != null) {
+                    PortalStructure.light(level, inc.origin);
+                    lose(level, inc, def);
+                } else {
+                    cancel(server, inc);
+                }
+            }
+            default -> cancel(server, inc);
+        }
+    }
+
+    private static void cancel(MinecraftServer server, Incursion inc) {
+        evictPlayers(server, inc);
+        wipePlot(server, inc);
+        ServerLevel level = server.getLevel(inc.dimension);
+        if (level != null) collapse(level, inc);
+        else inc.phase = Phase.CLOSED;
+    }
+
+    // ------------------------------------------------------------------ dungeon runs
+
+    public static void onPlayerInPortal(ServerLevel level, BlockPos pos, ServerPlayer player) {
+        CompoundTag pd = player.getPersistentData();
+        if (pd.contains(RETURN_KEY) || pd.getLong(COOLDOWN_KEY) > level.getServer().overworld().getGameTime()) {
+            return;
+        }
+        for (Incursion inc : data(level.getServer()).incursions) {
+            if (inc.phase == Phase.DUNGEON_OPEN && inc.dimension.equals(level.dimension()) && inc.portalContains(pos)) {
+                PENDING_ENTRIES.put(player.getUUID(), inc.id);
+                return;
+            }
+        }
+    }
+
+    private static void processPending(MinecraftServer server) {
+        if (!PENDING_ENTRIES.isEmpty()) {
+            Map<UUID, Integer> entries = new HashMap<>(PENDING_ENTRIES);
+            PENDING_ENTRIES.clear();
+            entries.forEach((uuid, id) -> {
+                ServerPlayer p = server.getPlayerList().getPlayer(uuid);
+                if (p != null && p.isAlive()) byId(server, id).ifPresent(inc -> enterDungeon(p, inc));
+            });
+        }
+        if (!PENDING_SEND_BACK.isEmpty()) {
+            Set<UUID> sendBack = new HashSet<>(PENDING_SEND_BACK);
+            PENDING_SEND_BACK.clear();
+            for (UUID uuid : sendBack) {
+                ServerPlayer p = server.getPlayerList().getPlayer(uuid);
+                if (p == null || !p.isAlive()) continue;
+                Incursion inc = runOf(p).orElse(null);
+                if (inc != null && inc.phase == Phase.DUNGEON_OPEN) teleportToEntry(p, inc);
+                else clearReturn(p);
+            }
+        }
+    }
+
+    /** The incursion whose dungeon this player is currently in, according to their saved return data. */
+    public static Optional<Incursion> runOf(ServerPlayer player) {
+        CompoundTag ret = player.getPersistentData().getCompound(RETURN_KEY);
+        if (ret.isEmpty()) return Optional.empty();
+        return byId(player.getServer(), ret.getInt("incursion"));
+    }
+
+    public static boolean isInRun(ServerPlayer player) {
+        return player.getPersistentData().contains(RETURN_KEY);
+    }
+
+    /** Sends a player into the incursion's dungeon in adventure mode. */
+    public static boolean enterDungeon(ServerPlayer player, Incursion inc) {
+        MinecraftServer server = player.getServer();
+        if (inc.phase != Phase.DUNGEON_OPEN || inc.dungeonId == null || inc.dungeonOrigin == null || isInRun(player)) {
+            return false;
+        }
+        DungeonDefinition def = IncursionContent.dungeon(inc.dungeonId).orElse(null);
+        if (def == null || riftLevel(server) == null) return false;
+
+        CompoundTag ret = new CompoundTag();
+        ret.putInt("incursion", inc.id);
+        ret.putString("dimension", inc.dimension.location().toString());
+        ret.putDouble("x", inc.origin.getX() + 2.0);
+        ret.putDouble("y", inc.origin.getY());
+        ret.putDouble("z", inc.origin.getZ() + 2.5);
+        GameType mode = player.gameMode.getGameModeForPlayer();
+        ret.putString("mode", mode.getName());
+        player.getPersistentData().put(RETURN_KEY, ret);
+        if (mode == GameType.SURVIVAL) {
+            player.setGameMode(GameType.ADVENTURE);
+        }
+        teleportToEntry(player, inc);
+        inc.playersInside.add(player.getUUID());
+        data(server).setDirty();
+
+        title(player, Component.literal(def.introTitle().orElse(def.name())).withStyle(ChatFormatting.DARK_PURPLE),
+                Component.literal(def.introSubtitle().orElse("")).withStyle(ChatFormatting.GRAY));
+        return true;
+    }
+
+    private static void teleportToEntry(ServerPlayer player, Incursion inc) {
+        ServerLevel rift = riftLevel(player.getServer());
+        DungeonDefinition def = inc.dungeonId == null ? null : IncursionContent.dungeon(inc.dungeonId).orElse(null);
+        if (rift == null || def == null || inc.dungeonOrigin == null) return;
+        BlockPos entry = inc.dungeonOrigin.offset(def.entry());
+        player.teleportTo(rift, entry.getX() + 0.5, entry.getY(), entry.getZ() + 0.5, player.getYRot(), player.getXRot());
+    }
+
+    /** Sends a player home from a dungeon and restores their game mode. */
+    public static boolean returnPlayer(ServerPlayer player) {
+        MinecraftServer server = player.getServer();
+        CompoundTag ret = player.getPersistentData().getCompound(RETURN_KEY);
+        if (ret.isEmpty()) return false;
+        clearReturn(player);
+        ResourceLocation dimId = ResourceLocation.tryParse(ret.getString("dimension"));
+        ServerLevel target = dimId == null ? null : server.getLevel(ResourceKey.create(Registries.DIMENSION, dimId));
+        if (target == null) target = server.overworld();
+        player.getPersistentData().putLong(COOLDOWN_KEY, server.overworld().getGameTime() + 100);
+        player.teleportTo(target, ret.getDouble("x"), ret.getDouble("y"), ret.getDouble("z"), player.getYRot(), player.getXRot());
+        return true;
+    }
+
+    /** Forgets a player's run without moving them, restoring the game mode they entered with. */
+    static void clearReturn(ServerPlayer player) {
+        CompoundTag ret = player.getPersistentData().getCompound(RETURN_KEY);
+        if (ret.isEmpty()) return;
+        player.getPersistentData().remove(RETURN_KEY);
+        GameType previous = GameType.byName(ret.getString("mode"), GameType.SURVIVAL);
+        if (player.gameMode.getGameModeForPlayer() == GameType.ADVENTURE && previous != GameType.ADVENTURE) {
+            player.setGameMode(previous);
+        }
+        byId(player.getServer(), ret.getInt("incursion")).ifPresent(inc -> inc.playersInside.remove(player.getUUID()));
+    }
+
+    public static void onHeartUsed(ServerLevel level, BlockPos pos, ServerPlayer player) {
+        MinecraftServer server = level.getServer();
+        for (Incursion inc : data(server).incursions) {
+            if (inc.phase != Phase.DUNGEON_OPEN || inc.dungeonId == null || !isRift(level)) continue;
+            DungeonDefinition def = IncursionContent.dungeon(inc.dungeonId).orElse(null);
+            if (def == null || !pos.equals(inc.heartPos(def.heart()))) continue;
+            pruneDead(level, inc.guardians);
+            if (!inc.guardians.isEmpty()) {
+                level.playSound(null, pos, SoundEvents.AMETHYST_BLOCK_RESONATE, SoundSource.BLOCKS, 1.0F, 0.5F);
+                player.connection.send(new ClientboundSetActionBarTextPacket(Component.literal(
+                        "The heart is shielded. " + inc.guardians.size() + " guardian(s) still stand.").withStyle(ChatFormatting.RED)));
+            } else {
+                completeDungeon(server, inc, true);
+            }
+            return;
+        }
+        player.connection.send(new ClientboundSetActionBarTextPacket(Component.literal("This heart is dormant.").withStyle(ChatFormatting.GRAY)));
+    }
+
+    /** The dungeon is beaten: rewards, everyone home, plot wiped, rift collapsed. */
+    public static void completeDungeon(MinecraftServer server, Incursion inc, boolean rewards) {
+        DungeonDefinition def = inc.dungeonId == null ? null : IncursionContent.dungeon(inc.dungeonId).orElse(null);
+        List<ServerPlayer> home = evictPlayers(server, inc);
+        if (rewards && def != null) {
+            for (ServerPlayer p : home) giveRewards(p, def);
+        }
+        wipePlot(server, inc);
+        ServerLevel level = server.getLevel(inc.dimension);
+        String name = def == null ? "The rift" : def.name();
+        Component title = Component.literal(def == null ? "The rift collapses" : def.completionTitle().orElse("The rift collapses"))
+                .withStyle(ChatFormatting.GOLD);
+        for (ServerPlayer p : home) title(p, title, Component.literal(name).withStyle(ChatFormatting.YELLOW));
+        broadcast(server, Component.literal(name + " has been sealed.").withStyle(ChatFormatting.GOLD));
+        if (level != null) collapse(level, inc);
+        else inc.phase = Phase.CLOSED;
+    }
+
+    /** Sends every player of this run home. Returns the living players that were moved. */
+    private static List<ServerPlayer> evictPlayers(MinecraftServer server, Incursion inc) {
+        List<ServerPlayer> moved = new ArrayList<>();
+        for (ServerPlayer p : new ArrayList<>(server.getPlayerList().getPlayers())) {
+            boolean member = inc.playersInside.contains(p.getUUID())
+                    || runOf(p).map(r -> r.id == inc.id).orElse(false);
+            if (!member) continue;
+            if (p.isAlive()) {
+                if (returnPlayer(p)) moved.add(p);
+            } else {
+                clearReturn(p);
+            }
+        }
+        inc.playersInside.clear();
+        return moved;
+    }
+
+    private static void giveRewards(ServerPlayer player, DungeonDefinition def) {
+        ServerLevel level = player.serverLevel();
+        for (ResourceLocation tableId : def.rewards()) {
+            LootTable table = level.getServer().reloadableRegistries()
+                    .getLootTable(ResourceKey.create(Registries.LOOT_TABLE, tableId));
+            LootParams params = new LootParams.Builder(level)
+                    .withParameter(LootContextParams.ORIGIN, player.position())
+                    .withParameter(LootContextParams.THIS_ENTITY, player)
+                    .create(LootContextParamSets.GIFT);
+            for (ItemStack stack : table.getRandomItems(params)) {
+                if (!player.getInventory().add(stack)) {
+                    player.drop(stack, false);
+                }
+            }
+        }
+    }
+
+    /** Clears the dungeon's plot: containers emptied, blocks removed, leftover mobs and items gone. */
+    private static void wipePlot(MinecraftServer server, Incursion inc) {
+        ServerLevel rift = riftLevel(server);
+        if (rift == null || inc.dungeonOrigin == null || inc.dungeonSize == null) {
+            inc.guardians.clear();
+            return;
+        }
+        discardAll(rift, inc.guardians);
+        BlockPos min = inc.dungeonOrigin;
+        BlockPos max = inc.dungeonOrigin.offset(inc.dungeonSize.getX() - 1, inc.dungeonSize.getY() - 1, inc.dungeonSize.getZ() - 1);
+        for (BlockPos pos : BlockPos.betweenClosed(min, max)) {
+            if (rift.getBlockEntity(pos) != null) {
+                Clearable.tryClear(rift.getBlockEntity(pos));
+            }
+            if (!rift.getBlockState(pos).isAir()) {
+                rift.setBlock(pos, Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
+            }
+        }
+        AABB box = new AABB(min.getX(), min.getY(), min.getZ(), max.getX() + 1, max.getY() + 1, max.getZ() + 1).inflate(8);
+        for (Entity e : rift.getEntities((Entity) null, box, e -> !(e instanceof Player))) {
+            e.discard();
+        }
+    }
+
+    // ------------------------------------------------------------------ player bookkeeping
+
+    /** Death in a dungeon: respawn back at its entrance while the run is still going. */
+    public static void onRespawn(ServerPlayer player) {
+        if (!isInRun(player)) return;
+        Incursion inc = runOf(player).orElse(null);
+        if (inc != null && inc.phase == Phase.DUNGEON_OPEN) {
+            PENDING_SEND_BACK.add(player.getUUID());
+        } else {
+            clearReturn(player);
+        }
+    }
+
+    public static void onLogin(ServerPlayer player) {
+        if (!isInRun(player)) return;
+        Incursion inc = runOf(player).orElse(null);
+        boolean inRift = isRift(player.level());
+        if (inc != null && inc.phase == Phase.DUNGEON_OPEN) {
+            if (inRift) inc.playersInside.add(player.getUUID());
+            else clearReturn(player);
+        } else if (inRift) {
+            returnPlayer(player);
+        } else {
+            clearReturn(player);
+        }
+    }
+
+    /** Anyone who left the rift some other way (a command, a mod's teleport) gets their game mode back. */
+    private static void checkPlayersOutsideRift(MinecraftServer server) {
+        for (ServerPlayer p : server.getPlayerList().getPlayers()) {
+            if (p.isAlive() && isInRun(p) && !isRift(p.level()) && !PENDING_SEND_BACK.contains(p.getUUID())) {
+                clearReturn(p);
+            }
+        }
+    }
+
+    /** Static queues must not leak between worlds (singleplayer can open several in one session). */
+    public static void onServerStopped() {
+        PENDING_ENTRIES.clear();
+        PENDING_SEND_BACK.clear();
+    }
+
+    // ------------------------------------------------------------------ presentation
+
+    public static List<ServerPlayer> playersNear(ServerLevel level, BlockPos pos) {
+        double r2 = (double) ANNOUNCE_RANGE * ANNOUNCE_RANGE;
+        return level.players().stream().filter(p -> p.distanceToSqr(pos.getX(), pos.getY(), pos.getZ()) < r2).toList();
+    }
+
+    private static void syncBar(ServerLevel level, Incursion inc, Component name, float progress, BossEvent.BossBarColor color) {
+        boolean fresh = inc.bossBar == null;
+        if (fresh) {
+            inc.bossBar = new ServerBossEvent(name, color, BossEvent.BossBarOverlay.PROGRESS);
+        }
+        ServerBossEvent bar = inc.bossBar;
+        bar.setName(name);
+        bar.setColor(color);
+        bar.setProgress(Mth.clamp(progress, 0.0F, 1.0F));
+        if (fresh || inc.phaseTicks % 20 == 0) {
+            List<ServerPlayer> want = playersNear(level, inc.origin);
+            for (ServerPlayer p : new ArrayList<>(bar.getPlayers())) {
+                if (!want.contains(p)) bar.removePlayer(p);
+            }
+            for (ServerPlayer p : want) bar.addPlayer(p);
+        }
+    }
+
+    private static void removeBar(Incursion inc) {
+        if (inc.bossBar != null) {
+            inc.bossBar.removeAllPlayers();
+            inc.bossBar = null;
+        }
+    }
+
+    static void title(ServerPlayer player, Component title, Component subtitle) {
+        player.connection.send(new ClientboundSetTitlesAnimationPacket(10, 60, 20));
+        player.connection.send(new ClientboundSetSubtitleTextPacket(subtitle));
+        player.connection.send(new ClientboundSetTitleTextPacket(title));
+    }
+
+    static void broadcast(MinecraftServer server, Component message) {
+        server.getPlayerList().broadcastSystemMessage(message, false);
+    }
+}

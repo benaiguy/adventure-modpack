@@ -1,0 +1,113 @@
+plugins {
+    id 'java-library'
+    id 'net.neoforged.moddev' version '2.0.149'
+}
+
+version = mod_version
+group = mod_group_id
+
+base {
+    archivesName = mod_id
+}
+
+java.toolchain.languageVersion = JavaLanguageVersion.of(21)
+
+// Dungeons, raids and loot tables are authored as text (../spoilers and ./testcontent) and
+// compiled into a datapack tree (structure .nbt files + JSON) by ../tools/compile_content.py.
+def contentOut = layout.buildDirectory.dir('generated/content')
+def compileContent = tasks.register('compileContent', Exec) {
+    def tool = file('../tools/compile_content.py')
+    inputs.file(tool)
+    inputs.dir(file('../spoilers'))
+    inputs.dir(file('testcontent'))
+    outputs.dir(contentOut)
+    commandLine 'python3', tool.absolutePath,
+            '--out', contentOut.get().asFile.absolutePath,
+            file('testcontent').absolutePath,
+            file('../spoilers').absolutePath
+}
+
+sourceSets.main.resources.srcDir(files(contentOut).builtBy(compileContent))
+
+repositories {
+    exclusiveContent {
+        forRepository {
+            maven { url = 'https://maven.ryanhcode.dev/releases' }
+        }
+        filter {
+            includeGroup('dev.ryanhcode.sable-companion')
+        }
+    }
+}
+
+neoForge {
+    version = project.neo_version
+
+    parchment {
+        mappingsVersion = project.parchment_mappings_version
+        minecraftVersion = project.parchment_minecraft_version
+    }
+
+    runs {
+        client {
+            client()
+            systemProperty 'neoforge.enabledGameTestNamespaces', project.mod_id
+        }
+        server {
+            server()
+            programArgument '--nogui'
+            systemProperty 'neoforge.enabledGameTestNamespaces', project.mod_id
+        }
+        // Runs every registered GameTest, then exits (non-zero if a required test fails).
+        gameTestServer {
+            type = 'gameTestServer'
+            systemProperty 'neoforge.enabledGameTestNamespaces', project.mod_id
+        }
+        configureEach {
+            logLevel = org.slf4j.event.Level.INFO
+        }
+    }
+
+    mods {
+        "${mod_id}" {
+            sourceSet(sourceSets.main)
+        }
+    }
+}
+
+dependencies {
+    jarJar(implementation("dev.ryanhcode.sable-companion:sable-companion-common-1.21.1:[1.0.0,)")) {
+        version {
+            prefer project.sable_companion_version
+        }
+    }
+}
+
+def replaceProperties = [
+        minecraft_version      : minecraft_version,
+        minecraft_version_range: minecraft_version_range,
+        neo_version            : neo_version,
+        loader_version_range   : loader_version_range,
+        mod_id                 : mod_id,
+        mod_name               : mod_name,
+        mod_license            : mod_license,
+        mod_version            : mod_version,
+]
+def generateModMetadata = tasks.register('generateModMetadata', ProcessResources) {
+    inputs.properties replaceProperties
+    expand replaceProperties
+    from 'src/main/templates'
+    into 'build/generated/sources/modMetadata'
+}
+sourceSets.main.resources.srcDir generateModMetadata
+neoForge.ideSyncTask generateModMetadata
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+}
+
+// Byte-for-byte reproducible jars, so the copy committed to the pack can be checked against CI.
+tasks.withType(AbstractArchiveTask).configureEach {
+    preserveFileTimestamps = false
+    reproducibleFileOrder = true
+}

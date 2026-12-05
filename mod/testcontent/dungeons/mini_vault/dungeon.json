@@ -1,0 +1,17 @@
+{
+  "id": "test/mini_vault",
+  "name": "Test Vault",
+  "palette": {
+    "#": "minecraft:deepslate_bricks",
+    "o": "minecraft:crying_obsidian"
+  },
+  "guardians": {
+    "G": {
+      "entity": "minecraft:husk",
+      "count": 1
+    }
+  },
+  "rewards": [
+    "incursions:test/reward"
+  ]
+}
