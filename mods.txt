@@ -61,6 +61,10 @@ yungs-better-dungeons
 yungs-api
 corpse
 
+## Creatures and pets
+critters-and-companions
+redomesticate
+
 ## Quality of life
 cf:ftb-chunks-forge
 lootr
