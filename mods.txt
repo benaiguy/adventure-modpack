@@ -1,0 +1,65 @@
+# Adventure Pack mod list (Minecraft 1.21.1, NeoForge)
+#
+# One mod per line. Edit this file and push: the "Build pack" GitHub Action
+# resolves each entry with packwiz and commits the results under pack/.
+#
+#   <slug>        try Modrinth first, then CurseForge, with the same slug
+#   mr:<slug>     Modrinth only
+#   cf:<slug>     CurseForge only
+#
+# Client/server side is taken from each mod's own metadata.
+# NEVER add Valkyrien Skies, Clockwork or Eureka: they conflict with Sable.
+
+## Core
+create
+sable
+create-aeronautics
+
+## Create addons
+create-steam-n-rails
+create-enchantment-industry
+createaddition
+create-big-cannons
+copycats
+create-deco
+create-design-n-decor
+interiors
+slice-and-dice
+farmers-delight
+create-central-kitchen
+create-bits-n-bobs
+create-connected
+create-dreams-and-desires
+
+## Create: Aeronautics addons
+create-aeroworks
+create-propulsion-simulated
+create-aeronautics-toolgun
+climbable-ropes-for-create-aeronautics
+copycats-aeronautics-weight
+create-aero-cables
+create-tracks
+waystones
+waystones-sable
+shtreimel-sable-server-utility
+
+## Adventure, quests, bosses
+ftb-quests
+kubejs
+rhino
+l_enders-cataclysm
+mowzies-mobs
+yungs-better-dungeons
+yungs-api
+corpse
+
+## Quality of life
+jade
+emi
+
+## Performance and admin
+modernfix
+ferrite-core
+lithium
+spark
+chunky
