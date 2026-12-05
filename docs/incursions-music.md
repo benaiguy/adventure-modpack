@@ -75,7 +75,8 @@ privately (Discord, Google Drive and so on). Don't commit it to the GitHub repo.
 
 Each player sets their own music volume in game: **Mods** (title screen, or Options > Mods in game) >
 **Incursions** > **Config**. There is one slider for all Incursions music and one per track (raid countdown,
-raid combat, dungeon, boss, victory sting, defeat sting), in percent. Changes apply immediately, even
+raid combat, dungeon, boss, victory sting, defeat sting), in percent. The overall slider starts at 33%, and the
+track sliders start at 100%. Changes apply immediately, even
 while a track is playing.
 
 The actual loudness is Minecraft's **Music** slider (Options > Music & Sounds) times the Incursions slider
