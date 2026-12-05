@@ -121,10 +121,21 @@ def victory():
     s.drums('K...s...K.K.s...', 0); s.drums('K...s...K...sSSS', 1); s.drums('K...s...K.K.s.ss', 2); s.drums('K...............', 3)
     return s
 
+# ---------------------------------------------------------------- defeat sting
+def defeat():
+    s = Song(76, 3)
+    # falling line over a sinking bass; ends on a hollow open fifth
+    s.line('G5.2 F5.2 Eb5.2 D5.2 Eb5.3 C5.1 B4.4 C5.8', 0, 0.22, vib=0.35, gate=0.95, sustain=0.7, decay=0.4,
+           echo=(0.75, 0.3, 0.5))
+    s.line('Eb5.2 D5.2 C5.2 B4.2 C5.3 Ab4.1 G4.4 G4.8', 0, 0.09, duty=0.125, pan=-0.3, gate=0.95)
+    s.line('C3.4 Ab2.4 F2.4 G2.4 C2.8', 0, 0.44, kind='tri', gate=0.97, sustain=0.8, decay=0.6)
+    s.drums('K.......t...t...', 0); s.drums('K.......t.t.t...', 1); s.drums('K...............', 2)
+    return s
+
 if __name__ == '__main__':
     out = sys.argv[1]
-    which = sys.argv[2:] or ['raid_countdown', 'raid_combat', 'dungeon', 'boss', 'victory']
+    which = sys.argv[2:] or ['raid_countdown', 'raid_combat', 'dungeon', 'boss', 'victory', 'defeat']
     for name in which:
         song = globals()[name]()
-        write(song.render(loop=(name != 'victory')), name, out)
+        write(song.render(loop=(name not in ('victory', 'defeat'))), name, out)
         print(name, 'done')

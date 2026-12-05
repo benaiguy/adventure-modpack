@@ -11,6 +11,7 @@ with ffmpeg). No samples or melodies from other games.
 | `incursions:music.dungeon` | `dungeon.ogg` | 69 s loop | inside the rift dimension |
 | `incursions:music.boss` | `boss.ogg` | 46 s loop | boss fights (not triggered yet) |
 | `incursions:music.victory` | `victory.ogg` | 7 s sting | raid won / dungeon cleared |
+| `incursions:music.defeat` | `defeat.ogg` | 10 s sting | raid or dungeon lost |
 
 Regenerate (needs python3, numpy, ffmpeg with libvorbis):
 

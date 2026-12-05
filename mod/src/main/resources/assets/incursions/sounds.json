@@ -38,5 +38,13 @@
         "stream": true
       }
     ]
+  },
+  "music.defeat": {
+    "sounds": [
+      {
+        "name": "incursions:music/defeat",
+        "stream": true
+      }
+    ]
   }
 }
