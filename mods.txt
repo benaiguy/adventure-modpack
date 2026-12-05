@@ -72,6 +72,7 @@ sophisticated-backpacks
 artifacts
 appleskin
 mouse-tweaks
+inventory-profiles-next
 jade
 emi
 

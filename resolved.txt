@@ -53,3 +53,4 @@ appleskin
 mouse-tweaks
 critters-and-companions
 redomesticate
+inventory-profiles-next
