@@ -182,8 +182,9 @@ public final class IncursionCommand {
     private static int selfTest(CommandContext<CommandSourceStack> ctx) {
         CommandSourceStack source = ctx.getSource();
         ServerLevel level = source.getServer().overworld();
+        // Stay inside the always-loaded spawn chunks: mobs in chunks without entity ticking count as gone.
         BlockPos spawn = level.getSharedSpawnPos();
-        SelfTest.Result result = SelfTest.run(source.getServer(), level, spawn.offset(40, 0, 40), false);
+        SelfTest.Result result = SelfTest.run(source.getServer(), level, spawn.offset(8, 0, 8), false);
         for (String line : result.lines()) {
             source.sendSuccess(() -> Component.literal(line), false);
         }

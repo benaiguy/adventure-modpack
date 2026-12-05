@@ -17,6 +17,10 @@ public final class IncursionEvents {
         bus.addListener((PlayerEvent.PlayerLoggedInEvent e) -> {
             if (e.getEntity() instanceof ServerPlayer p) IncursionManager.onLogin(p);
         });
-        bus.addListener((ServerStoppedEvent e) -> IncursionManager.onServerStopped());
+        bus.addListener((PlayerEvent.PlayerLoggedOutEvent e) -> net.adventurepack.incursions.network.IncursionNetwork.forget(e.getEntity().getUUID()));
+        bus.addListener((ServerStoppedEvent e) -> {
+            IncursionManager.onServerStopped();
+            net.adventurepack.incursions.network.IncursionNetwork.reset();
+        });
     }
 }

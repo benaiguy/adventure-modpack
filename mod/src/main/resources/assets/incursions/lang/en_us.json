@@ -6,5 +6,16 @@
   "block.incursions.rift_heart": "Rift Heart",
   "block.incursions.rift_stone": "Rift Stone",
   "item.incursions.rift_shard": "Rift Shard",
-  "dimension.incursions.rift": "The Rift"
+  "dimension.incursions.rift": "The Rift",
+  "incursions.configuration.title": "Incursions Settings",
+  "incursions.configuration.section.incursions.client.toml": "Music volume",
+  "incursions.configuration.section.incursions.client.toml.title": "Incursions music volume",
+  "incursions.configuration.master": "Incursions Music (all tracks)",
+  "incursions.configuration.master.tooltip": "Volume of all Incursions music, on top of Minecraft's Music slider.",
+  "incursions.configuration.raid_countdown": "Raid Countdown",
+  "incursions.configuration.raid_combat": "Raid Combat",
+  "incursions.configuration.dungeon": "Dungeon",
+  "incursions.configuration.boss": "Boss",
+  "incursions.configuration.victory": "Victory Sting",
+  "incursions.configuration.defeat": "Defeat Sting"
 }
