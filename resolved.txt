@@ -51,3 +51,5 @@ sophisticated-backpacks
 artifacts
 appleskin
 mouse-tweaks
+critters-and-companions
+redomesticate
