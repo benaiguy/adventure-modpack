@@ -54,6 +54,19 @@ On a Mac, Apple menu → About This Mac.)
 
 4. Click **Done**, then double-click the server to join.
 
+## 6. First time on the server: make a party and open the quest book
+
+The story is told through the **quest book**. Open your inventory and click the quest book icon in the
+row of small buttons at the top left.
+
+So all four of you share one quest book, make a party first (the first quest explains this too):
+
+1. One person types `/ftbteams party create` in chat.
+2. They invite everyone else: `/ftbteams party invite <name>`.
+3. Everyone else types `/ftbteams party join <party name>` (press Tab to fill in the name).
+
+Then follow the quests from the top. The **Rift Field Guide** chapter explains how rifts work.
+
 ## The pack updates itself
 
 Every time you press Play, the pack checks for changes and downloads only what's new, so you'll always match

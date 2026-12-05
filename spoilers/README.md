@@ -12,3 +12,8 @@ For Claude (the game master):
 - `tools/compile_content.py` turns both into structure files and JSON at build time and fails the build
   on unknown characters, a missing entry or heart, or anything unreachable from the entry.
 - The GameTests and the full-pack CI self-test place every dungeon and run it start to finish.
+- `quests/*.toml` is the story questline, one file per chapter. Run `python3 tools/compile_quests.py`
+  after editing; CI fails if the generated FTB Quests files in `pack/config/ftbquests/quests/` are stale.
+  Quests watch advancements under `data/<ns>/advancement/story/` that the mod awards.
+- `story/bible.md` is the game master's story bible: world, factions, what has been revealed so far,
+  and threads to pick up. Read it before writing new raids, dungeons or quests.

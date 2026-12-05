@@ -81,6 +81,20 @@ if [[ "$result" == "done" ]] && ls mods/incursions-*.jar >/dev/null 2>&1; then
   done
 fi
 
+# Story questline: every item the quests use must exist in the pack (an unknown id makes the
+# console say "Unknown item"), and FTB Quests must load all of the generated chapters and quests.
+quests="skipped"
+quest_items=()
+if [[ "$result" == "done" && -f config/ftbquests/quests/data.snbt ]]; then
+  mapfile -t quest_items < <(python3 "$ROOT/tools/compile_quests.py" --items)
+  for item in "${quest_items[@]}"; do
+    echo "give @a[name=quest_item_check] $item" >> console
+  done
+  echo "incursion story flags" >> console
+  sleep 5
+  quests="pass"
+fi
+
 if [[ "$result" == "done" ]]; then
   echo "stop" >> console
   for ((j = 0; j < 120; j++)); do
@@ -107,6 +121,21 @@ echo "=== Incursions self-test: $selftest"
 grep -E '\[Incursions selftest\]|Incursions selftest finished|Incursions selftest crashed|Incursions: ' server.log | cut -c1-400 || true
 if [[ "$selftest" == "fail" || "$selftest" == "timeout" ]]; then
   echo "::error::Incursions self-test $selftest"; problems=1
+fi
+echo "=== Story quests: $quests (${#quest_items[@]} item ids checked)"
+if [[ "$quests" == "pass" ]]; then
+  expected="$(python3 "$ROOT/tools/compile_quests.py" --summary)"
+  grep -E 'Loaded [0-9]+ chapter groups' server.log | cut -c1-300 || true
+  if ! grep -qF "$expected" server.log; then
+    echo "::error::FTB Quests did not log: $expected"; problems=1
+  fi
+  if grep -E "Unknown item '[^']+'" server.log; then
+    echo "::error::Quests use item ids that don't exist in the pack"; problems=1
+  fi
+  if grep -iE 'ftbquests.*(error|exception)|failed to read data for' server.log | grep -v 'quest_item_check' | cut -c1-300; then
+    echo "::error::FTB Quests logged errors while loading the quest files"; problems=1
+  fi
+  grep -E 'Story flags:' server.log | cut -c1-200 || { echo "::error::/incursion story is missing"; problems=1; }
 fi
 # Non-fatal: list logged errors so they show up in the job log.
 echo "--- $(grep -c '/ERROR\]' server.log || true) ERROR lines in server.log (non-fatal) ---"

@@ -24,6 +24,7 @@ public final class Incursions {
 
         NeoForge.EVENT_BUS.addListener(IncursionContent::onAddReloadListeners);
         NeoForge.EVENT_BUS.addListener(IncursionCommand::onRegisterCommands);
+        NeoForge.EVENT_BUS.addListener(net.adventurepack.incursions.command.StoryCommand::onRegisterCommands);
         GriefGuard.registerEvents(NeoForge.EVENT_BUS);
         IncursionEvents.register(NeoForge.EVENT_BUS);
         modBus.addListener(net.adventurepack.incursions.network.IncursionNetwork::onRegisterPayloads);

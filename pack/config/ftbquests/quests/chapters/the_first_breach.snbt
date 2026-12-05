@@ -1,0 +1,206 @@
+{
+	default_hide_dependency_lines: false
+	default_quest_shape: ""
+	filename: "the_first_breach"
+	group: ""
+	hide_quest_until_deps_complete: true
+	icon: {
+		count: 1
+		id: "incursions:rift_anchor"
+	}
+	id: "1B98E5DAF0CC4BAE"
+	order_index: 1
+	quest_links: [ ]
+	quests: [
+		{
+			dependencies: [
+				"2B9FE5E3C52E68B1"
+			]
+			icon: {
+				count: 1
+				id: "incursions:rift_stone"
+			}
+			id: "0F562BBCD4F55DA3"
+			rewards: [
+				{
+					id: "18EBBFF01E2BC901"
+					type: "xp"
+					xp: 50
+				}
+			]
+			tasks: [
+				{
+					advancement: "incursions:story/rift_sighted"
+					criterion: ""
+					id: "5F8607D1C79C1A60"
+					type: "advancement"
+				}
+			]
+			x: 0.0d
+			y: 0.0d
+		}
+		{
+			dependencies: [
+				"0F562BBCD4F55DA3"
+			]
+			icon: {
+				count: 1
+				id: "minecraft:iron_sword"
+			}
+			id: "37CB9FE9D57C323A"
+			rewards: [
+				{
+					count: 8
+					id: "0F5E1CF8B9CCEC26"
+					item: {
+						count: 1
+						id: "minecraft:cooked_beef"
+					}
+					type: "item"
+				}
+				{
+					id: "2A814DF0EBFD061D"
+					type: "xp"
+					xp: 200
+				}
+			]
+			tasks: [
+				{
+					advancement: "incursions:story/raids/first_breach"
+					criterion: ""
+					id: "6CAD7D22B2EF7201"
+					type: "advancement"
+				}
+			]
+			x: 2.0d
+			y: 0.0d
+		}
+		{
+			dependencies: [
+				"37CB9FE9D57C323A"
+			]
+			icon: {
+				count: 1
+				id: "minecraft:ender_pearl"
+			}
+			id: "4054FBBA8A9F8F65"
+			rewards: [
+				{
+					id: "148E9C52AD059DC8"
+					type: "xp"
+					xp: 100
+				}
+			]
+			tasks: [
+				{
+					advancement: "incursions:story/entered_rift"
+					criterion: ""
+					id: "48C1875AF7D55E91"
+					type: "advancement"
+				}
+			]
+			x: 4.0d
+			y: 0.0d
+		}
+		{
+			dependencies: [
+				"4054FBBA8A9F8F65"
+			]
+			icon: {
+				count: 1
+				id: "minecraft:heart_of_the_sea"
+			}
+			id: "77A395557FD9B990"
+			rewards: [
+				{
+					id: "45455D2A0DF0EB0D"
+					type: "xp"
+					xp: 300
+				}
+				{
+					count: 1
+					id: "6BCE21FE0F24E6E7"
+					item: {
+						count: 1
+						id: "minecraft:golden_apple"
+					}
+					type: "item"
+				}
+			]
+			shape: "gear"
+			size: 1.5d
+			tasks: [
+				{
+					advancement: "incursions:story/dungeons/shattered_vault"
+					criterion: ""
+					id: "60387E45FF942D2B"
+					type: "advancement"
+				}
+			]
+			x: 6.0d
+			y: 0.0d
+		}
+		{
+			dependencies: [
+				"77A395557FD9B990"
+			]
+			icon: {
+				count: 1
+				id: "incursions:rift_shard"
+			}
+			id: "232084E3B4DCE3AF"
+			rewards: [
+				{
+					id: "368D8061B77A3F00"
+					type: "xp"
+					xp: 200
+				}
+			]
+			tasks: [
+				{
+					count: 1L
+					id: "43D06FD29595875C"
+					item: {
+						count: 1
+						id: "incursions:rift_shard"
+					}
+					type: "item"
+				}
+			]
+			x: 8.0d
+			y: 0.0d
+		}
+		{
+			dependencies: [
+				"232084E3B4DCE3AF"
+			]
+			icon: {
+				count: 1
+				id: "minecraft:bell"
+			}
+			id: "5FDE3CEAF09AB61A"
+			rewards: [
+				{
+					command: "/incursion schedule on"
+					id: "222B61A6829EE72D"
+					permission_level: 2
+					team_reward: true
+					type: "command"
+				}
+				{
+					id: "4D5A2BFA5BB5FD22"
+					type: "xp"
+					xp: 100
+				}
+			]
+			tasks: [
+				{
+					id: "4EB81D91EAC0DCDC"
+					type: "checkmark"
+				}
+			]
+			x: 10.0d
+			y: 0.0d
+		}
+	]
+}

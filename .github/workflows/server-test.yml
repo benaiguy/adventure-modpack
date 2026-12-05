@@ -35,6 +35,17 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  quests:
+    name: Check story quest files
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event_name == 'workflow_run' && 'main' || github.ref }}
+      - name: Quest sources are valid and the generated files are up to date
+        run: python3 tools/compile_quests.py --check
+
   mod:
     name: Build mod and run GameTests
     if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'

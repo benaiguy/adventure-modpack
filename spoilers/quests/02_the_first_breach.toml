@@ -1,0 +1,156 @@
+# Chapter 2. The First Breach (raid) and the Shattered Vault (dungeon behind it).
+# Reveals the Keeper (Ilsa Marrow), the Sundered Host, Rift Shards. Turns the rift schedule on.
+
+[chapter]
+id = "the_first_breach"
+title = "2. The First Breach"
+subtitle = ["The sky splits open."]
+icon = "incursions:rift_anchor"
+order = 1
+hide_until_deps_complete = true
+
+[[quest]]
+id = "the_sky_splits"
+title = "The Sky Splits"
+subtitle = "Read this during the countdown!"
+icon = "incursions:rift_stone"
+x = 0.0
+y = 0.0
+deps = ["answer_the_call"]
+desc = '''
+A dark frame has torn its way into the world. &dYou have about 90 seconds.&r
+
+&e1.&r Gather near the frame and stick together.
+
+&e2.&r When it lights up, enemies pour out in waves. There are three.
+
+&e3.&r The two glowing &bRift Anchors&r at the bottom corners of the frame hold it open. Break both (iron pickaxe or better, and they're tough) to end the raid early.
+
+&e4.&r If the timer runs out, the enemy pulls back and the rift surges again a few minutes later. Regroup and try again.
+'''
+[[quest.task]]
+advancement = "incursions:story/rift_sighted"
+title = "See a rift open"
+[[quest.reward]]
+xp = 50
+
+[[quest]]
+id = "hold_the_line"
+title = "Hold the Line"
+subtitle = "Beat the First Breach"
+icon = "minecraft:iron_sword"
+x = 2.0
+y = 0.0
+deps = ["the_sky_splits"]
+desc = '''
+Clear every wave, or shatter both anchors. Watch for the &cBreach Captain&r in the last wave. He hits hard.
+
+If one of you goes down, your belongings stay with your body. Go back for them once it's safe.
+'''
+[[quest.task]]
+advancement = "incursions:story/raids/first_breach"
+title = "Win the First Breach"
+[[quest.reward]]
+item = "minecraft:cooked_beef"
+count = 8
+[[quest.reward]]
+xp = 200
+
+[[quest]]
+id = "step_through"
+title = "Step Through"
+subtitle = "The rift stays open"
+icon = "minecraft:ender_pearl"
+x = 4.0
+y = 0.0
+deps = ["hold_the_line"]
+desc = '''
+The attackers are gone, but the rift is still there, glowing purple. It isn't closing on its own.
+
+The letter has one new line: &o"Every rift is tied to something on the far side. Cut the tie."
+
+Walk into the rift together. On the other side:
+
+&e-&r You can't break or place blocks, but chests, doors and buttons work.
+&e-&r If you fall, you wake at the entrance and can go again.
+'''
+[[quest.task]]
+advancement = "incursions:story/entered_rift"
+title = "Enter the rift"
+[[quest.reward]]
+xp = 100
+
+[[quest]]
+id = "silence_the_heart"
+title = "Silence the Heart"
+subtitle = "Close the rift for good"
+icon = "minecraft:heart_of_the_sea"
+x = 6.0
+y = 0.0
+shape = "gear"
+size = 1.5
+deps = ["step_through"]
+desc = '''
+Somewhere in this place, something beats like a heart but isn't alive.
+
+Defeat everything guarding it, then right-click the &dRift Heart&r to close the rift. It won't respond while any guardian still stands.
+'''
+[[quest.task]]
+advancement = "incursions:story/dungeons/shattered_vault"
+title = "Seal the Shattered Vault"
+[[quest.reward]]
+xp = 300
+[[quest.reward]]
+item = "minecraft:golden_apple"
+
+[[quest]]
+id = "what_the_vault_kept"
+title = "What the Vault Kept"
+subtitle = "The Keeper's story"
+icon = "incursions:rift_shard"
+x = 8.0
+y = 0.0
+deps = ["silence_the_heart"]
+desc = '''
+Among the loot is a sliver of glowing stone, a &dRift Shard&r. When you hold it, the letter in your pocket finally fills in, page after page:
+
+&o"My name is Ilsa Marrow. I was the last Keeper of the Vault.
+
+&oLong ago our world, Vael, was whole like yours. The Makers held it together with great engines they called seals. Something in the dark between worlds, a hunger we named the Hollow, kept testing those seals.
+
+&oThe great seal failed. Vael broke into a thousand shards, and the Hollow has been gnawing on the pieces ever since. What crawls out of it now we call the Sundered Host: the lost and the drowned of every broken world, marching for whatever leads them.
+
+&oThe heart you silenced was one of our seal-cores, stolen and twisted to hold a rift open. Every rift has one. Silence a heart and a shard of Vael comes free. Keep them. I have a reason."
+'''
+[[quest.task]]
+item = "incursions:rift_shard"
+title = "Hold a Rift Shard"
+[[quest.reward]]
+xp = 200
+
+[[quest]]
+id = "they_will_return"
+title = "They Will Return"
+subtitle = "The Host knows you're here"
+icon = "minecraft:bell"
+x = 10.0
+y = 0.0
+deps = ["what_the_vault_kept"]
+desc = '''
+&o"You have won a battle, and you have been noticed. A whole world is a feast to the Hollow. They will come again, on their own time, not yours.
+
+&oWhen you hear the horn, drop what you're doing."
+
+From now on, rifts open by themselves every so often. Each one you beat opens a doorway; each one you seal frees another shard.
+
+Claim the reward to accept what's coming.
+'''
+[[quest.task]]
+type = "checkmark"
+title = "Let them come"
+[[quest.reward]]
+command = "/incursion schedule on"
+title = "The Host takes notice"
+team = true
+[[quest.reward]]
+xp = 100

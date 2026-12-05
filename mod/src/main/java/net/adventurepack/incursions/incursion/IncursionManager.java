@@ -213,6 +213,7 @@ public final class IncursionManager {
         for (ServerPlayer p : playersNear(level, origin)) {
             title(p, title, sub);
         }
+        StoryHooks.riftOpening(level, inc);
         broadcast(level.getServer(), Component.literal("A rift is tearing open near " + origin.getX() + ", " + origin.getY() + ", " + origin.getZ() + ".")
                 .withStyle(ChatFormatting.LIGHT_PURPLE));
         if (def.warningSeconds() == 0) {
@@ -447,6 +448,7 @@ public final class IncursionManager {
         for (ServerPlayer p : playersNear(level, inc.origin)) {
             net.adventurepack.incursions.network.IncursionNetwork.cue(p, net.adventurepack.incursions.network.MusicCuePayload.VICTORY);
         }
+        StoryHooks.raidWon(level, inc);
         ResourceLocation dungeon = inc.dungeonOverride != null ? inc.dungeonOverride : def.dungeon().orElse(null);
         if (dungeon != null && openDungeon(level, inc, dungeon)) {
             return;
@@ -641,6 +643,7 @@ public final class IncursionManager {
 
         title(player, Component.literal(def.introTitle().orElse(def.name())).withStyle(ChatFormatting.DARK_PURPLE),
                 Component.literal(def.introSubtitle().orElse("")).withStyle(ChatFormatting.GRAY));
+        StoryHooks.enteredRift(player);
         return true;
     }
 
@@ -704,6 +707,7 @@ public final class IncursionManager {
         if (rewards && def != null) {
             for (ServerPlayer p : home) giveRewards(p, def);
         }
+        if (rewards) StoryHooks.riftSealed(home, inc.dungeonId);
         wipePlot(server, inc);
         ServerLevel level = server.getLevel(inc.dimension);
         String name = def == null ? "The rift" : def.name();

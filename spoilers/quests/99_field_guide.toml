@@ -1,0 +1,105 @@
+# Field guide: how rifts work. No story spoilers, visible from the start.
+
+[chapter]
+id = "field_guide"
+title = "Rift Field Guide"
+subtitle = ["How rifts, raids and dungeons work."]
+icon = "minecraft:writable_book"
+order = 9
+hide_until_deps_complete = false
+
+[[quest]]
+id = "guide_rifts"
+title = "Rifts"
+subtitle = "What happens when one opens"
+icon = "incursions:rift_stone"
+x = 0.0
+y = 0.0
+desc = '''
+A dark frame appears near a player, a horn sounds, and a bar at the top of the screen counts down. Everyone online gets a chat message with the location.
+
+When the countdown ends, the frame lights up and the raid begins: waves of enemies pour out. Waves get bigger when more of you are online.
+
+You win by clearing every wave, or by breaking both Rift Anchors.
+'''
+[[quest.task]]
+type = "checkmark"
+title = "Got it"
+
+[[quest]]
+id = "guide_anchors"
+title = "Rift Anchors"
+subtitle = "The shortcut"
+icon = "incursions:rift_anchor"
+x = 2.0
+y = 0.0
+desc = '''
+The two glowing blocks at the bottom corners of a rift frame are its &bAnchors&r. Break both and the raid ends at once, as a win.
+
+They need an iron pickaxe or better and take a while to break, so someone has to guard whoever is mining.
+'''
+[[quest.task]]
+type = "checkmark"
+title = "Got it"
+
+[[quest]]
+id = "guide_lost"
+title = "Losing a Raid"
+subtitle = "Not the end"
+icon = "minecraft:clock"
+x = 4.0
+y = 0.0
+desc = '''
+Raids have a time limit. If it runs out, the enemies retreat, but the rift stays, and it surges again a few minutes later. Use the break to heal, eat and re-arm.
+
+Raiders can damage your builds, including loose Create machines. Blocks that are part of an Aeronautics ship are never damaged.
+'''
+[[quest.task]]
+type = "checkmark"
+title = "Got it"
+
+[[quest]]
+id = "guide_dungeons"
+title = "Inside a Rift"
+subtitle = "Rift dungeons"
+icon = "minecraft:heart_of_the_sea"
+x = 6.0
+y = 0.0
+desc = '''
+A beaten rift stays open as a purple doorway. Walk in to enter its dungeon.
+
+&e-&r You're in adventure mode: no breaking or placing blocks. Chests, doors and buttons still work.
+&e-&r If you die inside, you wake at the dungeon entrance.
+&e-&r Defeat the guardians, then right-click the &dRift Heart&r. Everyone inside is sent home with loot and the rift closes for good.
+'''
+[[quest.task]]
+type = "checkmark"
+title = "Got it"
+
+[[quest]]
+id = "guide_falling"
+title = "If You Fall"
+subtitle = "Your stuff is safe"
+icon = "minecraft:skeleton_skull"
+x = 8.0
+y = 0.0
+desc = '''
+When you die outside a rift, your items stay in a &6corpse&r where you fell. Go back and open it to get everything back.
+'''
+[[quest.task]]
+type = "checkmark"
+title = "Got it"
+
+[[quest]]
+id = "guide_music"
+title = "Sound and Music"
+subtitle = "Turn it up or down"
+icon = "minecraft:jukebox"
+x = 10.0
+y = 0.0
+desc = '''
+Raids and dungeons have their own music. To change the volume, open &bMods > Incursions > Config&r from the title screen or pause menu. There's a slider for all music and one for each track.
+'''
+[[quest.task]]
+type = "checkmark"
+title = "Got it"
