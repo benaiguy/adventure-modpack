@@ -1,0 +1,54 @@
+name: Server boot test
+
+on:
+  # After every pack build (its commits use [skip ci], so push won't fire).
+  workflow_run:
+    workflows: ["Build pack"]
+    types: [completed]
+  push:
+    branches: [main]
+    paths:
+      - pack/**
+      - scripts/server-smoke-test.sh
+      - .github/workflows/server-test.yml
+  pull_request:
+    paths:
+      - pack/**
+      - mods.txt
+  workflow_dispatch:
+
+concurrency:
+  group: server-test-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  boot:
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          # workflow_run checks out the newest main, which includes the build's commit.
+          ref: ${{ github.event_name == 'workflow_run' && 'main' || github.ref }}
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - name: Boot server with the pack
+        run: ./scripts/server-smoke-test.sh "$RUNNER_TEMP/server"
+
+      - name: Upload logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: server-logs
+          path: |
+            ${{ runner.temp }}/server/server.log
+            ${{ runner.temp }}/server/packwiz.log
+            ${{ runner.temp }}/server/installer.log
+            ${{ runner.temp }}/server/logs/
+            ${{ runner.temp }}/server/crash-reports/
+          if-no-files-found: ignore
