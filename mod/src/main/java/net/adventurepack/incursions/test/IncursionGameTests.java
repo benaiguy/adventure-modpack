@@ -69,6 +69,10 @@ public final class IncursionGameTests {
             helper.assertTrue(IncursionContent.dungeons().containsKey(id), "missing dungeon " + id);
         }
         helper.assertTrue(IncursionManager.riftLevel(helper.getLevel().getServer()) != null, "rift dimension missing");
+        // Story raids are manual only; the nightly schedule needs at least one non-story raid.
+        helper.assertTrue(IncursionContent.raid(Incursions.id("first_breach")).orElseThrow().scheduleWeight() == 0,
+                "the story raid must stay out of the random pool");
+        helper.assertTrue(!IncursionScheduler.poolFor(IncursionContent.raids(), 0).isEmpty(), "no raid in the schedule pool at tier 0");
         helper.succeed();
     }
 
@@ -298,41 +302,77 @@ public final class IncursionGameTests {
 
     // ------------------------------------------------------------------ schedule
 
-    /** The countdown only runs when on, with enough players and no open rift; it hints, then stays due. */
+    private static final IncursionSchedule.Rules RULES = new IncursionSchedule.Rules(3, 2, 25);
+
+    /** Day number d at time-of-day t, as overworld day time. */
+    private static long at(long day, int time) {
+        return day * IncursionSchedule.DAY + time;
+    }
+
+    /** Nights only, 3+ players, nothing while off or with a rift open; 2 quiet nights, then 25%, 50%, 75%, 100%. */
     @GameTest(template = PLATFORM)
-    public static void scheduleCountsOnlyWhenItShould(GameTestHelper helper) {
+    public static void scheduleRunsOnlyAtNightWithEnoughPlayers(GameTestHelper helper) {
         net.minecraft.util.RandomSource random = net.minecraft.util.RandomSource.create(42);
         IncursionSchedule s = new IncursionSchedule();
         helper.assertTrue(!s.enabled, "schedule should start off");
-        helper.assertTrue(s.advance(4, false, 20, random) == IncursionSchedule.Step.WAITING && s.ticksLeft == -1, "ran while off");
+        long night1 = at(1, 14000);
+        helper.assertTrue(s.advance(night1, 4, false, false, RULES, random) == IncursionSchedule.Step.WAITING && s.nights == 0, "ran while off");
         s.enabled = true;
-        s.minPlayers = 2;
-        helper.assertTrue(s.advance(1, false, 20, random) == IncursionSchedule.Step.WAITING, "ran with too few players");
-        helper.assertTrue(s.advance(2, true, 20, random) == IncursionSchedule.Step.WAITING, "ran while a rift is open");
-        helper.assertTrue(s.waitReason(2, true) == IncursionSchedule.Wait.RIFT_ACTIVE, "wrong wait reason");
-        s.setWindow(10, 20);
-        helper.assertTrue(s.advance(2, false, 20, random) == IncursionSchedule.Step.COUNTING, "did not start counting");
-        int lo = 10 * IncursionSchedule.TICKS_PER_MINUTE - 20;
-        int hi = 20 * IncursionSchedule.TICKS_PER_MINUTE - 20;
-        helper.assertTrue(s.ticksLeft >= lo && s.ticksLeft <= hi, "rolled outside the window: " + s.ticksLeft);
-        for (int i = 0; i < 50; i++) {
-            s.roll(random);
-            helper.assertTrue(s.ticksLeft >= lo + 20 && s.ticksLeft <= hi + 20, "roll outside the window: " + s.ticksLeft);
+        helper.assertTrue(s.advance(night1, 2, false, false, RULES, random) == IncursionSchedule.Step.WAITING && s.nights == 0, "counted with 2 players");
+        helper.assertTrue(s.advance(night1, 3, true, false, RULES, random) == IncursionSchedule.Step.WAITING && s.nights == 0, "counted with a rift open");
+        helper.assertTrue(s.advance(at(1, 6000), 4, false, false, RULES, random) == IncursionSchedule.Step.WAITING && s.nights == 0, "counted in daytime");
+        helper.assertTrue(s.waitReason(at(1, 6000), 4, false, false, RULES) == IncursionSchedule.Wait.DAYTIME, "wrong wait reason");
+
+        helper.assertTrue(IncursionSchedule.chanceFor(1, RULES) == 0 && IncursionSchedule.chanceFor(2, RULES) == 0
+                && IncursionSchedule.chanceFor(3, RULES) == 25 && IncursionSchedule.chanceFor(4, RULES) == 50
+                && IncursionSchedule.chanceFor(6, RULES) == 100 && IncursionSchedule.chanceFor(9, RULES) == 100, "chance curve wrong");
+        // Cooldown nights: counted once each, never roll.
+        helper.assertTrue(s.advance(night1, 3, false, false, RULES, random) == IncursionSchedule.Step.QUIET_NIGHT && s.nights == 1, "night 1 not counted");
+        helper.assertTrue(s.advance(night1 + 20, 3, false, false, RULES, random) == IncursionSchedule.Step.WAITING && s.nights == 1, "night counted twice");
+        helper.assertTrue(s.advance(at(2, 12500), 3, false, false, RULES, random) == IncursionSchedule.Step.QUIET_NIGHT && s.nights == 2, "night 2 not counted");
+        helper.assertTrue(!s.pending, "rolled during the cooldown");
+        // A night with too few players doesn't count at all.
+        s.advance(at(3, 14000), 1, false, false, RULES, random);
+        helper.assertTrue(s.nights == 2, "a night without the group counted");
+        // From here every counted night rolls, and by the 4th roll (100%) one has come up.
+        long day = 4;
+        while (!s.pending && day < 20) {
+            IncursionSchedule.Step step = s.advance(at(day, 12100), 3, false, false, RULES, random);
+            helper.assertTrue(step == IncursionSchedule.Step.ROLLED || step == IncursionSchedule.Step.QUIET_NIGHT, "unexpected step " + step);
+            helper.assertTrue(s.lastChance == IncursionSchedule.chanceFor(s.nights, RULES), "wrong chance rolled");
+            day++;
         }
-        s.setTicksLeft(IncursionSchedule.HINT_TICKS + 20);
-        helper.assertTrue(s.advance(2, false, 20, random) == IncursionSchedule.Step.HINT, "no hint");
-        helper.assertTrue(s.advance(2, false, 20, random) == IncursionSchedule.Step.COUNTING, "hinted twice");
-        s.setTicksLeft(20);
-        helper.assertTrue(s.advance(2, false, 20, random) == IncursionSchedule.Step.DUE, "not due");
-        helper.assertTrue(s.advance(2, false, 20, random) == IncursionSchedule.Step.DUE, "due did not stick");
-        s.setWindow(30, 5);
-        helper.assertTrue(s.minMinutes == 30 && s.maxMinutes == 30, "max below min not raised");
+        helper.assertTrue(s.pending && s.nights >= 3 && s.nights <= 6, "no rift by 100%: nights " + s.nights);
+        long rolledDay = day - 1;
+        helper.assertTrue(s.pendingTime >= IncursionSchedule.FIRE_EARLIEST && s.pendingTime <= IncursionSchedule.FIRE_LATEST, "opening time " + s.pendingTime);
+        s.hinted = false; // a rift rolled close to its time hints straight away; check the hint on its own here
+        int hintAt = Math.max(s.pendingTime - IncursionSchedule.HINT_TICKS, IncursionSchedule.NIGHT_START + 200);
+        helper.assertTrue(s.advance(at(rolledDay, hintAt), 3, false, false, RULES, random) == IncursionSchedule.Step.HINT, "no hint");
+        helper.assertTrue(s.advance(at(rolledDay, s.pendingTime - 20), 3, false, false, RULES, random) == IncursionSchedule.Step.COUNTING, "hinted twice");
+        helper.assertTrue(s.advance(at(rolledDay, s.pendingTime), 3, false, false, RULES, random) == IncursionSchedule.Step.DUE, "not due");
+        helper.assertTrue(s.advance(at(rolledDay, s.pendingTime + 20), 3, false, false, RULES, random) == IncursionSchedule.Step.DUE, "due did not stick");
+        // The group logs off: it carries over to the next counted night at a fresh time.
+        long next = at(rolledDay + 1, 20000);
+        s.advance(next, 3, false, false, RULES, random);
+        helper.assertTrue(s.pending && s.pendingDay == rolledDay + 1 && s.pendingTime >= 20000 + IncursionSchedule.MIN_NOTICE, "pending rift not carried over");
+        // A rift starting resets the cooldown from tonight.
+        s.onRiftStarted(next);
+        helper.assertTrue(!s.pending && s.nights == 0 && s.advance(next + 100, 3, false, false, RULES, random) == IncursionSchedule.Step.WAITING,
+                "start did not reset the cooldown");
+
+        // A lingering portal keeps it running while off; /incursion schedule tonight forces a roll.
+        IncursionSchedule off = new IncursionSchedule();
+        helper.assertTrue(off.waitReason(night1, 3, false, true, RULES) == IncursionSchedule.Wait.RUNNING, "lingering portal ignored while off");
+        off.forceTonight(at(5, 6000), random);
+        helper.assertTrue(off.pending && off.pendingDay == -1, "forced rift should wait for night");
 
         s.queue.add(QUICK);
         s.tier = 3;
+        s.forceTonight(at(9, 13500), random);
         IncursionSchedule copy = IncursionSchedule.load(s.save());
-        helper.assertTrue(copy.enabled && copy.minPlayers == 2 && copy.minMinutes == 30 && copy.tier == 3
-                && copy.queue.equals(List.of(QUICK)) && copy.ticksLeft == s.ticksLeft, "save/load lost state");
+        helper.assertTrue(copy.enabled && copy.tier == 3 && copy.queue.equals(List.of(QUICK)) && copy.pending
+                && copy.pendingDay == s.pendingDay && copy.pendingTime == s.pendingTime && copy.nights == s.nights
+                && copy.lastNight == s.lastNight, "save/load lost state");
         helper.assertTrue(!IncursionSchedule.load(new net.minecraft.nbt.CompoundTag()).enabled, "old worlds should load with the schedule off");
         helper.succeed();
     }
@@ -383,12 +423,13 @@ public final class IncursionGameTests {
                 java.util.Optional.empty(), weight, minTier, maxTier);
     }
 
-    /** /incursion next opens the queued raid at the current tier, uses up the queue entry and restarts the countdown. */
+    /** /incursion next opens the queued raid at the current tier, uses up the queue entry and resets the cooldown. */
     @GameTest(template = PLATFORM, timeoutTicks = 200)
     public static void nextOpensQueuedRaid(GameTestHelper helper) {
         ServerLevel level = helper.getLevel();
         IncursionSchedule s = IncursionScheduler.schedule(level.getServer());
         s.queue.add(0, QUICK);
+        s.nights = 5;
         int queued = s.queue.size();
         int fired = s.fired;
         IncursionScheduler.Fired result = IncursionScheduler.fireNext(level.getServer(), level, helper.absolutePos(PORTAL));
@@ -396,10 +437,112 @@ public final class IncursionGameTests {
         helper.assertTrue(inc != null, "nothing opened: " + result.error());
         helper.assertTrue(inc.raidId.equals(QUICK) && inc.tier == s.tier, "wrong raid or tier");
         helper.assertTrue(s.queue.size() == queued - 1 && s.fired == fired + 1, "queue entry not used");
-        helper.assertTrue(s.ticksLeft > 0, "countdown not restarted");
+        helper.assertTrue(s.nights == 0 && !s.pending, "cooldown not reset");
         helper.assertTrue(!s.enabled, "next turned the schedule on");
         helper.assertBlockPresent(ModContent.RIFT_ANCHOR.get(), PORTAL);
         IncursionManager.forceEnd(level.getServer(), inc, "cancel");
+        helper.succeed();
+    }
+
+    /**
+     * A wiped run: the player is sent home with their dropped gear, the portal goes dark and corrupts
+     * ground (never builds), the next scheduled rift reopens it with stronger waves but the same dungeon
+     * tier, and sealing it puts the ground back.
+     */
+    @GameTest(template = PLATFORM, timeoutTicks = 800, batch = "incursions_lingering")
+    public static void failedRunLingersAndReturnsStronger(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        // Ground: dirt to corrupt, plus a chest (a "build") that must survive.
+        for (int x = 1; x < 15; x++) {
+            for (int z = 1; z < 15; z++) helper.setBlock(new BlockPos(x, 0, z), Blocks.DIRT);
+        }
+        BlockPos chest = new BlockPos(9, 0, 9);
+        helper.setBlock(chest, Blocks.CHEST);
+        Incursion inc = IncursionManager.start(level, QUICK, helper.absolutePos(PORTAL), true);
+        inc.dungeonOverride = MINI_VAULT;
+        AtomicReference<ServerPlayer> playerRef = new AtomicReference<>();
+        helper.startSequence()
+                .thenWaitUntil(() -> {
+                    killAll(level, inc.mobs);
+                    helper.assertTrue(inc.phase == Phase.DUNGEON_OPEN, "dungeon not open, phase " + inc.phase);
+                })
+                .thenExecute(() -> {
+                    ServerPlayer player = helper.makeMockServerPlayerInLevel();
+                    playerRef.set(player);
+                    player.setGameMode(GameType.SURVIVAL);
+                    helper.assertTrue(IncursionManager.enterDungeon(player, inc), "could not enter");
+                    helper.assertTrue(!IncursionManager.runWiped(level.getServer(), inc), "wiped before anyone died");
+                    // Gear left lying in the dungeon.
+                    ServerLevel rift = IncursionManager.riftLevel(level.getServer());
+                    net.minecraft.world.entity.item.ItemEntity sword = new net.minecraft.world.entity.item.ItemEntity(rift,
+                            player.getX(), player.getY(), player.getZ(), new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.DIAMOND_SWORD));
+                    rift.addFreshEntity(sword);
+                    // Simulate the whole group going down.
+                    IncursionManager.onPlayerDeath(player);
+                })
+                .thenWaitUntil(() -> helper.assertTrue(inc.phase == Phase.LINGERING, "run did not fail, phase " + inc.phase))
+                .thenExecute(() -> {
+                    ServerPlayer player = playerRef.get();
+                    helper.assertTrue(!IncursionManager.isInRun(player) && player.level() == level, "player not sent home");
+                    helper.assertTrue(player.gameMode.getGameModeForPlayer() == GameType.SURVIVAL, "game mode not restored");
+                    helper.assertTrue(inc.surge == 1 && inc.waveTier() == inc.tier + 1, "waves not boosted: tier " + inc.waveTier());
+                    helper.assertTrue(inc.dungeonId == null && inc.dungeonOverride != null, "dungeon not kept for the retry");
+                    helper.assertBlockPresent(ModContent.RIFT_ANCHOR.get(), PORTAL);
+                    helper.assertBlockNotPresent(ModContent.RIFT_PORTAL.get(), PORTAL.offset(1, 1, 0));
+                    BlockPos o = inc.origin;
+                    helper.assertTrue(!level.getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class,
+                            new net.minecraft.world.phys.AABB(o).inflate(6), e -> e.getItem().is(net.minecraft.world.item.Items.DIAMOND_SWORD)).isEmpty(),
+                            "dropped gear not brought out");
+                    helper.assertTrue(!inc.corrupted.isEmpty(), "no corruption");
+                    for (int i = 0; i < 40; i++) IncursionManager.spreadCorruption(level, inc, 4);
+                    helper.assertBlockPresent(Blocks.CHEST, chest);
+                    helper.assertTrue(!IncursionScheduler.riftActive(level.getServer()) || IncursionManager.active(level.getServer()).size() > 1,
+                            "a lingering portal should not hold up the schedule");
+                    level.getServer().getPlayerList().remove(player);
+                    // The next scheduled rift reopens this portal rather than opening a new one.
+                    IncursionScheduler.Fired fired = IncursionScheduler.fireNext(level.getServer(), null, null);
+                    helper.assertTrue(fired.incursion() == inc && inc.phase == Phase.WARNING, "lingering portal not reopened: " + fired.error());
+                    // Win the raid: the dungeon opens at the rift's own tier, not the boosted one.
+                    IncursionManager.forceEnd(level.getServer(), inc, "win");
+                    helper.assertTrue(inc.phase == Phase.DUNGEON_OPEN && MINI_VAULT.equals(inc.dungeonId), "dungeon not reopened");
+                    int corrupted = inc.corrupted.size();
+                    helper.assertTrue(corrupted > 0, "corruption vanished early");
+                    IncursionManager.completeDungeon(level.getServer(), inc, false);
+                    helper.assertTrue(inc.phase == Phase.CLOSED, "not sealed");
+                    helper.assertBlockNotPresent(ModContent.RIFT_STONE.get(), new BlockPos(8, 0, 9));
+                    for (int x = 1; x < 15; x++) {
+                        for (int z = 1; z < 15; z++) {
+                            BlockPos p = new BlockPos(x, 0, z);
+                            if (!p.equals(chest)) helper.assertBlockPresent(Blocks.DIRT, p);
+                        }
+                    }
+                })
+                .thenSucceed();
+    }
+
+    /** With raidBlockDamage off, raid blasts break nothing; the default is on. */
+    @GameTest(template = PLATFORM, batch = "incursions_config")
+    public static void raidBlockDamageCanBeTurnedOff(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        helper.assertTrue(net.adventurepack.incursions.IncursionsConfig.RAID_BLOCK_DAMAGE.getDefault(), "block damage should default to on");
+        boolean before = net.adventurepack.incursions.IncursionsConfig.raidBlockDamage();
+        if (!net.adventurepack.incursions.IncursionsConfig.set(net.adventurepack.incursions.IncursionsConfig.RAID_BLOCK_DAMAGE, false)) {
+            helper.succeed(); // config not loaded on this test server; nothing to check
+            return;
+        }
+        try {
+            BlockPos center = new BlockPos(8, 1, 8);
+            helper.setBlock(center, Blocks.DIRT);
+            BlockPos c = helper.absolutePos(center);
+            Zombie raider = helper.spawn(EntityType.ZOMBIE, center.above(3));
+            raider.addTag(IncursionMobs.RAID_TAG);
+            Explosion blast = new Explosion(level, raider, c.getX() + 0.5, c.getY() + 0.5, c.getZ() + 0.5, 3.0F, false, Explosion.BlockInteraction.DESTROY);
+            blast.getToBlow().add(c);
+            NeoForge.EVENT_BUS.post(new ExplosionEvent.Detonate(level, blast, new ArrayList<>()));
+            helper.assertTrue(blast.getToBlow().isEmpty(), "raid blast still breaks blocks with damage off");
+        } finally {
+            net.adventurepack.incursions.IncursionsConfig.set(net.adventurepack.incursions.IncursionsConfig.RAID_BLOCK_DAMAGE, before);
+        }
         helper.succeed();
     }
 }

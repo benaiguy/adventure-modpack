@@ -6,7 +6,7 @@
   "time_limit_seconds": 900,
   "retry_seconds": 300,
   "spawn_radius": 12,
-  "schedule_weight": 1,
+  "schedule_weight": 0,
   "dungeon": "incursions:shattered_vault",
   "waves": [
     {

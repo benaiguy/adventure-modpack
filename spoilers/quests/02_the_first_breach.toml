@@ -73,6 +73,7 @@ Walk into the rift together. On the other side:
 
 &e-&r You can't break or place blocks, but chests, doors and buttons work.
 &e-&r If you fall, you wake at the entrance and can go again.
+&e-&r If all of you fall at once, the rift throws you out and seals itself. Your gear waits in front of the frame. It opens again at the next raid, with tougher attackers.
 '''
 [[quest.task]]
 advancement = "incursions:story/entered_rift"
@@ -141,7 +142,9 @@ desc = '''
 
 &oWhen you hear the horn, drop what you're doing."
 
-From now on, rifts open by themselves every so often. Each one you beat opens a doorway; each one you seal frees another shard.
+From now on, rifts can open by themselves at night, when at least three of you are around. After one ends you get a couple of quiet nights, then each night the odds climb. If a rift is coming, you'll feel it, and nobody will be able to sleep it off.
+
+Some rifts open a doorway when you beat them; each one you seal frees another shard.
 
 Claim the reward to accept what's coming.
 '''

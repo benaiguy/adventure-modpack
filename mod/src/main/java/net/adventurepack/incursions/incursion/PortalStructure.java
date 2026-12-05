@@ -45,6 +45,18 @@ public final class PortalStructure {
         }
     }
 
+    /** Puts the portal out: the inside goes back to air, the frame and anchors stay. */
+    public static void unlight(ServerLevel level, BlockPos origin) {
+        for (int x = 1; x < WIDTH - 1; x++) {
+            for (int y = 1; y < HEIGHT - 1; y++) {
+                BlockPos pos = origin.offset(x, y, 0);
+                if (level.getBlockState(pos).is(ModContent.RIFT_PORTAL.get())) {
+                    level.setBlock(pos, Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL);
+                }
+            }
+        }
+    }
+
     /** Removes every rift block of the structure; leaves anything else alone. */
     public static void remove(ServerLevel level, BlockPos origin) {
         for (int x = 0; x < WIDTH; x++) {

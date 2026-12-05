@@ -10,6 +10,7 @@ import java.util.Set;
 import java.util.UUID;
 import javax.annotation.Nullable;
 import net.adventurepack.incursions.Incursions;
+import net.adventurepack.incursions.IncursionsConfig;
 import net.adventurepack.incursions.content.DungeonDefinition;
 import net.adventurepack.incursions.content.IncursionContent;
 import net.adventurepack.incursions.content.RaidDefinition;
@@ -299,6 +300,19 @@ public final class IncursionManager {
                     level.sendParticles(ParticleTypes.REVERSE_PORTAL, inc.origin.getX() + 2.0, inc.origin.getY() + 2.5, inc.origin.getZ() + 0.5,
                             20, 0.8, 1.2, 0.3, 0.05);
                 }
+                if (inc.phaseTicks % 10 == 0 && runWiped(level.getServer(), inc)) {
+                    failRun(level.getServer(), inc);
+                }
+            }
+            case LINGERING -> {
+                if (!level.isLoaded(inc.origin)) return; // don't load chunks just for effects
+                if (inc.phaseTicks % 40 == 0) {
+                    level.sendParticles(ParticleTypes.SMOKE, inc.origin.getX() + 2.0, inc.origin.getY() + 2.5, inc.origin.getZ() + 0.5,
+                            12, 0.8, 1.2, 0.3, 0.01);
+                }
+                if (inc.phaseTicks % CORRUPTION_INTERVAL == 0) {
+                    spreadCorruption(level, inc, 2);
+                }
             }
             case CLOSED -> {
             }
@@ -387,7 +401,7 @@ public final class IncursionManager {
         double cz = inc.origin.getZ() + 0.5;
         int radius = def.spawnRadius();
         for (SpawnEntry entry : wave.spawns()) {
-            int n = Difficulty.count(entry.countFor(players), inc.tier);
+            int n = Difficulty.count(entry.countFor(players), inc.waveTier());
             for (int i = 0; i < n; i++) {
                 // Fallback: just in front of the rift.
                 int bx = inc.origin.getX() + 2;
@@ -408,7 +422,7 @@ public final class IncursionManager {
                 }
                 int y = groundAt(level, bx, bz, inc.origin.getY()).getY() + 1;
                 if (Math.abs(y - inc.origin.getY()) > 16) y = inc.origin.getY();
-                Entity e = IncursionMobs.spawn(level, entry, bx + 0.5, y, bz + 0.5, IncursionMobs.RAID_TAG, inc.id, Difficulty.health(inc.tier));
+                Entity e = IncursionMobs.spawn(level, entry, bx + 0.5, y, bz + 0.5, IncursionMobs.RAID_TAG, inc.id, Difficulty.health(inc.waveTier()));
                 if (e != null) {
                     inc.mobs.add(e.getUUID());
                     level.sendParticles(ParticleTypes.REVERSE_PORTAL, e.getX(), e.getY() + 1, e.getZ(), 20, 0.3, 0.6, 0.3, 0.05);
@@ -480,6 +494,7 @@ public final class IncursionManager {
     /** Removes the rift from the world and marks the incursion finished. */
     private static void collapse(ServerLevel level, Incursion inc) {
         discardAll(level, inc.mobs);
+        restoreCorruption(level, inc);
         PortalStructure.remove(level, inc.origin);
         removeBar(inc);
         level.playSound(null, inc.origin, SoundEvents.BEACON_DEACTIVATE, SoundSource.HOSTILE, 1.5F, 0.5F);
@@ -540,8 +555,9 @@ public final class IncursionManager {
 
     /**
      * Ends an incursion now. {@code win}: counts as beaten (opens its dungeon, or finishes the dungeon
-     * with rewards). {@code lose}: the raid is lost and the rift goes dormant. {@code cancel}: removes
-     * it entirely, sends players home, no rewards.
+     * with rewards). {@code lose}: the raid is lost and the rift goes dormant, or a dungeon run fails
+     * and the portal closes until the next raid. {@code cancel}: removes it entirely, sends players
+     * home, no rewards.
      */
     public static void forceEnd(MinecraftServer server, Incursion inc, String outcome) {
         ServerLevel level = server.getLevel(inc.dimension);
@@ -560,7 +576,9 @@ public final class IncursionManager {
                 if ((inc.phase == Phase.RAID || inc.phase == Phase.WARNING) && def != null) {
                     PortalStructure.light(level, inc.origin);
                     lose(level, inc, def);
-                } else {
+                } else if (inc.phase == Phase.DUNGEON_OPEN) {
+                    failRun(server, inc);
+                } else if (inc.phase != Phase.LINGERING && inc.phase != Phase.DORMANT) {
                     cancel(server, inc);
                 }
             }
@@ -784,9 +802,175 @@ public final class IncursionManager {
             }
         }
         AABB box = new AABB(min.getX(), min.getY(), min.getZ(), max.getX() + 1, max.getY() + 1, max.getZ() + 1).inflate(8);
+        ServerLevel home = server.getLevel(inc.dimension);
         for (Entity e : rift.getEntities((Entity) null, box, e -> !(e instanceof Player))) {
-            e.discard();
+            if (home != null && isBelonging(e)) {
+                // Dropped gear and Corpse mod bodies come out in front of the portal instead of vanishing.
+                e.teleportTo(home, inc.origin.getX() + 2.0, inc.origin.getY() + 0.5, inc.origin.getZ() + 2.5, Set.of(), e.getYRot(), e.getXRot());
+            } else {
+                e.discard();
+            }
         }
+    }
+
+    /** Items on the ground and bodies from the Corpse mod: things players would want back. */
+    static boolean isBelonging(Entity e) {
+        if (e instanceof net.minecraft.world.entity.item.ItemEntity) return true;
+        ResourceLocation type = net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getKey(e.getType());
+        return type != null && type.getNamespace().equals("corpse");
+    }
+
+    // ------------------------------------------------------------------ failed runs
+
+    /** Corruption creeps outward every this many ticks while a portal lingers. */
+    static final int CORRUPTION_INTERVAL = 600;
+    static final int CORRUPTION_MAX_RADIUS = 16;
+
+    /** Online players currently in this incursion's dungeon run, dead or alive. */
+    static List<ServerPlayer> runMembers(MinecraftServer server, Incursion inc) {
+        List<ServerPlayer> out = new ArrayList<>();
+        for (ServerPlayer p : server.getPlayerList().getPlayers()) {
+            if (inc.playersInside.contains(p.getUUID()) || runOf(p).map(r -> r.id == inc.id).orElse(false)) out.add(p);
+        }
+        return out;
+    }
+
+    /** A player died: remember when, if they were in a dungeon run. */
+    public static void onPlayerDeath(ServerPlayer player) {
+        if (!isInRun(player)) return;
+        long now = player.getServer().overworld().getGameTime();
+        runOf(player).ifPresent(inc -> inc.downAt.put(player.getUUID(), now));
+    }
+
+    /**
+     * True when everyone in the run is down: dead right now, or died within the wipe window
+     * ({@code wipeWindowSeconds}). Players who logged out don't count either way.
+     */
+    public static boolean runWiped(MinecraftServer server, Incursion inc) {
+        List<ServerPlayer> members = runMembers(server, inc);
+        if (members.isEmpty()) return false;
+        long now = server.overworld().getGameTime();
+        int window = IncursionsConfig.wipeWindowTicks();
+        for (ServerPlayer p : members) {
+            Long died = inc.downAt.get(p.getUUID());
+            boolean down = p.isDeadOrDying() || (died != null && now - died <= window);
+            if (!down) return false;
+        }
+        return true;
+    }
+
+    /**
+     * The whole group went down in the dungeon: everyone is sent home (their dropped gear and bodies
+     * come out in front of the portal), the plot is wiped, and the portal stays but goes dark while
+     * corruption spreads from it. The next raid comes from here with stronger waves; the dungeon keeps
+     * its difficulty.
+     */
+    public static void failRun(MinecraftServer server, Incursion inc) {
+        if (inc.phase != Phase.DUNGEON_OPEN) return;
+        List<ServerPlayer> members = runMembers(server, inc);
+        evictPlayers(server, inc);
+        wipePlot(server, inc);
+        inc.downAt.clear();
+        inc.dungeonId = null;
+        inc.dungeonOrigin = null;
+        inc.dungeonSize = null;
+        inc.surge++;
+        inc.phase = Phase.LINGERING;
+        inc.phaseTicks = 0;
+        removeBar(inc);
+        data(server).setDirty();
+        ServerLevel level = server.getLevel(inc.dimension);
+        if (level != null) {
+            PortalStructure.unlight(level, inc.origin);
+            level.playSound(null, inc.origin, SoundEvents.BEACON_DEACTIVATE, SoundSource.HOSTILE, 1.5F, 0.4F);
+            spreadCorruption(level, inc, 12);
+        }
+        Component title = Component.literal("The rift casts you out").withStyle(ChatFormatting.DARK_RED);
+        Component sub = Component.literal("It will open again").withStyle(ChatFormatting.RED);
+        for (ServerPlayer p : members) {
+            title(p, title, sub);
+            net.adventurepack.incursions.network.IncursionNetwork.cue(p, net.adventurepack.incursions.network.MusicCuePayload.DEFEAT);
+        }
+        broadcast(server, Component.literal("The rift seals itself shut and darkness seeps from its frame. "
+                + "Your belongings wait in front of it. Gather your strength: the next raid will come from there, stronger.")
+                .withStyle(ChatFormatting.RED));
+        Incursions.LOGGER.info("Incursions: #{} dungeon run failed (surge {})", inc.id, inc.surge);
+        IncursionEvent.post(new IncursionEvent.RunFailed(server, inc));
+    }
+
+    /** A lingering portal opens again: same raid, same spot, waves boosted by its failed runs. */
+    public static void reopen(ServerLevel level, Incursion inc) {
+        RaidDefinition def = IncursionContent.raid(inc.raidId)
+                .orElseThrow(() -> new IllegalArgumentException("Unknown raid " + inc.raidId));
+        PortalStructure.buildFrame(level, inc.origin);
+        inc.phase = Phase.WARNING;
+        inc.phaseTicks = 0;
+        inc.waveIndex = 0;
+        inc.mobs.clear();
+        data(level.getServer()).setDirty();
+        alarm(level, inc.origin);
+        Component title = Component.literal("The dark rift stirs").withStyle(ChatFormatting.DARK_PURPLE);
+        Component sub = Component.literal(def.name() + ", stronger than before").withStyle(ChatFormatting.LIGHT_PURPLE);
+        for (ServerPlayer p : playersNear(level, inc.origin)) title(p, title, sub);
+        StoryHooks.riftOpening(level, inc);
+        broadcast(level.getServer(), Component.literal("The dark rift near " + inc.origin.getX() + ", " + inc.origin.getY() + ", "
+                + inc.origin.getZ() + " is opening again.").withStyle(ChatFormatting.LIGHT_PURPLE));
+        Incursions.LOGGER.info("Incursions: #{} {} reopening at {} (surge {})", inc.id, inc.raidId, inc.origin, inc.surge);
+        IncursionEvent.post(new IncursionEvent.Started(level.getServer(), inc));
+        if (def.warningSeconds() == 0) startRaid(level, inc, def);
+    }
+
+    /** Natural ground corruption may take over: soil, sand, gravel and plain stone. */
+    static boolean corruptible(net.minecraft.world.level.block.state.BlockState state) {
+        return state.is(net.minecraft.tags.BlockTags.DIRT) || state.is(net.minecraft.tags.BlockTags.SAND)
+                || state.is(Blocks.GRAVEL) || state.is(net.minecraft.tags.BlockTags.BASE_STONE_OVERWORLD);
+    }
+
+    /**
+     * Turns up to {@code count} ground blocks around the portal into rift stone, remembering what they
+     * were. The radius grows as more is corrupted, up to {@link #CORRUPTION_MAX_RADIUS}. Never touches
+     * builds (only natural ground, no block entities, nothing protected).
+     */
+    public static int spreadCorruption(ServerLevel level, Incursion inc, int count) {
+        int max = IncursionsConfig.corruptionMaxBlocks();
+        RandomSource random = level.getRandom();
+        int radius = Math.min(CORRUPTION_MAX_RADIUS, 3 + inc.corrupted.size() / 6);
+        int placed = 0;
+        for (int attempt = 0; attempt < count * 8 && placed < count && inc.corrupted.size() < max; attempt++) {
+            int dx = random.nextInt(radius * 2 + 1) - radius;
+            int dz = random.nextInt(radius * 2 + 1) - radius;
+            if (dx * dx + dz * dz > radius * radius) continue;
+            int x = inc.origin.getX() + 2 + dx;
+            int z = inc.origin.getZ() + dz;
+            if (!level.isLoaded(new BlockPos(x, inc.origin.getY(), z))) continue;
+            BlockPos ground = groundAt(level, x, z, inc.origin.getY());
+            if (Math.abs(ground.getY() - (inc.origin.getY() - 1)) > 6) continue;
+            net.minecraft.world.level.block.state.BlockState state = level.getBlockState(ground);
+            if (!corruptible(state) || level.getBlockEntity(ground) != null
+                    || net.adventurepack.incursions.compat.GriefGuard.isProtected(level, ground)) continue;
+            CompoundTag entry = new CompoundTag();
+            entry.put("pos", net.minecraft.nbt.NbtUtils.writeBlockPos(ground));
+            entry.put("state", net.minecraft.nbt.NbtUtils.writeBlockState(state));
+            inc.corrupted.add(entry);
+            level.setBlock(ground, net.adventurepack.incursions.ModContent.RIFT_STONE.get().defaultBlockState(), Block.UPDATE_ALL);
+            level.sendParticles(ParticleTypes.REVERSE_PORTAL, ground.getX() + 0.5, ground.getY() + 1.1, ground.getZ() + 0.5, 6, 0.3, 0.1, 0.3, 0.02);
+            placed++;
+        }
+        if (placed > 0) data(level.getServer()).setDirty();
+        return placed;
+    }
+
+    /** Puts back every block corruption replaced that is still rift stone. */
+    static void restoreCorruption(ServerLevel level, Incursion inc) {
+        if (inc.corrupted.isEmpty()) return;
+        net.minecraft.core.HolderGetter<Block> blocks = level.holderLookup(Registries.BLOCK);
+        for (int i = 0; i < inc.corrupted.size(); i++) {
+            CompoundTag entry = inc.corrupted.getCompound(i);
+            BlockPos pos = net.minecraft.nbt.NbtUtils.readBlockPos(entry, "pos").orElse(null);
+            if (pos == null || !level.getBlockState(pos).is(net.adventurepack.incursions.ModContent.RIFT_STONE.get())) continue;
+            level.setBlock(pos, net.minecraft.nbt.NbtUtils.readBlockState(blocks, entry.getCompound("state")), Block.UPDATE_ALL);
+        }
+        inc.corrupted.clear();
     }
 
     // ------------------------------------------------------------------ player bookkeeping

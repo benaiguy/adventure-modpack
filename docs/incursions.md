@@ -3,9 +3,9 @@
 Rifts open near the players, raid waves pour out, and a rift that the group beats stays open as a
 doorway into a pocket-dimension dungeon. Clearing the dungeon closes the rift for good.
 
-Status: **prototype**. One raid (The First Breach) and one dungeon behind it. Rifts open by command
-or on an automatic schedule (off until someone turns it on), and a difficulty tier rises as the
-group seals rifts. Story chains from the design doc come later.
+Status: **prototype**. Two raids (the story raid The First Breach, with a dungeon behind it, and the
+nightly Host Vanguard) and one dungeon. Rifts open by command, by quest, or on an automatic nightly
+schedule (off until the story turns it on), and a difficulty tier rises as the group seals rifts. Story chains from the design doc come later.
 
 ## How a rift plays out
 
@@ -20,9 +20,18 @@ group seals rifts. Story chains from the design doc come later.
    break or place blocks; chests, doors and buttons work). Defeat the guardians, then right-click the
    **Rift Heart** to close the rift. Everyone inside is sent back out with loot. Dying inside puts you
    back at the dungeon entrance.
+5. **Failed run.** If everyone inside goes down within 20 seconds of each other, the run fails. Everyone
+   is sent home (dropped gear and Corpse mod bodies come out in front of the frame), the portal goes
+   dark but stays, and corruption (rift stone) slowly spreads over the natural ground around it. The
+   next scheduled rift reopens this same portal with the same raid, its waves one tier stronger per
+   failed run; the dungeon behind it keeps its original difficulty. Sealing the rift puts the ground
+   back. A closed portal doesn't hold up the schedule, and it reopens even while the schedule is off.
 
-Raid explosions and mob griefing can damage builds, including loose Create blocks, but never blocks
-that belong to an Aeronautics/Sable ship or other physics build.
+By default raid explosions and mob griefing can damage builds, including loose Create blocks, but
+never blocks that belong to an Aeronautics/Sable ship or other physics build. `/incursion damage off`
+(or `raidBlockDamage = false` in the server config) stops raid mobs breaking anything.
+
+Nobody can sleep while a rift is coming tonight or a raid is running ("You may not rest now").
 
 Rifts pick the flattest dry spot they can find near a player, and raid mobs never spawn in water.
 When a countdown starts, everyone within 160 blocks hears a raid horn, plus a bell 10 seconds before
@@ -35,23 +44,41 @@ per track) are under Mods > Incursions > Config; see [incursions-music.md](incur
 Once the schedule is on, rifts open by themselves near a random player in the Overworld, so nobody
 has to run commands mid-session. It starts **off** on every world (the opening story turns it on).
 
-- The countdown is **play time**, not real time: it only runs while the schedule is on, enough
-  players are online (2 by default) and no rift is open. Time offline or spent dealing with a rift
-  doesn't count, so rifts never pile up.
-- Each countdown is a random length inside a window (45 to 75 minutes by default).
-- About 2 minutes before a rift, everyone gets a vague hint in chat.
-- The next rift is the first raid in the **queue**, or, if the queue is empty, a random pick from
-  raids that opt in with `"schedule_weight"` (see below).
+- Rifts open only at **night, in game** (Minecraft nights, not real-world ones).
+- A night **counts** once at least 3 players are online during it (and no rift is active). A server
+  left running overnight with nobody on doesn't use up nights.
+- After a rift starts, the next **2 counted nights are quiet**. Each counted night after that rolls a
+  chance that grows **25% per night**: 25%, 50%, 75%, then 100%. The roll happens at sunset.
+- A rolled rift opens at a random time between nightfall and midnight, with a vague chat hint about
+  2 minutes before. If the group logs off first, it opens on the next counted night instead.
+- The scheduled rift is a closed portal from a failed dungeon run if there is one, otherwise the first
+  raid in the **queue**, otherwise a random pick from raids that opt in with `"schedule_weight"`.
+  Story raids stay out of the pool: they only open by quest or command.
+- Manual starts (`/incursion start`, `/incursion next`, quests) ignore all of this, and any rift
+  starting resets the cooldown.
+
+The numbers live in the server config, `<world>/serverconfig/incursions-server.toml`:
+
+| Setting | Default | What it does |
+|---|---|---|
+| `schedule.cooldownNights` | 2 | Quiet counted nights after a rift |
+| `schedule.nightlyChanceStep` | 25 | How much the nightly chance grows, in percent |
+| `schedule.minPlayers` | 3 | Players needed online for a night to count and a rift to open |
+| `raids.raidBlockDamage` | true | Raid mobs can break blocks (Sable contraptions always protected) |
+| `dungeons.wipeWindowSeconds` | 20 | Everyone inside dying within this window fails the run |
+| `dungeons.failedRunWaveBoost` | 1 | Tiers added to a portal's waves per failed run |
+| `dungeons.corruptionMaxBlocks` | 200 | Most ground blocks a closed portal corrupts; 0 turns it off |
 
 | Command | What it does |
 |---|---|
-| `/incursion schedule` | Shows whether it's on, the window, time until the next rift, the queue and the tier |
-| `/incursion schedule on` / `off` | Resume or pause. `on` also starts a fresh countdown |
-| `/incursion schedule every 60` | A rift every 60 minutes of play |
-| `/incursion schedule every 45 90` | A random time between 45 and 90 minutes each time |
-| `/incursion schedule in 10` | The next rift in 10 minutes of play |
-| `/incursion schedule players 3` | The countdown only runs with at least 3 people online |
-| `/incursion next` | Opens the next scheduled rift right now (and restarts the countdown) |
+| `/incursion schedule` | Shows on/off, nights counted, tonight's chance, any pending or closed portal, the queue and the tier |
+| `/incursion schedule on` / `off` | Resume or pause automatic rifts |
+| `/incursion schedule tonight` | Makes a rift open at a random time tonight (or the next counted night) |
+| `/incursion schedule players 3` | Sets `minPlayers` in the config |
+| `/incursion schedule cooldown 2` | Sets `cooldownNights` in the config |
+| `/incursion schedule chance 25` | Sets `nightlyChanceStep` in the config |
+| `/incursion damage on` / `off` | Sets `raidBlockDamage` in the config |
+| `/incursion next` | Opens the next scheduled rift right now, skipping every rule |
 | `/incursion queue add <raid>` | Puts a raid next in line. `/incursion queue` lists it, `/incursion queue clear` empties it |
 | `/incursion tier` | Shows the difficulty tier |
 | `/incursion tier set <0-10>` | Sets the tier (new rifts use it) |
@@ -68,7 +95,7 @@ can be picked at.
 
 **Hooks for quests and scripts.** The commands above work from quest command rewards. The mod also
 posts NeoForge events that KubeJS can listen to: `IncursionEvent$Started`, `$RaidWon`, `$RaidLost`,
-`$Sealed` and `$TierChanged` (all in `net.adventurepack.incursions.incursion`).
+`$RunFailed`, `$Sealed` and `$TierChanged` (all in `net.adventurepack.incursions.incursion`).
 
 ## Commands (ops only)
 
@@ -77,7 +104,7 @@ posts NeoForge events that KubeJS can listen to: `IncursionEvent$Started`, `$Rai
 | `/incursion start incursions:first_breach` | Opens a rift 20 to 32 blocks from you (or a random player when run from the console) |
 | `/incursion start <raid> <x y z>` | Opens it with the frame's corner exactly there |
 | `/incursion status` | Lists active rifts, their phase, wave and who's inside |
-| `/incursion end win\|lose\|cancel [id]` | Forces an outcome on the newest (or given) rift. `cancel` removes it with no rewards |
+| `/incursion end win\|lose\|cancel [id]` | Forces an outcome on the newest (or given) rift. `lose` in a dungeon fails the run; `cancel` removes it (closed portals too) with no rewards |
 | `/incursion dungeon open <dungeon> [id]` | Wins the raid now and opens that dungeon |
 | `/incursion list` | Shows loaded raids and dungeons, and any files that failed to load |
 | `/incursion reload` | Reloads raids, dungeons and loot tables (same as `/reload`) |

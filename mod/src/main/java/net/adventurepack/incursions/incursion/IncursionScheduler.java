@@ -7,6 +7,7 @@ import java.util.Map;
 import java.util.Optional;
 import javax.annotation.Nullable;
 import net.adventurepack.incursions.Incursions;
+import net.adventurepack.incursions.IncursionsConfig;
 import net.adventurepack.incursions.content.IncursionContent;
 import net.adventurepack.incursions.content.RaidDefinition;
 import net.minecraft.ChatFormatting;
@@ -21,9 +22,10 @@ import net.minecraft.world.level.Level;
 import net.neoforged.bus.api.IEventBus;
 
 /**
- * Opens rifts on their own, following {@link IncursionSchedule}: the next raid in the queue, or a
- * weighted pick from raids that opt in with {@code schedule_weight}, near a random player in the
- * Overworld. Also raises the difficulty tier as rifts are sealed.
+ * Opens rifts on their own at night, following {@link IncursionSchedule}: a closed portal left by a
+ * failed dungeon run reopens first; otherwise the next raid in the queue, or a weighted pick from raids
+ * that opt in with {@code schedule_weight} (story raids don't), near a random player in the Overworld.
+ * Also raises the difficulty tier as rifts are sealed.
  */
 public final class IncursionScheduler {
     /** The schedule is checked once a second. */
@@ -39,48 +41,105 @@ public final class IncursionScheduler {
 
     public static void register(IEventBus bus) {
         bus.addListener((IncursionEvent.Sealed e) -> onSealed(e.getServer()));
+        bus.addListener((IncursionEvent.Started e) -> {
+            IncursionSavedData data = IncursionManager.data(e.getServer());
+            data.schedule.onRiftStarted(e.getServer().overworld().getDayTime());
+            data.setDirty();
+        });
     }
 
     public static IncursionSchedule schedule(MinecraftServer server) {
         return IncursionManager.data(server).schedule;
     }
 
+    /** The schedule's numbers from the server config. */
+    public static IncursionSchedule.Rules rules() {
+        return new IncursionSchedule.Rules(IncursionsConfig.minPlayers(), IncursionsConfig.cooldownNights(),
+                IncursionsConfig.nightlyChanceStep());
+    }
+
+    /** A rift that holds things up: anything active except a closed portal waiting for the next raid. */
+    public static boolean riftActive(MinecraftServer server) {
+        return IncursionManager.active(server).stream().anyMatch(i -> i.phase != Phase.LINGERING);
+    }
+
+    /** The oldest closed portal from a failed dungeon run, if any. */
+    public static Optional<Incursion> lingering(MinecraftServer server) {
+        return IncursionManager.active(server).stream().filter(i -> i.phase == Phase.LINGERING).findFirst();
+    }
+
+    /**
+     * Nobody sleeps through a rift: not while one is pending tonight (the hint is out or it was just
+     * rolled) or while a raid is warning, running or about to surge again.
+     */
+    public static boolean blocksSleep(MinecraftServer server) {
+        IncursionSchedule s = schedule(server);
+        long dayTime = server.overworld().getDayTime();
+        if (s.pending && s.pendingDay == IncursionSchedule.day(dayTime) && IncursionSchedule.isNight(dayTime)) return true;
+        return IncursionManager.active(server).stream()
+                .anyMatch(i -> i.phase == Phase.WARNING || i.phase == Phase.RAID || i.phase == Phase.DORMANT);
+    }
+
+    public static IncursionSchedule.Wait waitReason(MinecraftServer server) {
+        return schedule(server).waitReason(server.overworld().getDayTime(), server.getPlayerCount(), riftActive(server),
+                lingering(server).isPresent(), rules());
+    }
+
     public static void tick(MinecraftServer server) {
         if (server.getTickCount() % INTERVAL != 0) return;
         IncursionSavedData data = IncursionManager.data(server);
         IncursionSchedule s = data.schedule;
-        if (!s.enabled) return;
-        int online = server.getPlayerList().getPlayerCount();
-        boolean active = !IncursionManager.active(server).isEmpty();
-        IncursionSchedule.Step step = s.advance(online, active, INTERVAL, server.overworld().getRandom());
+        boolean lingering = lingering(server).isPresent();
+        if (!s.enabled && !lingering) return;
+        long dayTime = server.overworld().getDayTime();
+        IncursionSchedule.Step step = s.advance(dayTime, server.getPlayerCount(), riftActive(server), lingering, rules(),
+                server.overworld().getRandom());
         switch (step) {
-            case WAITING -> {
+            case WAITING, COUNTING -> {
                 return;
             }
-            case HINT -> IncursionManager.broadcast(server, Component.literal(
-                    "The air grows heavy. Something is pressing against the world...")
-                    .withStyle(ChatFormatting.DARK_PURPLE, ChatFormatting.ITALIC));
+            case QUIET_NIGHT -> Incursions.LOGGER.info("Incursions: night {} counted, no rift (chance {}%)", s.nights, Math.max(0, s.lastChance));
+            case ROLLED -> {
+                Incursions.LOGGER.info("Incursions: night {} rolled a rift (chance {}%) for time {}", s.nights, s.lastChance, s.pendingTime);
+                if (s.hinted) hint(server);
+            }
+            case HINT -> hint(server);
             case DUE -> {
                 Fired fired = fireNext(server, null, null);
-                if (fired.error() != null && s.ticksLeft == 0 && server.getTickCount() % (INTERVAL * 60) == 0) {
+                if (fired.error() != null && server.getTickCount() % (INTERVAL * 60) == 0) {
                     Incursions.LOGGER.info("Incursions: scheduled rift is due but waiting: {}", fired.error());
                 }
-            }
-            case COUNTING -> {
             }
         }
         data.setDirty();
     }
 
+    private static void hint(MinecraftServer server) {
+        IncursionManager.broadcast(server, Component.literal("The air grows heavy. Something is pressing against the world...")
+                .withStyle(ChatFormatting.DARK_PURPLE, ChatFormatting.ITALIC));
+    }
+
     /**
-     * Opens the next scheduled rift now: the queue's head, or a pick from the pool. With {@code level}
-     * and {@code at} the frame goes exactly there; otherwise near a random player in the Overworld.
-     * On success the queue entry is used up and a fresh countdown starts.
+     * Opens the next scheduled rift now. A closed portal from a failed dungeon run comes first and reopens
+     * where it stands; otherwise the queue's head, or a pick from the pool. With {@code level} and
+     * {@code at} a new frame goes exactly there; otherwise near a random player in the Overworld.
      */
     public static Fired fireNext(MinecraftServer server, @Nullable ServerLevel level, @Nullable BlockPos at) {
         IncursionSavedData data = IncursionManager.data(server);
         IncursionSchedule s = data.schedule;
         RandomSource random = server.overworld().getRandom();
+
+        Incursion waiting = lingering(server).orElse(null);
+        if (waiting != null) {
+            ServerLevel there = server.getLevel(waiting.dimension);
+            if (there == null) return Fired.fail("the closed portal's dimension " + waiting.dimension.location() + " is missing");
+            if (IncursionContent.raid(waiting.raidId).isEmpty()) return Fired.fail("the closed portal's raid " + waiting.raidId + " is missing");
+            IncursionManager.reopen(there, waiting);
+            s.fired++;
+            data.setDirty();
+            Incursions.LOGGER.info("Incursions: schedule reopened #{} {} (tier {} + {} surge)", waiting.id, waiting.raidId, waiting.tier, waiting.surge);
+            return new Fired(waiting, null);
+        }
 
         // Drop queue entries whose raid no longer exists (renamed or removed content).
         while (!s.queue.isEmpty() && IncursionContent.raid(s.queue.get(0)).isEmpty()) {
@@ -107,7 +166,6 @@ public final class IncursionScheduler {
         Incursion inc = IncursionManager.start(where, raid, pos, true);
         if (fromQueue) s.queue.remove(0);
         s.fired++;
-        s.roll(random);
         data.setDirty();
         Incursions.LOGGER.info("Incursions: schedule opened #{} {} (tier {})", inc.id, raid, inc.tier);
         return new Fired(inc, null);

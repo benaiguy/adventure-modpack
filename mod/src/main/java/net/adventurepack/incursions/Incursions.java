@@ -20,6 +20,7 @@ public final class Incursions {
 
     public Incursions(IEventBus modBus, ModContainer container) {
         container.registerConfig(ModConfig.Type.CLIENT, net.adventurepack.incursions.client.MusicConfig.SPEC);
+        container.registerConfig(ModConfig.Type.SERVER, IncursionsConfig.SPEC);
         ModContent.register(modBus);
 
         NeoForge.EVENT_BUS.addListener(IncursionContent::onAddReloadListeners);

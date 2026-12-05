@@ -33,6 +33,11 @@ dungeon signs, titles and loot, never by a human narrator.
 3. **Wings of Brass**: "the Makers flew"; brass, precision mechanisms, first Aeronautics flight, a crew of
    four flying 500+ blocks. Teaser: the shards hum and point toward something beyond the horizon.
 
+Nightly rifts (after *They Will Return*): **Host Vanguard** (`host_vanguard`), husks, drowned, strays,
+pillagers and vindicators led by a "Host Sergeant". No dungeon behind it yet; story raids
+(`schedule_weight` 0) never open on the schedule. A failed dungeon run leaves a dark portal that
+corrupts the ground and reopens with stronger waves at the next scheduled rift.
+
 Not yet revealed: the Hollow Crown, what the shards are for, where Ilsa is, the far signal's source.
 
 ## Threads to pick up next

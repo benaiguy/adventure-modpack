@@ -38,6 +38,16 @@ public final class Incursion {
     /** Difficulty tier this rift opened at (see {@link Difficulty}). */
     public int tier;
 
+    /**
+     * Failed dungeon runs at this portal. Each adds {@code failedRunWaveBoost} tiers to the raid's waves
+     * (never to the dungeon). See {@link #waveTier()}.
+     */
+    public int surge;
+    /** Ground blocks corruption has replaced: {@code {pos, state}} compounds, restored when the rift is sealed. */
+    public final ListTag corrupted = new ListTag();
+    /** Game time each run member last died, for spotting a wipe; not saved. */
+    public final java.util.Map<UUID, Long> downAt = new java.util.HashMap<>();
+
     /** Dungeon this rift opens when the raid is won; overrides the raid definition's when set. */
     @Nullable
     public ResourceLocation dungeonOverride;
@@ -59,6 +69,11 @@ public final class Incursion {
         this.raidId = raidId;
         this.dimension = dimension;
         this.origin = origin.immutable();
+    }
+
+    /** Tier the raid's waves use: the opening tier plus the boost from failed runs. */
+    public int waveTier() {
+        return Math.min(Difficulty.MAX_TIER, tier + surge * net.adventurepack.incursions.IncursionsConfig.failedRunWaveBoost());
     }
 
     public boolean isActive() {
@@ -101,6 +116,8 @@ public final class Incursion {
         tag.putInt("waveDelay", waveDelay);
         tag.put("mobs", writeUuids(mobs));
         tag.putInt("tier", tier);
+        tag.putInt("surge", surge);
+        if (!corrupted.isEmpty()) tag.put("corrupted", corrupted.copy());
         if (dungeonOverride != null) tag.putString("dungeonOverride", dungeonOverride.toString());
         if (dungeonId != null) tag.putString("dungeon", dungeonId.toString());
         if (dungeonOrigin != null) tag.put("dungeonOrigin", NbtUtils.writeBlockPos(dungeonOrigin));
@@ -129,6 +146,8 @@ public final class Incursion {
         inc.waveDelay = tag.getInt("waveDelay");
         readUuids(tag.getList("mobs", Tag.TAG_STRING), inc.mobs);
         inc.tier = tag.getInt("tier");
+        inc.surge = tag.getInt("surge");
+        inc.corrupted.addAll(tag.getList("corrupted", Tag.TAG_COMPOUND));
         if (tag.contains("dungeonOverride")) inc.dungeonOverride = ResourceLocation.tryParse(tag.getString("dungeonOverride"));
         if (tag.contains("dungeon")) inc.dungeonId = ResourceLocation.tryParse(tag.getString("dungeon"));
         inc.dungeonOrigin = NbtUtils.readBlockPos(tag, "dungeonOrigin").orElse(null);
