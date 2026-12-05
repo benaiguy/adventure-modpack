@@ -2,56 +2,56 @@
 
 Minecraft 1.21.1, neoforge = "21.1.268"
 
-## Added or present (41)
-- create (Modrinth)
-- sable (Modrinth)
-- create-aeronautics (Modrinth)
-- create-enchantment-industry (Modrinth)
-- createaddition (Modrinth)
-- create-big-cannons (Modrinth)
-- copycats (Modrinth)
-- create-deco (Modrinth)
-- create-design-n-decor (Modrinth)
-- interiors (Modrinth)
-- slice-and-dice (Modrinth)
-- farmers-delight (Modrinth)
-- create-central-kitchen (Modrinth)
-- create-bits-n-bobs (Modrinth)
-- create-connected (Modrinth)
-- create-dreams-and-desires (Modrinth)
-- create-aeroworks (Modrinth)
-- create-propulsion-simulated (Modrinth)
-- create-aeronautics-toolgun (Modrinth)
-- climbable-ropes-for-create-aeronautics (Modrinth)
-- copycats-aeronautics-weight (Modrinth)
-- create-aero-cables (Modrinth)
-- create-tracks (Modrinth)
-- waystones (Modrinth)
-- waystones-sable (Modrinth)
-- shtreimel-sable-server-utility (CurseForge)
-- ftb-quests (Modrinth)
-- kubejs (Modrinth)
+## Added or present (42)
+- create (already in pack)
+- sable (already in pack)
+- create-aeronautics (already in pack)
+- steam-n-rails-neoforge (CurseForge)
+- create-enchantment-industry (already in pack)
+- createaddition (already in pack)
+- create-big-cannons (already in pack)
+- copycats (already in pack)
+- create-deco (already in pack)
+- create-design-n-decor (already in pack)
+- interiors (already in pack)
+- slice-and-dice (already in pack)
+- farmers-delight (already in pack)
+- create-central-kitchen (already in pack)
+- create-bits-n-bobs (already in pack)
+- create-connected (already in pack)
+- create-dreams-and-desires (already in pack)
+- create-aeroworks (already in pack)
+- create-propulsion-simulated (already in pack)
+- create-aeronautics-toolgun (already in pack)
+- climbable-ropes-for-create-aeronautics (already in pack)
+- copycats-aeronautics-weight (already in pack)
+- create-aero-cables (already in pack)
+- create-tracks (already in pack)
+- waystones (already in pack)
+- waystones-sable (already in pack)
+- shtreimel-sable-server-utility (already in pack)
+- ftb-quests-forge (CurseForge)
+- kubejs (already in pack)
 - rhino (already in pack)
-- l_enders-cataclysm (Modrinth)
-- mowzies-mobs (Modrinth)
-- yungs-better-dungeons (Modrinth)
+- l_enders-cataclysm (already in pack)
+- mowzies-mobs (already in pack)
+- yungs-better-dungeons (already in pack)
 - yungs-api (already in pack)
-- corpse (Modrinth)
-- jade (Modrinth)
-- emi (Modrinth)
-- modernfix (Modrinth)
-- ferrite-core (Modrinth)
-- lithium (Modrinth)
-- spark (Modrinth)
-- chunky (Modrinth)
+- corpse (already in pack)
+- jade (already in pack)
+- emi (already in pack)
+- modernfix (already in pack)
+- ferrite-core (already in pack)
+- lithium (already in pack)
+- spark (already in pack)
+- chunky (already in pack)
 
-## Failed (1)
-- create-steam-n-rails
+## Failed (0)
 
 ## Resolved files (check names match what was intended)
+- architectury-api: Architectury API, architectury-13.0.12-neoforge.jar, side=both
 - azimuth-api: Azimuth API, azimuth-1.4.10.jar, side=both
 - balm: Balm, balm-neoforge-1.21.1-21.0.68.jar, side=both
-- better-advanced-tooltips: Better Advanced Tooltips, better-advanced-tooltips-2101.1.0-build.5.jar, side=both
 - chunky: Chunky, Chunky-NeoForge-1.4.23.jar, side=both
 - copycats-plus-aeronautics-weight: Copycats+ aeronautics weight, aerocopycats-1.1.1.jar, side=both
 - copycats: Create: Copycats+, copycats-3.0.11+mc.1.21.1-neoforge.jar, side=both
@@ -78,7 +78,9 @@ Minecraft 1.21.1, neoforge = "21.1.268"
 - emi: EMI, emi-1.1.24+1.21.1+neoforge.jar, side=both
 - farmers-delight: Farmer's Delight, FarmersDelight-1.21.1-1.3.4.jar, side=both
 - ferrite-core: FerriteCore, ferritecore-7.0.3-neoforge.jar, side=both
-- ftb-quests-optimizer: FTB Quests Optimizer, FTBQuestsOptimizer-neoforge-3.2.0-1.21.1.jar, side=both
+- ftb-library-forge: FTB Library (NeoForge), ftb-library-neoforge-2101.1.40.jar, side=both
+- ftb-quests-forge: FTB Quests (NeoForge), ftb-quests-neoforge-2101.1.39.jar, side=both
+- ftb-teams-forge: FTB Teams (NeoForge), ftb-teams-neoforge-2101.1.12.jar, side=both
 - geckolib: Geckolib, geckolib-neoforge-1.21.1-4.9.6.jar, side=both
 - interiors: Create: Interiors, interiors-1.21.1-neoforge-0.6.1.jar, side=both
 - jade: Jade 🔍, Jade-1.21.1-NeoForge-15.10.6.jar, side=both
@@ -92,9 +94,10 @@ Minecraft 1.21.1, neoforge = "21.1.268"
 - rhino: Rhino, rhino-2101.2.7-build.85.jar, side=both
 - rpl: Ritchie's Projectile Library, ritchiesprojectilelib-2.1.2+mc.1.21.1-neoforge.jar, side=both
 - sable: Sable, sable-neoforge-1.21.1-2.0.6.jar, side=both
-- shtreimel-sable-server-utility: Shtreimel - Sable Utility, shtreimel-neoforge-1.21.1-0.7.0.jar, side=both
+- shtreimel-sable-server-utility: Shtreimel - Sable Utility, shtreimel-neoforge-1.21.1-0.7.0.jar, side=server
 - slice-and-dice: Create Slice & Dice, sliceanddice-4.3.4-neoforge.jar, side=both
 - spark: spark, spark-1.10.124-neoforge.jar, side=both
+- steam-n-rails-neoforge: Steam 'n' Rails Neoforge, railways-0.3.0-beta.2+neoforge-mc1.21.1.jar, side=both
 - strut-your-stuff: Strut Your Stuff (Struts), struts-1.3.1.jar, side=both
 - waystones-sable: Waystones: Sable (Create Aeronautics Addon), waystonessable-2.0.0-SNAPSHOT.jar, side=both
 - waystones: Waystones, waystones-neoforge-1.21.1-21.1.48.jar, side=both

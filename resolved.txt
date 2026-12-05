@@ -38,3 +38,5 @@ ferrite-core
 lithium
 spark
 chunky
+cf:steam-n-rails-neoforge
+cf:ftb-quests-forge
