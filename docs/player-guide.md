@@ -50,11 +50,7 @@ On a Mac, Apple menu → About This Mac.)
 1. Double-click **Adventure Pack**. A small window downloads the mods first.
    **The first launch takes several minutes** while it fetches everything. That's normal.
 2. When Minecraft opens, click **Multiplayer**, then **Add Server**.
-3. Type this into **Server Address**:
-
-   ```
-   SERVER ADDRESS GOES HERE
-   ```
+3. Type the server address Ben sends you into **Server Address**. (It isn't written here because this page is public. Ask Ben if you don't have it.)
 
 4. Click **Done**, then double-click the server to join.
 
