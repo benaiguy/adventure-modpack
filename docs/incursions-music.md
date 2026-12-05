@@ -3,17 +3,23 @@
 Incursions turns off Minecraft's calm background music when a rift is counting down or raiding within
 160 blocks of you, and the whole time you're inside a rift dungeon. On its own that means silence.
 
-To hear your own tracks instead, put them in a small **resource pack** that each player installs. The
-mod plays these two sound events if a resource pack provides them:
+The mod has five music sound events. Original chiptune tracks for them ship in the mod jar, in
+`mod/src/main/resources/assets/incursions/`. Any event with no track defined is silent.
 
 | Sound event | When it plays |
 |---|---|
-| `incursions:music.raid` | During a rift's countdown and its waves, near the rift |
+| `incursions:music.raid_countdown` | During a rift's warning countdown, near the rift |
+| `incursions:music.raid_combat` | During the raid waves, near the rift |
 | `incursions:music.dungeon` | Inside a rift dungeon |
+| `incursions:music.boss` | Reserved for boss fights (no bosses yet) |
+| `incursions:music.victory` | A short sting when a raid is won or a dungeon is cleared |
 
-No music files are stored in the public GitHub repo. The resource pack stays private between the four of you.
+## Optional: replace the tracks with your own (private resource pack)
 
-## Make the pack (Ben, once)
+You can override any of these with your own .ogg files in a resource pack you share privately with
+the other players. Never commit third-party music to the public GitHub repo.
+
+### Make the pack (Ben, once)
 
 1. Make a folder called `IncursionsMusic` with this layout:
    ```
@@ -24,33 +30,37 @@ No music files are stored in the public GitHub repo. The resource pack stays pri
      assets/incursions/sounds/music/raid2.ogg
      assets/incursions/sounds/music/dungeon1.ogg
    ```
+   Use file names different from the built-in tracks, for example prefix them with `my_`.
 2. Tracks must be **.ogg** (Ogg Vorbis). Audacity can export to it: File > Export Audio > Ogg Vorbis.
    Use lowercase file names with no spaces.
 3. `pack.mcmeta`:
    ```json
    { "pack": { "pack_format": 34, "description": "Incursions music" } }
    ```
-4. `assets/incursions/sounds.json`. List every track; with several, one is picked at random each time:
+4. `assets/incursions/sounds.json`. List every track; with several, one is picked at random each time.
+   `"replace": true` swaps out the built-in tracks for that event:
    ```json
    {
-     "music.raid": {
+     "music.raid_combat": {
+       "replace": true,
        "sounds": [
          { "name": "incursions:music/raid1", "stream": true },
          { "name": "incursions:music/raid2", "stream": true }
        ]
      },
      "music.dungeon": {
+       "replace": true,
        "sounds": [
          { "name": "incursions:music/dungeon1", "stream": true }
        ]
      }
    }
    ```
-   You can leave either entry out. Wherever no track is defined, you get silence instead.
+   Events you leave out keep the built-in tracks.
 5. Zip the **contents** of the folder, so `pack.mcmeta` sits at the top level of the zip, not inside a
    subfolder. Name it `IncursionsMusic.zip`.
 
-## Install it (every player)
+### Install it (every player)
 
 1. In Prism Launcher, right-click **Adventure Pack** > **Folder**, then open `.minecraft/resourcepacks`
    (or `minecraft/resourcepacks`). Drop `IncursionsMusic.zip` in.

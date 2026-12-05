@@ -24,6 +24,7 @@ import net.neoforged.neoforge.registries.DeferredRegister;
 public final class ModContent {
     private static final DeferredRegister.Blocks BLOCKS = DeferredRegister.createBlocks(Incursions.MOD_ID);
     private static final DeferredRegister.Items ITEMS = DeferredRegister.createItems(Incursions.MOD_ID);
+    private static final DeferredRegister<net.minecraft.sounds.SoundEvent> SOUNDS = DeferredRegister.create(Registries.SOUND_EVENT, Incursions.MOD_ID);
     private static final DeferredRegister<CreativeModeTab> TABS = DeferredRegister.create(Registries.CREATIVE_MODE_TAB, Incursions.MOD_ID);
 
     /** The shimmering inside of a rift. Walk into it when the rift holds open a dungeon. */
@@ -84,6 +85,20 @@ public final class ModContent {
     public static final DeferredItem<Item> RIFT_SHARD = ITEMS.registerSimpleItem("rift_shard",
             new Item.Properties().rarity(Rarity.UNCOMMON));
 
+    /**
+     * Music. Tracks come from assets/incursions/sounds.json (in the jar or a resource pack); an event
+     * with no sounds defined is simply silent. See docs/incursions-music.md.
+     */
+    public static final DeferredHolder<net.minecraft.sounds.SoundEvent, net.minecraft.sounds.SoundEvent> MUSIC_RAID_COUNTDOWN = music("music.raid_countdown");
+    public static final DeferredHolder<net.minecraft.sounds.SoundEvent, net.minecraft.sounds.SoundEvent> MUSIC_RAID_COMBAT = music("music.raid_combat");
+    public static final DeferredHolder<net.minecraft.sounds.SoundEvent, net.minecraft.sounds.SoundEvent> MUSIC_DUNGEON = music("music.dungeon");
+    public static final DeferredHolder<net.minecraft.sounds.SoundEvent, net.minecraft.sounds.SoundEvent> MUSIC_BOSS = music("music.boss");
+    public static final DeferredHolder<net.minecraft.sounds.SoundEvent, net.minecraft.sounds.SoundEvent> MUSIC_VICTORY = music("music.victory");
+
+    private static DeferredHolder<net.minecraft.sounds.SoundEvent, net.minecraft.sounds.SoundEvent> music(String name) {
+        return SOUNDS.register(name, () -> net.minecraft.sounds.SoundEvent.createVariableRangeEvent(Incursions.id(name)));
+    }
+
     public static final DeferredHolder<CreativeModeTab, CreativeModeTab> TAB = TABS.register("main",
             () -> CreativeModeTab.builder()
                     .title(Component.translatable("itemGroup.incursions"))
@@ -101,5 +116,6 @@ public final class ModContent {
         BLOCKS.register(modBus);
         ITEMS.register(modBus);
         TABS.register(modBus);
+        SOUNDS.register(modBus);
     }
 }

@@ -1,9 +1,7 @@
 package net.adventurepack.incursions.network;
 
 import java.util.HashMap;
-import java.util.HashSet;
 import java.util.Map;
-import java.util.Set;
 import java.util.UUID;
 import net.adventurepack.incursions.incursion.Incursion;
 import net.adventurepack.incursions.incursion.IncursionManager;
@@ -15,30 +13,33 @@ import net.neoforged.neoforge.network.PacketDistributor;
 import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
 
 public final class IncursionNetwork {
-    /** Last raid-nearby state sent to each player, so we only send changes. */
-    private static final Map<UUID, Boolean> SENT = new HashMap<>();
+    /** Last raid state sent to each player, so we only send changes. */
+    private static final Map<UUID, Integer> SENT = new HashMap<>();
 
     private IncursionNetwork() {}
 
     public static void onRegisterPayloads(RegisterPayloadHandlersEvent event) {
         event.registrar("1").optional().playToClient(MusicStatePayload.TYPE, MusicStatePayload.STREAM_CODEC,
-                (payload, context) -> IncursionClientState.raidNearby = payload.raidNearby());
+                (payload, context) -> IncursionClientState.raidState = payload.state());
     }
 
-    /** Tells each player's client whether a raid is near them (it silences background music then). */
+    /** Tells each player's client which raid phase is near them (it picks the music from that). */
     public static void syncMusic(MinecraftServer server) {
-        Set<UUID> nearRaid = new HashSet<>();
+        Map<UUID, Integer> want = new HashMap<>();
         for (Incursion inc : IncursionManager.active(server)) {
-            if (inc.phase != Phase.WARNING && inc.phase != Phase.RAID) continue;
+            int state = inc.phase == Phase.WARNING ? MusicStatePayload.COUNTDOWN
+                    : inc.phase == Phase.RAID ? MusicStatePayload.COMBAT : MusicStatePayload.NONE;
+            if (state == MusicStatePayload.NONE) continue;
             ServerLevel level = server.getLevel(inc.dimension);
             if (level == null) continue;
-            for (ServerPlayer p : IncursionManager.playersNear(level, inc.origin)) nearRaid.add(p.getUUID());
+            for (ServerPlayer p : IncursionManager.playersNear(level, inc.origin)) want.merge(p.getUUID(), state, Math::max);
         }
         for (ServerPlayer p : server.getPlayerList().getPlayers()) {
-            boolean want = nearRaid.contains(p.getUUID());
-            if (!Boolean.valueOf(want).equals(SENT.get(p.getUUID())) && (want || SENT.containsKey(p.getUUID()))) {
-                PacketDistributor.sendToPlayer(p, new MusicStatePayload(want));
-                SENT.put(p.getUUID(), want);
+            int state = want.getOrDefault(p.getUUID(), MusicStatePayload.NONE);
+            int sent = SENT.getOrDefault(p.getUUID(), MusicStatePayload.NONE);
+            if (state != sent) {
+                PacketDistributor.sendToPlayer(p, new MusicStatePayload(state));
+                SENT.put(p.getUUID(), state);
             }
         }
     }

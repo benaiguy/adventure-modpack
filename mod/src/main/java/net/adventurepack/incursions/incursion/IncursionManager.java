@@ -119,26 +119,41 @@ public final class IncursionManager {
         return new BlockPos(pos.getX(), y, pos.getZ());
     }
 
-    /** True if the surface at this column is solid ground, not water or lava. */
-    public static boolean isDryLand(ServerLevel level, int x, int z) {
-        int y = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z);
-        BlockPos ground = new BlockPos(x, y - 1, z);
-        return level.getFluidState(ground).isEmpty() && level.getFluidState(ground.above()).isEmpty();
+    /**
+     * The top solid or liquid block of a column, searched from 16 above to 32 below {@code refY}
+     * (leaves and barriers ignored), or from the heightmap if there's none in that range.
+     */
+    public static BlockPos groundAt(ServerLevel level, int x, int z, int refY) {
+        BlockPos.MutableBlockPos p = new BlockPos.MutableBlockPos(x, refY, z);
+        for (int y = refY + 16; y >= refY - 32; y--) {
+            p.setY(y);
+            net.minecraft.world.level.block.state.BlockState state = level.getBlockState(p);
+            if (state.is(Blocks.BARRIER) || state.is(net.minecraft.tags.BlockTags.LEAVES)) continue;
+            if (state.blocksMotion() || !state.getFluidState().isEmpty()) {
+                if (y == refY + 16) break; // started inside terrain (e.g. under a hill): use the real surface
+                return p.immutable();
+            }
+        }
+        return new BlockPos(x, level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z) - 1, z);
+    }
+
+    /** True if the column's ground near {@code refY} is solid, not water or lava. */
+    public static boolean isDryLand(ServerLevel level, int x, int z, int refY) {
+        return level.getFluidState(groundAt(level, x, z, refY)).isEmpty();
     }
 
     /**
      * How bad a spot is for a rift: water or lava around it, and uneven ground, within the raid's
      * fighting area (radius {@link #SITE_CHECK_RADIUS}). Lower is better; 0 is flat dry land.
      */
-    public static int siteScore(ServerLevel level, BlockPos column) {
-        int baseY = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, column.getX(), column.getZ());
-        int score = isDryLand(level, column.getX(), column.getZ()) ? 0 : 1000;
+    public static int siteScore(ServerLevel level, BlockPos column, int refY) {
+        BlockPos base = groundAt(level, column.getX(), column.getZ(), refY);
+        int score = level.getFluidState(base).isEmpty() ? 0 : 1000;
         for (int dx = -SITE_CHECK_RADIUS; dx <= SITE_CHECK_RADIUS; dx += 2) {
             for (int dz = -SITE_CHECK_RADIUS; dz <= SITE_CHECK_RADIUS; dz += 2) {
-                int x = column.getX() + dx;
-                int z = column.getZ() + dz;
-                if (!isDryLand(level, x, z)) score += 25;
-                int dy = Math.abs(level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z) - baseY);
+                BlockPos g = groundAt(level, column.getX() + dx, column.getZ() + dz, base.getY());
+                if (!level.getFluidState(g).isEmpty()) score += 25;
+                int dy = Math.abs(g.getY() - base.getY());
                 score += dy <= 1 ? 0 : dy * dy;
             }
         }
@@ -159,13 +174,14 @@ public final class IncursionManager {
             double angle = random.nextDouble() * Math.PI * 2;
             double dist = minDist + random.nextDouble() * Math.max(0, maxDist - minDist);
             BlockPos column = BlockPos.containing(around.getX() + Math.cos(angle) * dist, around.getY(), around.getZ() + Math.sin(angle) * dist);
-            int score = siteScore(level, column);
+            int score = siteScore(level, column, around.getY());
             if (score < bestScore) {
                 bestScore = score;
                 best = column;
             }
         }
-        return surface(level, best == null ? around : best);
+        BlockPos site = best == null ? around : best;
+        return groundAt(level, site.getX(), site.getZ(), around.getY()).above();
     }
 
     /** A flat, dry spot 16 to 40 blocks from the player. */
@@ -380,13 +396,13 @@ public final class IncursionManager {
                     if (Math.abs(x - cx) <= 2.5 && Math.abs(z - cz) <= 1.5) continue; // inside the frame
                     int tx = Mth.floor(x);
                     int tz = Mth.floor(z);
-                    int ty = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, tx, tz);
-                    if (Math.abs(ty - inc.origin.getY()) > 8 || !isDryLand(level, tx, tz)) continue;
+                    BlockPos ground = groundAt(level, tx, tz, inc.origin.getY());
+                    if (Math.abs(ground.getY() + 1 - inc.origin.getY()) > 8 || !level.getFluidState(ground).isEmpty()) continue;
                     bx = tx;
                     bz = tz;
                     break;
                 }
-                int y = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, bx, bz);
+                int y = groundAt(level, bx, bz, inc.origin.getY()).getY() + 1;
                 if (Math.abs(y - inc.origin.getY()) > 16) y = inc.origin.getY();
                 Entity e = IncursionMobs.spawn(level, entry, bx + 0.5, y, bz + 0.5, IncursionMobs.RAID_TAG, inc.id);
                 if (e != null) {
@@ -427,6 +443,9 @@ public final class IncursionManager {
         for (ServerPlayer p : playersNear(level, inc.origin)) {
             title(p, Component.literal(def.victoryTitle().orElse("The rift falters")).withStyle(ChatFormatting.GOLD),
                     Component.literal(def.name()).withStyle(ChatFormatting.YELLOW));
+        }
+        for (ServerPlayer p : playersNear(level, inc.origin)) {
+            p.playNotifySound(net.adventurepack.incursions.ModContent.MUSIC_VICTORY.get(), SoundSource.MUSIC, 1.0F, 1.0F);
         }
         ResourceLocation dungeon = inc.dungeonOverride != null ? inc.dungeonOverride : def.dungeon().orElse(null);
         if (dungeon != null && openDungeon(level, inc, dungeon)) {
@@ -687,7 +706,10 @@ public final class IncursionManager {
         String name = def == null ? "The rift" : def.name();
         Component title = Component.literal(def == null ? "The rift collapses" : def.completionTitle().orElse("The rift collapses"))
                 .withStyle(ChatFormatting.GOLD);
-        for (ServerPlayer p : home) title(p, title, Component.literal(name).withStyle(ChatFormatting.YELLOW));
+        for (ServerPlayer p : home) {
+            title(p, title, Component.literal(name).withStyle(ChatFormatting.YELLOW));
+            p.playNotifySound(net.adventurepack.incursions.ModContent.MUSIC_VICTORY.get(), SoundSource.MUSIC, 1.0F, 1.0F);
+        }
         broadcast(server, Component.literal(name + " has been sealed.").withStyle(ChatFormatting.GOLD));
         if (level != null) collapse(level, inc);
         else inc.phase = Phase.CLOSED;

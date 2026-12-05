@@ -199,9 +199,9 @@ public final class IncursionGameTests {
         }
         BlockPos wet = helper.absolutePos(new BlockPos(1, 1, 1));
         BlockPos dry = helper.absolutePos(new BlockPos(8, 1, 8));
-        helper.assertTrue(!IncursionManager.isDryLand(level, wet.getX(), wet.getZ()), "water column counted as dry");
-        helper.assertTrue(IncursionManager.isDryLand(level, dry.getX(), dry.getZ()), "stone column counted as wet");
-        helper.assertTrue(IncursionManager.siteScore(level, wet) >= 1000, "site on water not penalised");
+        helper.assertTrue(!IncursionManager.isDryLand(level, wet.getX(), wet.getZ(), wet.getY()), "water column counted as dry");
+        helper.assertTrue(IncursionManager.isDryLand(level, dry.getX(), dry.getZ(), dry.getY()), "stone column counted as wet");
+        helper.assertTrue(IncursionManager.siteScore(level, wet, wet.getY()) >= 1000, "site on water not penalised");
         // Portal in the dry middle; spawn radius 3 reaches the water ring, but mobs must land on stone.
         Incursion inc = IncursionManager.start(level, QUICK, helper.absolutePos(new BlockPos(6, 1, 8)), true);
         helper.startSequence()
