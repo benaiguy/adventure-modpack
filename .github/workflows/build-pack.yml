@@ -40,9 +40,6 @@ jobs:
       - name: Build Prism instance
         run: ./scripts/build-prism-instance.sh "${{ github.repository }}" "${{ github.ref_name }}"
 
-      - name: Export Modrinth pack (optional download)
-        run: cd pack && packwiz modrinth export -o ../prism/AdventurePack.mrpack || true
-
       - name: Commit results
         run: |
           git config user.name "github-actions[bot]"
