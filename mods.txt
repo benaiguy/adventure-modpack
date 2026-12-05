@@ -42,6 +42,9 @@ climbable-ropes-for-create-aeronautics
 copycats-aeronautics-weight
 create-aero-cables
 create-tracks
+create-deep-seas
+bits-n-tracks-ce
+cf:more-wheels
 waystones
 waystones-sable
 shtreimel-sable-server-utility
