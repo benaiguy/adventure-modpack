@@ -10,7 +10,10 @@ import javax.annotation.Nullable;
 import net.adventurepack.incursions.content.IncursionContent;
 import net.adventurepack.incursions.incursion.Incursion;
 import net.adventurepack.incursions.incursion.IncursionManager;
+import net.adventurepack.incursions.incursion.Difficulty;
 import net.adventurepack.incursions.incursion.IncursionSavedData;
+import net.adventurepack.incursions.incursion.IncursionSchedule;
+import net.adventurepack.incursions.incursion.IncursionScheduler;
 import net.adventurepack.incursions.test.SelfTest;
 import net.minecraft.ChatFormatting;
 import net.minecraft.commands.CommandSourceStack;
@@ -63,6 +66,39 @@ public final class IncursionCommand {
                                         .executes(ctx -> openDungeon(ctx, -1))
                                         .then(Commands.argument("id", IntegerArgumentType.integer(1))
                                                 .executes(ctx -> openDungeon(ctx, IntegerArgumentType.getInteger(ctx, "id")))))))
+                .then(Commands.literal("schedule")
+                        .executes(IncursionCommand::scheduleStatus)
+                        .then(Commands.literal("on").executes(ctx -> scheduleEnable(ctx, true)))
+                        .then(Commands.literal("off").executes(ctx -> scheduleEnable(ctx, false)))
+                        .then(Commands.literal("every")
+                                .then(Commands.argument("minutes", IntegerArgumentType.integer(1, IncursionSchedule.MAX_MINUTES))
+                                        .executes(ctx -> scheduleEvery(ctx, IntegerArgumentType.getInteger(ctx, "minutes"),
+                                                IntegerArgumentType.getInteger(ctx, "minutes")))
+                                        .then(Commands.argument("maxMinutes", IntegerArgumentType.integer(1, IncursionSchedule.MAX_MINUTES))
+                                                .executes(ctx -> scheduleEvery(ctx, IntegerArgumentType.getInteger(ctx, "minutes"),
+                                                        IntegerArgumentType.getInteger(ctx, "maxMinutes"))))))
+                        .then(Commands.literal("in")
+                                .then(Commands.argument("minutes", IntegerArgumentType.integer(0, IncursionSchedule.MAX_MINUTES))
+                                        .executes(ctx -> scheduleIn(ctx, IntegerArgumentType.getInteger(ctx, "minutes")))))
+                        .then(Commands.literal("players")
+                                .then(Commands.argument("count", IntegerArgumentType.integer(1, 100))
+                                        .executes(ctx -> schedulePlayers(ctx, IntegerArgumentType.getInteger(ctx, "count"))))))
+                .then(Commands.literal("next").executes(IncursionCommand::next))
+                .then(Commands.literal("queue")
+                        .executes(IncursionCommand::queueList)
+                        .then(Commands.literal("add")
+                                .then(Commands.argument("raid", ResourceLocationArgument.id()).suggests(RAIDS)
+                                        .executes(IncursionCommand::queueAdd)))
+                        .then(Commands.literal("clear").executes(IncursionCommand::queueClear)))
+                .then(Commands.literal("tier")
+                        .executes(IncursionCommand::tierStatus)
+                        .then(Commands.literal("set")
+                                .then(Commands.argument("tier", IntegerArgumentType.integer(0, Difficulty.MAX_TIER))
+                                        .executes(ctx -> tierSet(ctx, IntegerArgumentType.getInteger(ctx, "tier")))))
+                        .then(Commands.literal("auto")
+                                .then(Commands.literal("off").executes(ctx -> tierAuto(ctx, 0)))
+                                .then(Commands.argument("everySealed", IntegerArgumentType.integer(1, 100))
+                                        .executes(ctx -> tierAuto(ctx, IntegerArgumentType.getInteger(ctx, "everySealed"))))))
                 .then(Commands.literal("reload").executes(IncursionCommand::reload))
                 .then(Commands.literal("selftest").executes(IncursionCommand::selfTest)));
     }
@@ -104,7 +140,8 @@ public final class IncursionCommand {
         IncursionSavedData data = IncursionManager.data(server);
         List<Incursion> active = IncursionManager.active(server);
         source.sendSuccess(() -> Component.literal("Incursions: " + active.size() + " active, " + data.cleared
-                + " raids won, " + data.lost + " lost").withStyle(ChatFormatting.LIGHT_PURPLE), false);
+                + " raids won, " + data.lost + " lost, tier " + data.schedule.tier
+                + ", schedule " + (data.schedule.enabled ? "on" : "off")).withStyle(ChatFormatting.LIGHT_PURPLE), false);
         for (Incursion inc : active) {
             String line = "#" + inc.id + " " + inc.raidId + " " + inc.phase
                     + " at " + inc.origin.getX() + " " + inc.origin.getY() + " " + inc.origin.getZ()
@@ -169,6 +206,159 @@ public final class IncursionCommand {
             }
         }
         source.sendSuccess(() -> Component.literal("Incursion #" + inc.id + " now holds " + dungeon + " open"), true);
+        return 1;
+    }
+
+    // ------------------------------------------------------------------ schedule
+
+    private static IncursionSchedule schedule(CommandSourceStack source) {
+        return IncursionScheduler.schedule(source.getServer());
+    }
+
+    private static void changed(CommandSourceStack source) {
+        IncursionManager.data(source.getServer()).setDirty();
+    }
+
+    private static int scheduleStatus(CommandContext<CommandSourceStack> ctx) {
+        CommandSourceStack source = ctx.getSource();
+        MinecraftServer server = source.getServer();
+        IncursionSchedule s = schedule(source);
+        String window = s.minMinutes == s.maxMinutes ? s.minMinutes + " min" : s.minMinutes + " to " + s.maxMinutes + " min";
+        source.sendSuccess(() -> Component.literal("Rift schedule: " + (s.enabled ? "ON" : "OFF") + ", every " + window
+                + " of play, needs " + s.minPlayers + "+ online").withStyle(ChatFormatting.LIGHT_PURPLE), false);
+        String next = switch (s.waitReason(server.getPlayerCount(), !IncursionManager.active(server).isEmpty())) {
+            case PAUSED -> "Paused. Turn it on with /incursion schedule on";
+            case NOT_ENOUGH_PLAYERS -> "Waiting for " + s.minPlayers + " players online"
+                    + (s.ticksLeft >= 0 ? " (" + IncursionSchedule.formatTicks(s.ticksLeft) + " left)" : "");
+            case RIFT_ACTIVE -> "Waiting until the open rift is dealt with"
+                    + (s.ticksLeft >= 0 ? " (then " + IncursionSchedule.formatTicks(s.ticksLeft) + ")" : "");
+            case RUNNING -> s.ticksLeft == 0 ? "Due now, waiting for someone in the Overworld"
+                    : "Next rift in about " + IncursionSchedule.formatTicks(s.ticksLeft < 0 ? s.minMinutes * IncursionSchedule.TICKS_PER_MINUTE : s.ticksLeft);
+        };
+        source.sendSuccess(() -> Component.literal(next), false);
+        source.sendSuccess(() -> Component.literal("Queue: " + (s.queue.isEmpty() ? "empty (random pick)" : s.queue)
+                + ". Tier " + s.tier + ". Scheduled rifts so far: " + s.fired), false);
+        return s.enabled ? 1 : 0;
+    }
+
+    private static int scheduleEnable(CommandContext<CommandSourceStack> ctx, boolean on) {
+        CommandSourceStack source = ctx.getSource();
+        IncursionSchedule s = schedule(source);
+        s.enabled = on;
+        if (on) s.roll(source.getServer().overworld().getRandom());
+        changed(source);
+        source.sendSuccess(() -> Component.literal(on
+                ? "Rift schedule ON. Next rift in about " + IncursionSchedule.formatTicks(s.ticksLeft) + " of play."
+                : "Rift schedule OFF. Rifts only open by command until you turn it back on."), true);
+        return 1;
+    }
+
+    private static int scheduleEvery(CommandContext<CommandSourceStack> ctx, int min, int max) {
+        CommandSourceStack source = ctx.getSource();
+        IncursionSchedule s = schedule(source);
+        s.setWindow(Math.min(min, max), Math.max(min, max));
+        s.roll(source.getServer().overworld().getRandom());
+        changed(source);
+        String window = s.minMinutes == s.maxMinutes ? s.minMinutes + " minutes" : s.minMinutes + " to " + s.maxMinutes + " minutes";
+        source.sendSuccess(() -> Component.literal("Rifts now open every " + window + " of play. Next in about "
+                + IncursionSchedule.formatTicks(s.ticksLeft) + (s.enabled ? "." : " once the schedule is on.")), true);
+        return 1;
+    }
+
+    private static int scheduleIn(CommandContext<CommandSourceStack> ctx, int minutes) {
+        CommandSourceStack source = ctx.getSource();
+        IncursionSchedule s = schedule(source);
+        s.setTicksLeft(Math.max(1, minutes * IncursionSchedule.TICKS_PER_MINUTE));
+        changed(source);
+        source.sendSuccess(() -> Component.literal("Next rift in about " + IncursionSchedule.formatTicks(s.ticksLeft) + " of play"
+                + (s.enabled ? "." : " once the schedule is on.")), true);
+        return 1;
+    }
+
+    private static int schedulePlayers(CommandContext<CommandSourceStack> ctx, int count) {
+        CommandSourceStack source = ctx.getSource();
+        schedule(source).minPlayers = count;
+        changed(source);
+        source.sendSuccess(() -> Component.literal("The rift countdown now only runs with at least " + count + " player(s) online."), true);
+        return 1;
+    }
+
+    private static int next(CommandContext<CommandSourceStack> ctx) {
+        CommandSourceStack source = ctx.getSource();
+        IncursionScheduler.Fired fired = IncursionScheduler.fireNext(source.getServer(), null, null);
+        if (fired.incursion() == null) {
+            source.sendFailure(Component.literal("Couldn't open a rift: " + fired.error()));
+            return 0;
+        }
+        Incursion inc = fired.incursion();
+        BlockPos o = inc.origin;
+        source.sendSuccess(() -> Component.literal("Incursion #" + inc.id + " (" + inc.raidId + ") opening at "
+                + o.getX() + " " + o.getY() + " " + o.getZ()), true);
+        return inc.id;
+    }
+
+    private static int queueList(CommandContext<CommandSourceStack> ctx) {
+        CommandSourceStack source = ctx.getSource();
+        IncursionSchedule s = schedule(source);
+        if (s.queue.isEmpty()) {
+            source.sendSuccess(() -> Component.literal("The queue is empty: the next rift is a random pick for tier " + s.tier
+                    + " from " + IncursionScheduler.poolFor(IncursionContent.raids(), s.tier).stream().map(e -> e.getKey().toString()).toList()), false);
+        } else {
+            for (int i = 0; i < s.queue.size(); i++) {
+                String line = (i + 1) + ". " + s.queue.get(i);
+                source.sendSuccess(() -> Component.literal(line), false);
+            }
+        }
+        return s.queue.size();
+    }
+
+    private static int queueAdd(CommandContext<CommandSourceStack> ctx) {
+        CommandSourceStack source = ctx.getSource();
+        ResourceLocation raid = ResourceLocationArgument.getId(ctx, "raid");
+        if (IncursionContent.raid(raid).isEmpty()) {
+            source.sendFailure(Component.literal("Unknown raid " + raid + ". Try /incursion list."));
+            return 0;
+        }
+        IncursionSchedule s = schedule(source);
+        s.queue.add(raid);
+        changed(source);
+        int position = s.queue.size();
+        source.sendSuccess(() -> Component.literal(raid + " queued (position " + position + ")."), true);
+        return position;
+    }
+
+    private static int queueClear(CommandContext<CommandSourceStack> ctx) {
+        CommandSourceStack source = ctx.getSource();
+        schedule(source).queue.clear();
+        changed(source);
+        source.sendSuccess(() -> Component.literal("Queue cleared."), true);
+        return 1;
+    }
+
+    private static int tierStatus(CommandContext<CommandSourceStack> ctx) {
+        CommandSourceStack source = ctx.getSource();
+        IncursionSchedule s = schedule(source);
+        String auto = s.tierEvery > 0
+                ? "rises after every " + s.tierEvery + " sealed rifts (" + s.sealedSinceTier + " so far)"
+                : "automatic rise is off";
+        source.sendSuccess(() -> Component.literal("Rift tier " + s.tier + " of " + Difficulty.MAX_TIER + ": " + auto + "."), false);
+        return s.tier;
+    }
+
+    private static int tierSet(CommandContext<CommandSourceStack> ctx, int tier) {
+        CommandSourceStack source = ctx.getSource();
+        IncursionScheduler.setTier(source.getServer(), tier);
+        source.sendSuccess(() -> Component.literal("Rift tier set to " + tier + ". New rifts use it."), true);
+        return tier;
+    }
+
+    private static int tierAuto(CommandContext<CommandSourceStack> ctx, int every) {
+        CommandSourceStack source = ctx.getSource();
+        schedule(source).tierEvery = every;
+        changed(source);
+        source.sendSuccess(() -> Component.literal(every > 0
+                ? "The rift tier now rises after every " + every + " sealed rifts."
+                : "The rift tier no longer rises on its own."), true);
         return 1;
     }
 

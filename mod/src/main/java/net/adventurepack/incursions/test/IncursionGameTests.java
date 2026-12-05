@@ -10,7 +10,11 @@ import net.adventurepack.incursions.compat.GriefGuard;
 import net.adventurepack.incursions.compat.SableCompat;
 import net.adventurepack.incursions.content.DungeonDefinition;
 import net.adventurepack.incursions.content.IncursionContent;
+import net.adventurepack.incursions.content.RaidDefinition;
+import net.adventurepack.incursions.incursion.Difficulty;
 import net.adventurepack.incursions.incursion.Incursion;
+import net.adventurepack.incursions.incursion.IncursionSchedule;
+import net.adventurepack.incursions.incursion.IncursionScheduler;
 import net.adventurepack.incursions.incursion.IncursionManager;
 import net.adventurepack.incursions.incursion.IncursionMobs;
 import net.adventurepack.incursions.incursion.Phase;
@@ -290,5 +294,112 @@ public final class IncursionGameTests {
                     level.getServer().getPlayerList().remove(player);
                 })
                 .thenSucceed();
+    }
+
+    // ------------------------------------------------------------------ schedule
+
+    /** The countdown only runs when on, with enough players and no open rift; it hints, then stays due. */
+    @GameTest(template = PLATFORM)
+    public static void scheduleCountsOnlyWhenItShould(GameTestHelper helper) {
+        net.minecraft.util.RandomSource random = net.minecraft.util.RandomSource.create(42);
+        IncursionSchedule s = new IncursionSchedule();
+        helper.assertTrue(!s.enabled, "schedule should start off");
+        helper.assertTrue(s.advance(4, false, 20, random) == IncursionSchedule.Step.WAITING && s.ticksLeft == -1, "ran while off");
+        s.enabled = true;
+        s.minPlayers = 2;
+        helper.assertTrue(s.advance(1, false, 20, random) == IncursionSchedule.Step.WAITING, "ran with too few players");
+        helper.assertTrue(s.advance(2, true, 20, random) == IncursionSchedule.Step.WAITING, "ran while a rift is open");
+        helper.assertTrue(s.waitReason(2, true) == IncursionSchedule.Wait.RIFT_ACTIVE, "wrong wait reason");
+        s.setWindow(10, 20);
+        helper.assertTrue(s.advance(2, false, 20, random) == IncursionSchedule.Step.COUNTING, "did not start counting");
+        int lo = 10 * IncursionSchedule.TICKS_PER_MINUTE - 20;
+        int hi = 20 * IncursionSchedule.TICKS_PER_MINUTE - 20;
+        helper.assertTrue(s.ticksLeft >= lo && s.ticksLeft <= hi, "rolled outside the window: " + s.ticksLeft);
+        for (int i = 0; i < 50; i++) {
+            s.roll(random);
+            helper.assertTrue(s.ticksLeft >= lo + 20 && s.ticksLeft <= hi + 20, "roll outside the window: " + s.ticksLeft);
+        }
+        s.setTicksLeft(IncursionSchedule.HINT_TICKS + 20);
+        helper.assertTrue(s.advance(2, false, 20, random) == IncursionSchedule.Step.HINT, "no hint");
+        helper.assertTrue(s.advance(2, false, 20, random) == IncursionSchedule.Step.COUNTING, "hinted twice");
+        s.setTicksLeft(20);
+        helper.assertTrue(s.advance(2, false, 20, random) == IncursionSchedule.Step.DUE, "not due");
+        helper.assertTrue(s.advance(2, false, 20, random) == IncursionSchedule.Step.DUE, "due did not stick");
+        s.setWindow(30, 5);
+        helper.assertTrue(s.minMinutes == 30 && s.maxMinutes == 30, "max below min not raised");
+
+        s.queue.add(QUICK);
+        s.tier = 3;
+        IncursionSchedule copy = IncursionSchedule.load(s.save());
+        helper.assertTrue(copy.enabled && copy.minPlayers == 2 && copy.minMinutes == 30 && copy.tier == 3
+                && copy.queue.equals(List.of(QUICK)) && copy.ticksLeft == s.ticksLeft, "save/load lost state");
+        helper.assertTrue(!IncursionSchedule.load(new net.minecraft.nbt.CompoundTag()).enabled, "old worlds should load with the schedule off");
+        helper.succeed();
+    }
+
+    /** Sealed rifts raise the tier; tiers add mobs and health; tier 0 changes nothing. */
+    @GameTest(template = PLATFORM)
+    public static void tierRisesAndScales(GameTestHelper helper) {
+        IncursionSchedule s = new IncursionSchedule();
+        s.tierEvery = 3;
+        helper.assertTrue(!s.onSealed() && !s.onSealed() && s.onSealed() && s.tier == 1 && s.sealedSinceTier == 0, "tier did not rise after 3");
+        s.tierEvery = 0;
+        for (int i = 0; i < 10; i++) s.onSealed();
+        helper.assertTrue(s.tier == 1, "tier rose with auto off");
+        s.setTier(99);
+        helper.assertTrue(s.tier == Difficulty.MAX_TIER, "tier not capped");
+        helper.assertTrue(Difficulty.count(4, 0) == 4 && Difficulty.health(0) == 1.0F, "tier 0 changed the raid");
+        helper.assertTrue(Difficulty.count(4, 1) == 5 && Difficulty.count(4, 2) == 6 && Difficulty.count(8, 4) == 16, "tier counts wrong");
+        helper.assertTrue(Difficulty.health(2) > 1.29F && Difficulty.health(2) < 1.31F, "tier health wrong");
+        helper.succeed();
+    }
+
+    /** Only raids with a schedule weight, inside their tier range, are picked at random. */
+    @GameTest(template = PLATFORM)
+    public static void schedulePoolRespectsWeightAndTier(GameTestHelper helper) {
+        ResourceLocation a = Incursions.id("pool/a");
+        ResourceLocation b = Incursions.id("pool/b");
+        ResourceLocation c = Incursions.id("pool/c");
+        java.util.Map<ResourceLocation, RaidDefinition> raids = new java.util.HashMap<>();
+        raids.put(a, poolRaid(1, 0, 100));
+        raids.put(b, poolRaid(0, 0, 100));
+        raids.put(c, poolRaid(5, 2, 4));
+        net.minecraft.util.RandomSource random = net.minecraft.util.RandomSource.create(7);
+        for (int i = 0; i < 40; i++) {
+            helper.assertTrue(IncursionScheduler.pickFromPool(raids, 0, random).orElseThrow().equals(a), "tier 0 should only pick a");
+        }
+        java.util.Set<ResourceLocation> seen = new java.util.HashSet<>();
+        for (int i = 0; i < 200; i++) seen.add(IncursionScheduler.pickFromPool(raids, 3, random).orElseThrow());
+        helper.assertTrue(seen.equals(java.util.Set.of(a, c)), "tier 3 picked " + seen);
+        raids.remove(a);
+        helper.assertTrue(IncursionScheduler.pickFromPool(raids, 0, random).isEmpty(), "empty pool picked something");
+        helper.assertTrue(IncursionContent.raid(Incursions.id("test/quick")).orElseThrow().scheduleWeight() == 0,
+                "raids should stay out of the pool unless they opt in");
+        helper.succeed();
+    }
+
+    private static RaidDefinition poolRaid(int weight, int minTier, int maxTier) {
+        return new RaidDefinition("Pool", 0, 0, 0, 3, List.of(), java.util.Optional.empty(), java.util.Optional.empty(),
+                java.util.Optional.empty(), weight, minTier, maxTier);
+    }
+
+    /** /incursion next opens the queued raid at the current tier, uses up the queue entry and restarts the countdown. */
+    @GameTest(template = PLATFORM, timeoutTicks = 200)
+    public static void nextOpensQueuedRaid(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        IncursionSchedule s = IncursionScheduler.schedule(level.getServer());
+        s.queue.add(0, QUICK);
+        int queued = s.queue.size();
+        int fired = s.fired;
+        IncursionScheduler.Fired result = IncursionScheduler.fireNext(level.getServer(), level, helper.absolutePos(PORTAL));
+        Incursion inc = result.incursion();
+        helper.assertTrue(inc != null, "nothing opened: " + result.error());
+        helper.assertTrue(inc.raidId.equals(QUICK) && inc.tier == s.tier, "wrong raid or tier");
+        helper.assertTrue(s.queue.size() == queued - 1 && s.fired == fired + 1, "queue entry not used");
+        helper.assertTrue(s.ticksLeft > 0, "countdown not restarted");
+        helper.assertTrue(!s.enabled, "next turned the schedule on");
+        helper.assertBlockPresent(ModContent.RIFT_ANCHOR.get(), PORTAL);
+        IncursionManager.forceEnd(level.getServer(), inc, "cancel");
+        helper.succeed();
     }
 }

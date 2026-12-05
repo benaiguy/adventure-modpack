@@ -9,7 +9,7 @@ import net.minecraft.nbt.Tag;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.world.level.saveddata.SavedData;
 
-/** Active incursions and counters, saved with the overworld so a restart mid-raid resumes. */
+/** Active incursions, counters and the schedule, saved with the overworld so a restart mid-raid resumes. */
 public final class IncursionSavedData extends SavedData {
     private static final String NAME = "incursions";
 
@@ -18,6 +18,7 @@ public final class IncursionSavedData extends SavedData {
     public int nextPlot = 0;
     public int cleared;
     public int lost;
+    public IncursionSchedule schedule = new IncursionSchedule();
 
     public static IncursionSavedData get(MinecraftServer server) {
         return server.overworld().getDataStorage().computeIfAbsent(
@@ -30,6 +31,7 @@ public final class IncursionSavedData extends SavedData {
         data.nextPlot = tag.getInt("nextPlot");
         data.cleared = tag.getInt("cleared");
         data.lost = tag.getInt("lost");
+        data.schedule = IncursionSchedule.load(tag.getCompound("schedule"));
         ListTag list = tag.getList("incursions", Tag.TAG_COMPOUND);
         for (int i = 0; i < list.size(); i++) {
             Incursion.load(list.getCompound(i)).ifPresent(data.incursions::add);
@@ -43,6 +45,7 @@ public final class IncursionSavedData extends SavedData {
         tag.putInt("nextPlot", nextPlot);
         tag.putInt("cleared", cleared);
         tag.putInt("lost", lost);
+        tag.put("schedule", schedule.save());
         ListTag list = new ListTag();
         for (Incursion inc : incursions) {
             if (inc.isActive()) list.add(inc.save());

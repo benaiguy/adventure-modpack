@@ -35,6 +35,8 @@ public final class Incursion {
     /** Ticks until the current wave spawns; -1 once it has spawned. */
     public int waveDelay = -1;
     public final Set<UUID> mobs = new HashSet<>();
+    /** Difficulty tier this rift opened at (see {@link Difficulty}). */
+    public int tier;
 
     /** Dungeon this rift opens when the raid is won; overrides the raid definition's when set. */
     @Nullable
@@ -98,6 +100,7 @@ public final class Incursion {
         tag.putInt("waveIndex", waveIndex);
         tag.putInt("waveDelay", waveDelay);
         tag.put("mobs", writeUuids(mobs));
+        tag.putInt("tier", tier);
         if (dungeonOverride != null) tag.putString("dungeonOverride", dungeonOverride.toString());
         if (dungeonId != null) tag.putString("dungeon", dungeonId.toString());
         if (dungeonOrigin != null) tag.put("dungeonOrigin", NbtUtils.writeBlockPos(dungeonOrigin));
@@ -125,6 +128,7 @@ public final class Incursion {
         inc.waveIndex = tag.getInt("waveIndex");
         inc.waveDelay = tag.getInt("waveDelay");
         readUuids(tag.getList("mobs", Tag.TAG_STRING), inc.mobs);
+        inc.tier = tag.getInt("tier");
         if (tag.contains("dungeonOverride")) inc.dungeonOverride = ResourceLocation.tryParse(tag.getString("dungeonOverride"));
         if (tag.contains("dungeon")) inc.dungeonId = ResourceLocation.tryParse(tag.getString("dungeon"));
         inc.dungeonOrigin = NbtUtils.readBlockPos(tag, "dungeonOrigin").orElse(null);
