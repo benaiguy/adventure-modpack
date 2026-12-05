@@ -35,6 +35,24 @@ public final class GriefGuard {
     public static void registerEvents(IEventBus bus) {
         bus.addListener(GriefGuard::onExplosion);
         bus.addListener(GriefGuard::onMobDestroyBlock);
+        bus.addListener(GriefGuard::onPlayerBreak);
+    }
+
+    /** True for the rift's own blocks that nobody may break by hand, creative mode included. */
+    public static boolean isRiftCore(net.minecraft.world.level.block.state.BlockState state) {
+        return state.is(ModContent.RIFT_HEART.get()) || state.is(ModContent.RIFT_FRAME.get()) || state.is(ModContent.RIFT_PORTAL.get());
+    }
+
+    /** The heart, frame and portal can't be broken by players; use /incursion end to remove a rift. */
+    private static void onPlayerBreak(net.neoforged.neoforge.event.level.BlockEvent.BreakEvent event) {
+        if (isRiftCore(event.getState())) {
+            event.setCanceled(true);
+            if (event.getPlayer() instanceof net.minecraft.server.level.ServerPlayer sp) {
+                sp.displayClientMessage(net.minecraft.network.chat.Component.literal(
+                        "Rift blocks can't be broken. Use /incursion end to remove a rift.")
+                        .withStyle(net.minecraft.ChatFormatting.GRAY), true);
+            }
+        }
     }
 
     /** Extra rule, mainly for tests. Returns a handle that removes it again. */
