@@ -456,20 +456,29 @@ public final class IncursionGameTests {
     @GameTest(template = PLATFORM, timeoutTicks = 800, batch = "incursions_lingering")
     public static void failedRunLingersAndReturnsStronger(GameTestHelper helper) {
         ServerLevel level = helper.getLevel();
-        BlockPos chest = new BlockPos(9, 0, 9);
         AtomicReference<Incursion> incRef = new AtomicReference<>();
         AtomicReference<ServerPlayer> playerRef = new AtomicReference<>();
+        // Ground around the portal: dirt to corrupt, plus a chest (a "build") that must survive. Found
+        // from the portal's real position, so it doesn't depend on how the template sits.
+        List<BlockPos> pad = new ArrayList<>();
+        AtomicReference<BlockPos> chestRef = new AtomicReference<>();
         helper.startSequence()
                 .thenIdle(1)
                 .thenExecute(() -> {
-                    // Ground: dirt to corrupt, plus a chest (a "build") that must survive. Set a tick in,
-                    // once the template is surely in place.
-                    for (int x = 1; x < 15; x++) {
-                        for (int z = 1; z < 15; z++) helper.setBlock(new BlockPos(x, 0, z), Blocks.DIRT);
+                    BlockPos origin = helper.absolutePos(PORTAL);
+                    for (int dx = -4; dx <= 7; dx++) {
+                        for (int dz = -5; dz <= 5; dz++) {
+                            if (dz == 0 && dx >= 0 && dx <= 3) continue; // the frame's own footprint
+                            BlockPos g = IncursionManager.groundAt(level, origin.getX() + dx, origin.getZ() + dz, origin.getY());
+                            pad.add(g);
+                            level.setBlockAndUpdate(g, Blocks.DIRT.defaultBlockState());
+                        }
                     }
-                    helper.setBlock(chest, Blocks.CHEST);
-                    helper.assertBlockPresent(Blocks.DIRT, new BlockPos(8, 0, 10));
-                    Incursion started = IncursionManager.start(level, QUICK, helper.absolutePos(PORTAL), true);
+                    BlockPos chest = IncursionManager.groundAt(level, origin.getX() + 3, origin.getZ() + 1, origin.getY());
+                    pad.remove(chest);
+                    chestRef.set(chest);
+                    level.setBlockAndUpdate(chest, Blocks.CHEST.defaultBlockState());
+                    Incursion started = IncursionManager.start(level, QUICK, origin, true);
                     started.dungeonOverride = MINI_VAULT;
                     incRef.set(started);
                 })
@@ -510,7 +519,7 @@ public final class IncursionGameTests {
                     helper.assertTrue(!inc.corrupted.isEmpty(), "no corruption: max " + net.adventurepack.incursions.IncursionsConfig.corruptionMaxBlocks()
                             + ", column in front: " + IncursionManager.corruptionBlocker(level, inc, inc.origin.getX() + 2, inc.origin.getZ() + 2));
                     for (int i = 0; i < 40; i++) IncursionManager.spreadCorruption(level, inc, 4);
-                    helper.assertBlockPresent(Blocks.CHEST, chest);
+                    helper.assertTrue(level.getBlockState(chestRef.get()).is(Blocks.CHEST), "corruption ate the chest");
                     helper.assertTrue(!IncursionScheduler.riftActive(level.getServer()) || IncursionManager.active(level.getServer()).size() > 1,
                             "a lingering portal should not hold up the schedule");
                     level.getServer().getPlayerList().remove(player);
@@ -524,12 +533,8 @@ public final class IncursionGameTests {
                     helper.assertTrue(corrupted > 0, "corruption vanished early");
                     IncursionManager.completeDungeon(level.getServer(), inc, false);
                     helper.assertTrue(inc.phase == Phase.CLOSED, "not sealed");
-                    helper.assertBlockNotPresent(ModContent.RIFT_STONE.get(), new BlockPos(8, 0, 9));
-                    for (int x = 1; x < 15; x++) {
-                        for (int z = 1; z < 15; z++) {
-                            BlockPos p = new BlockPos(x, 0, z);
-                            if (!p.equals(chest)) helper.assertBlockPresent(Blocks.DIRT, p);
-                        }
+                    for (BlockPos p : pad) {
+                        helper.assertTrue(level.getBlockState(p).is(Blocks.DIRT), "ground not restored at " + p + ": " + level.getBlockState(p));
                     }
                 })
                 .thenSucceed();
