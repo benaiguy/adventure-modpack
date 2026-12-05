@@ -942,12 +942,9 @@ public final class IncursionManager {
             if (dx * dx + dz * dz > radius * radius) continue;
             int x = inc.origin.getX() + 2 + dx;
             int z = inc.origin.getZ() + dz;
-            if (!level.isLoaded(new BlockPos(x, inc.origin.getY(), z))) continue;
+            if (corruptionBlocker(level, inc, x, z) != null) continue;
             BlockPos ground = groundAt(level, x, z, inc.origin.getY());
-            if (Math.abs(ground.getY() - (inc.origin.getY() - 1)) > 6) continue;
             net.minecraft.world.level.block.state.BlockState state = level.getBlockState(ground);
-            if (!corruptible(state) || level.getBlockEntity(ground) != null
-                    || net.adventurepack.incursions.compat.GriefGuard.isProtected(level, ground)) continue;
             CompoundTag entry = new CompoundTag();
             entry.put("pos", net.minecraft.nbt.NbtUtils.writeBlockPos(ground));
             entry.put("state", net.minecraft.nbt.NbtUtils.writeBlockState(state));
@@ -958,6 +955,19 @@ public final class IncursionManager {
         }
         if (placed > 0) data(level.getServer()).setDirty();
         return placed;
+    }
+
+    /** Why corruption can't take the ground of column x, z, or null if it can. */
+    @Nullable
+    public static String corruptionBlocker(ServerLevel level, Incursion inc, int x, int z) {
+        if (!level.isLoaded(new BlockPos(x, inc.origin.getY(), z))) return "not loaded";
+        BlockPos ground = groundAt(level, x, z, inc.origin.getY());
+        if (Math.abs(ground.getY() - (inc.origin.getY() - 1)) > 6) return "ground at y " + ground.getY() + ", portal at " + inc.origin.getY();
+        net.minecraft.world.level.block.state.BlockState state = level.getBlockState(ground);
+        if (!corruptible(state)) return "not natural ground: " + state + " at " + ground;
+        if (level.getBlockEntity(ground) != null) return "block entity at " + ground;
+        if (net.adventurepack.incursions.compat.GriefGuard.isProtected(level, ground)) return "protected at " + ground;
+        return null;
     }
 
     /** Puts back every block corruption replaced that is still rift stone. */

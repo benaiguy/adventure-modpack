@@ -428,6 +428,10 @@ public final class IncursionGameTests {
     public static void nextOpensQueuedRaid(GameTestHelper helper) {
         ServerLevel level = helper.getLevel();
         IncursionSchedule s = IncursionScheduler.schedule(level.getServer());
+        // A closed portal left over from another test would be reopened first.
+        for (Incursion old : IncursionManager.active(level.getServer())) {
+            if (old.phase == Phase.LINGERING) IncursionManager.forceEnd(level.getServer(), old, "cancel");
+        }
         s.queue.add(0, QUICK);
         s.nights = 5;
         int queued = s.queue.size();
@@ -493,7 +497,8 @@ public final class IncursionGameTests {
                     helper.assertTrue(!level.getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class,
                             new net.minecraft.world.phys.AABB(o).inflate(6), e -> e.getItem().is(net.minecraft.world.item.Items.DIAMOND_SWORD)).isEmpty(),
                             "dropped gear not brought out");
-                    helper.assertTrue(!inc.corrupted.isEmpty(), "no corruption");
+                    helper.assertTrue(!inc.corrupted.isEmpty(), "no corruption: max " + net.adventurepack.incursions.IncursionsConfig.corruptionMaxBlocks()
+                            + ", column in front: " + IncursionManager.corruptionBlocker(level, inc, inc.origin.getX() + 2, inc.origin.getZ() + 2));
                     for (int i = 0; i < 40; i++) IncursionManager.spreadCorruption(level, inc, 4);
                     helper.assertBlockPresent(Blocks.CHEST, chest);
                     helper.assertTrue(!IncursionScheduler.riftActive(level.getServer()) || IncursionManager.active(level.getServer()).size() > 1,
