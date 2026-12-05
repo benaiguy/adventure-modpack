@@ -40,3 +40,6 @@ spark
 chunky
 cf:steam-n-rails-neoforge
 cf:ftb-quests-forge
+create-deep-seas
+bits-n-tracks-ce
+cf:more-wheels
