@@ -49,7 +49,7 @@ Minecraft 1.21.1, neoforge = "21.1.268"
 - artifacts (already in pack)
 - appleskin (already in pack)
 - mouse-tweaks (already in pack)
-- inventory-profiles-next (Modrinth)
+- inventory-profiles-next (already in pack)
 - jade (already in pack)
 - emi (already in pack)
 - modernfix (already in pack)
