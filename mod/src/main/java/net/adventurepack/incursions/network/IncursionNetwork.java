@@ -27,7 +27,10 @@ public final class IncursionNetwork {
 
     /** Plays a one-shot music sting (victory, defeat) on this player's client, at their Incursions volume. */
     public static void cue(ServerPlayer player, int cue) {
-        PacketDistributor.sendToPlayer(player, new MusicCuePayload(cue));
+        // Only clients with the mod (and test mock players never) have the channel; sending otherwise throws.
+        if (player.connection != null && player.connection.hasChannel(MusicCuePayload.TYPE)) {
+            PacketDistributor.sendToPlayer(player, new MusicCuePayload(cue));
+        }
     }
 
     /** Tells each player's client which raid phase is near them (it picks the music from that). */
@@ -44,7 +47,7 @@ public final class IncursionNetwork {
         for (ServerPlayer p : server.getPlayerList().getPlayers()) {
             int state = want.getOrDefault(p.getUUID(), MusicStatePayload.NONE);
             int sent = SENT.getOrDefault(p.getUUID(), MusicStatePayload.NONE);
-            if (state != sent) {
+            if (state != sent && p.connection != null && p.connection.hasChannel(MusicStatePayload.TYPE)) {
                 PacketDistributor.sendToPlayer(p, new MusicStatePayload(state));
                 SENT.put(p.getUUID(), state);
             }
