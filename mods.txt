@@ -45,6 +45,9 @@ create-tracks
 create-deep-seas
 bits-n-tracks-ce
 cf:more-wheels
+create-aeronautics-compatability
+cf:sound-physics-aeronautics
+mr:sZbcIrJb
 waystones
 waystones-sable
 shtreimel-sable-server-utility
@@ -60,6 +63,12 @@ yungs-api
 corpse
 
 ## Quality of life
+cf:ftb-chunks-forge
+lootr
+sophisticated-backpacks
+artifacts
+appleskin
+mouse-tweaks
 jade
 emi
 
