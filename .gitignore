@@ -3,3 +3,4 @@ mod/build/
 mod/run/
 mod/.gradle/
 mod/runs/
+__pycache__/

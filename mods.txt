@@ -46,7 +46,6 @@ create-deep-seas
 bits-n-tracks-ce
 cf:more-wheels
 create-aeronautics-compatability
-mr:sound-physics-aeronautics
 mr:sZbcIrJb
 waystones
 waystones-sable

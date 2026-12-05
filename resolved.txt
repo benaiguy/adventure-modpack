@@ -51,4 +51,3 @@ sophisticated-backpacks
 artifacts
 appleskin
 mouse-tweaks
-mr:sound-physics-aeronautics
