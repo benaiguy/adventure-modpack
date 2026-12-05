@@ -7,6 +7,8 @@ The pack is built with [packwiz](https://packwiz.infra.link/). Players use
 
 ## For players: one-time setup
 
+New to modded Minecraft? Read the step-by-step [player setup guide](docs/player-guide.md). The short version:
+
 1. Install Prism Launcher from <https://prismlauncher.org/download/> and sign in with your Microsoft account.
 2. In Prism, click **Add Instance**, choose **Import**, and paste this link:
    `https://github.com/benaiguy/adventure-modpack/raw/main/prism/AdventurePack.zip`
