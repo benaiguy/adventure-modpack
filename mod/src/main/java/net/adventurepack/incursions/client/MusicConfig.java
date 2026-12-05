@@ -21,7 +21,7 @@ public final class MusicConfig {
         ModConfigSpec.Builder b = new ModConfigSpec.Builder();
         MASTER = b.comment("Volume of all Incursions music, in percent (on top of Minecraft's Music slider).")
                 .translation("incursions.configuration.master")
-                .defineInRange("musicVolume", 100, 0, 100);
+                .defineInRange("musicVolume", 33, 0, 100);
         for (String track : TRACKS) {
             TRACK_VOLUME.put(track, b.comment("Volume of the " + track.replace('_', ' ') + " track, in percent.")
                     .translation("incursions.configuration." + track)
