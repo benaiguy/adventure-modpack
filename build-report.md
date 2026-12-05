@@ -2,7 +2,7 @@
 
 Minecraft 1.21.1, neoforge = "21.1.268"
 
-## Added or present (45)
+## Added or present (54)
 - create (already in pack)
 - sable (already in pack)
 - create-aeronautics (already in pack)
@@ -30,6 +30,9 @@ Minecraft 1.21.1, neoforge = "21.1.268"
 - create-deep-seas (already in pack)
 - bits-n-tracks-ce (already in pack)
 - more-wheels (already in pack)
+- create-aeronautics-compatability (Modrinth)
+- sound-physics-aeronautics (CurseForge)
+- sZbcIrJb (Modrinth)
 - waystones (already in pack)
 - waystones-sable (already in pack)
 - shtreimel-sable-server-utility (already in pack)
@@ -41,6 +44,12 @@ Minecraft 1.21.1, neoforge = "21.1.268"
 - yungs-better-dungeons (already in pack)
 - yungs-api (already in pack)
 - corpse (already in pack)
+- ftb-chunks-forge (CurseForge)
+- lootr (Modrinth)
+- sophisticated-backpacks (Modrinth)
+- artifacts (Modrinth)
+- appleskin (Modrinth)
+- mouse-tweaks (Modrinth)
 - jade (already in pack)
 - emi (already in pack)
 - modernfix (already in pack)
@@ -52,7 +61,9 @@ Minecraft 1.21.1, neoforge = "21.1.268"
 ## Failed (0)
 
 ## Resolved files (check names match what was intended)
+- appleskin: AppleSkin, appleskin-neoforge-mc1.21-3.0.9.jar, side=both
 - architectury-api: Architectury API, architectury-13.0.12-neoforge.jar, side=both
+- artifacts: Artifacts, artifacts-neoforge-13.2.5.jar, side=both
 - azimuth-api: Azimuth API, azimuth-1.4.10.jar, side=both
 - balm: Balm, balm-neoforge-1.21.1-21.0.68.jar, side=both
 - bits-n-tracks-ce: Create: Bits 'n' Tracks Community Edition, bits_n_tracks-3.0.4.jar, side=both
@@ -62,6 +73,7 @@ Minecraft 1.21.1, neoforge = "21.1.268"
 - corpse: Corpse, corpse-neoforge-1.21.1-1.1.22.jar, side=both
 - create-aero-cables: Create: Aero Cables, aerocables-0.4.0.jar, side=both
 - create-aeronautics-climbable-rope: Climbable Ropes for Create Aeronautics, climbable_ropes-2.2.3.jar, side=both
+- create-aeronautics-compatability: Create Aeronautics: Compatibility, aeronauticscompat-1.1.3.jar, side=both
 - create-aeronautics-toolgun: Create Aeronautics: Toolgun, create_aeronautics_toolgun-0.3.9.jar, side=both
 - create-aeronautics: Create Aeronautics, create-aeronautics-bundled-1.21.1-1.3.3.jar, side=both
 - create-aeroworks: Create: Aeroworks, aeroworks-1.5.0.jar, side=both
@@ -83,6 +95,7 @@ Minecraft 1.21.1, neoforge = "21.1.268"
 - emi: EMI, emi-1.1.24+1.21.1+neoforge.jar, side=both
 - farmers-delight: Farmer's Delight, FarmersDelight-1.21.1-1.3.4.jar, side=both
 - ferrite-core: FerriteCore, ferritecore-7.0.3-neoforge.jar, side=both
+- ftb-chunks-forge: FTB Chunks (NeoForge), ftb-chunks-neoforge-2101.1.24.jar, side=both
 - ftb-library-forge: FTB Library (NeoForge), ftb-library-neoforge-2101.1.40.jar, side=both
 - ftb-quests-forge: FTB Quests (NeoForge), ftb-quests-neoforge-2101.1.39.jar, side=both
 - ftb-teams-forge: FTB Teams (NeoForge), ftb-teams-neoforge-2101.1.12.jar, side=both
@@ -94,15 +107,21 @@ Minecraft 1.21.1, neoforge = "21.1.268"
 - l_enders-cataclysm: L_Ender's Cataclysm, L_Ender's Cataclysm 1.21.1-3.33.jar, side=both
 - lionfish-api: Lionfish-API, lionfishapi-3.1.jar, side=both
 - lithium: Lithium, lithium-neoforge-0.15.4+mc1.21.1.jar, side=both
+- lootr: Lootr, lootr-neoforge-1.21.1-1.11.38.127.jar, side=both
 - modernfix: ModernFix, modernfix-neoforge-5.28.0+mc1.21.1.jar, side=both
 - more-wheels: More Wheels, morewheels-1.0.1+mc1.21.1.jar, side=both
+- mouse-tweaks: Mouse Tweaks, MouseTweaks-neoforge-mc1.21-2.26.1.jar, side=client
 - mowzies-mobs: Mowzie's Mobs, mowziesmobs-1.21.1-1.8.2.jar, side=both
 - rhino: Rhino, rhino-2101.2.7-build.85.jar, side=both
 - rpl: Ritchie's Projectile Library, ritchiesprojectilelib-2.1.2+mc.1.21.1-neoforge.jar, side=both
 - sable: Sable, sable-neoforge-1.21.1-2.0.6.jar, side=both
+- sablecompat: Sable: Physics Compat, sablephysicscompat-1.3.0.jar, side=both
 - shtreimel-sable-server-utility: Shtreimel - Sable Utility, shtreimel-neoforge-1.21.1-0.7.0.jar, side=server
 - slice-and-dice: Create Slice & Dice, sliceanddice-4.3.4-neoforge.jar, side=both
 - sodium: Sodium, sodium-neoforge-0.8.14-beta.3+mc1.21.1.jar, side=client
+- sophisticated-backpacks: Sophisticated Backpacks, sophisticatedbackpacks-1.21.1-3.26.23.2263.jar, side=both
+- sophisticated-core: Sophisticated Core, sophisticatedcore-1.21.1-1.5.44.2506.jar, side=both
+- sound-physics-aeronautics: Sound Physics: Aeronautics, sound-physics-aeronautics-2.0.1.jar, side=both
 - spark: spark, spark-1.10.124-neoforge.jar, side=both
 - steam-n-rails-neoforge: Steam 'n' Rails Neoforge, railways-0.3.0-beta.2+neoforge-mc1.21.1.jar, side=both
 - strut-your-stuff: Strut Your Stuff (Struts), struts-1.3.1.jar, side=both
