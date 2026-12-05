@@ -2,7 +2,7 @@
 
 Minecraft 1.21.1, neoforge = "21.1.268"
 
-## Added or present (42)
+## Added or present (45)
 - create (already in pack)
 - sable (already in pack)
 - create-aeronautics (already in pack)
@@ -27,6 +27,9 @@ Minecraft 1.21.1, neoforge = "21.1.268"
 - copycats-aeronautics-weight (already in pack)
 - create-aero-cables (already in pack)
 - create-tracks (already in pack)
+- create-deep-seas (Modrinth)
+- bits-n-tracks-ce (Modrinth)
+- more-wheels (CurseForge)
 - waystones (already in pack)
 - waystones-sable (already in pack)
 - shtreimel-sable-server-utility (already in pack)
@@ -52,6 +55,7 @@ Minecraft 1.21.1, neoforge = "21.1.268"
 - architectury-api: Architectury API, architectury-13.0.12-neoforge.jar, side=both
 - azimuth-api: Azimuth API, azimuth-1.4.10.jar, side=both
 - balm: Balm, balm-neoforge-1.21.1-21.0.68.jar, side=both
+- bits-n-tracks-ce: Create: Bits 'n' Tracks Community Edition, bits_n_tracks-3.0.4.jar, side=both
 - chunky: Chunky, Chunky-NeoForge-1.4.23.jar, side=both
 - copycats-plus-aeronautics-weight: Copycats+ aeronautics weight, aerocopycats-1.1.1.jar, side=both
 - copycats: Create: Copycats+, copycats-3.0.11+mc.1.21.1-neoforge.jar, side=both
@@ -66,6 +70,7 @@ Minecraft 1.21.1, neoforge = "21.1.268"
 - create-central-kitchen: Create: Central Kitchen, create-central-kitchen-2.6.2b.jar, side=both
 - create-connected: Create: Connected, create_connected-1.3.4-mc1.21.1.jar, side=both
 - create-deco: Create Deco, createdeco-2.1.3.jar, side=both
+- create-deep-seas: Create Deep Seas [BETA], create_submarine-3.4.8.jar, side=both
 - create-design-n-decor: Create: Design n' Decor, Design-n-Decor-1.21.1-2.2b.jar, side=both
 - create-dragons-plus: Create: Dragons Plus, CreateDragonsPlus-1.11.9.jar, side=both
 - create-dreams-and-desires: Create: Dreams & Desires, DnDesires-1.21.1-2.3a-BETA.jar, side=both
@@ -90,12 +95,14 @@ Minecraft 1.21.1, neoforge = "21.1.268"
 - lionfish-api: Lionfish-API, lionfishapi-3.1.jar, side=both
 - lithium: Lithium, lithium-neoforge-0.15.4+mc1.21.1.jar, side=both
 - modernfix: ModernFix, modernfix-neoforge-5.28.0+mc1.21.1.jar, side=both
+- more-wheels: More Wheels, morewheels-1.0.1+mc1.21.1.jar, side=both
 - mowzies-mobs: Mowzie's Mobs, mowziesmobs-1.21.1-1.8.2.jar, side=both
 - rhino: Rhino, rhino-2101.2.7-build.85.jar, side=both
 - rpl: Ritchie's Projectile Library, ritchiesprojectilelib-2.1.2+mc.1.21.1-neoforge.jar, side=both
 - sable: Sable, sable-neoforge-1.21.1-2.0.6.jar, side=both
 - shtreimel-sable-server-utility: Shtreimel - Sable Utility, shtreimel-neoforge-1.21.1-0.7.0.jar, side=server
 - slice-and-dice: Create Slice & Dice, sliceanddice-4.3.4-neoforge.jar, side=both
+- sodium: Sodium, sodium-neoforge-0.8.14-beta.3+mc1.21.1.jar, side=client
 - spark: spark, spark-1.10.124-neoforge.jar, side=both
 - steam-n-rails-neoforge: Steam 'n' Rails Neoforge, railways-0.3.0-beta.2+neoforge-mc1.21.1.jar, side=both
 - strut-your-stuff: Strut Your Stuff (Struts), struts-1.3.1.jar, side=both
