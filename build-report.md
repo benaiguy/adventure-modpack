@@ -2,7 +2,7 @@
 
 Minecraft 1.21.1, neoforge = "21.1.268"
 
-## Added or present (53)
+## Added or present (54)
 - create (already in pack)
 - sable (already in pack)
 - create-aeronautics (already in pack)
@@ -49,6 +49,7 @@ Minecraft 1.21.1, neoforge = "21.1.268"
 - artifacts (already in pack)
 - appleskin (already in pack)
 - mouse-tweaks (already in pack)
+- inventory-profiles-next (Modrinth)
 - jade (already in pack)
 - emi (already in pack)
 - modernfix (already in pack)
@@ -100,10 +101,12 @@ Minecraft 1.21.1, neoforge = "21.1.268"
 - ftb-teams-forge: FTB Teams (NeoForge), ftb-teams-neoforge-2101.1.12.jar, side=both
 - geckolib: Geckolib, geckolib-neoforge-1.21.1-4.9.6.jar, side=both
 - interiors: Create: Interiors, interiors-1.21.1-neoforge-0.6.1.jar, side=both
+- inventory-profiles-next: Inventory Profiles Next, InventoryProfilesNext-neoforge-1.21.1-2.2.5.jar, side=client
 - jade: Jade 🔍, Jade-1.21.1-NeoForge-15.10.6.jar, side=both
 - kotlin-for-forge: Kotlin for Forge, kotlinforforge-5.13.0-all.jar, side=both
 - kubejs: KubeJS, kubejs-neoforge-2101.7.2-build.381.jar, side=both
 - l_enders-cataclysm: L_Ender's Cataclysm, L_Ender's Cataclysm 1.21.1-3.33.jar, side=both
+- libipn: libIPN, libIPN-neoforge-1.21.1-6.6.3.jar, side=client
 - lionfish-api: Lionfish-API, lionfishapi-3.1.jar, side=both
 - lithium: Lithium, lithium-neoforge-0.15.4+mc1.21.1.jar, side=both
 - lootr: Lootr, lootr-neoforge-1.21.1-1.11.38.127.jar, side=both
