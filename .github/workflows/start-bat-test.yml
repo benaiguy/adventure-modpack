@@ -21,6 +21,9 @@ jobs:
     runs-on: windows-latest
     timeout-minutes: 20
     steps:
+      # Keep LF endings so the pack's file hashes match (Windows runners default to CRLF).
+      - run: git config --global core.autocrlf false
+
       - uses: actions/checkout@v4
 
       - uses: actions/setup-java@v4
