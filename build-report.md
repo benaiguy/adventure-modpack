@@ -2,7 +2,7 @@
 
 Minecraft 1.21.1, neoforge = "21.1.268"
 
-## Added or present (54)
+## Added or present (53)
 - create (already in pack)
 - sable (already in pack)
 - create-aeronautics (already in pack)
@@ -31,7 +31,6 @@ Minecraft 1.21.1, neoforge = "21.1.268"
 - bits-n-tracks-ce (already in pack)
 - more-wheels (already in pack)
 - create-aeronautics-compatability (already in pack)
-- sound-physics-aeronautics (already in pack)
 - sZbcIrJb (already in pack)
 - waystones (already in pack)
 - waystones-sable (already in pack)
@@ -118,10 +117,9 @@ Minecraft 1.21.1, neoforge = "21.1.268"
 - sablecompat: Sable: Physics Compat, sablephysicscompat-1.3.0.jar, side=both
 - shtreimel-sable-server-utility: Shtreimel - Sable Utility, shtreimel-neoforge-1.21.1-0.7.0.jar, side=server
 - slice-and-dice: Create Slice & Dice, sliceanddice-4.3.4-neoforge.jar, side=both
-- sodium: Sodium, sodium-neoforge-0.8.14-beta.3+mc1.21.1.jar, side=client
+- sodium: Sodium, sodium-neoforge-0.8.13+mc1.21.1.jar, side=client
 - sophisticated-backpacks: Sophisticated Backpacks, sophisticatedbackpacks-1.21.1-3.26.23.2263.jar, side=both
 - sophisticated-core: Sophisticated Core, sophisticatedcore-1.21.1-1.5.44.2506.jar, side=both
-- sound-physics-aeronautics: Sound Physics: Aeronautics, sound-physics-aeronautics-2.0.1.jar, side=both
 - spark: spark, spark-1.10.124-neoforge.jar, side=both
 - steam-n-rails-neoforge: Steam 'n' Rails Neoforge, railways-0.3.0-beta.2+neoforge-mc1.21.1.jar, side=both
 - strut-your-stuff: Strut Your Stuff (Struts), struts-1.3.1.jar, side=both
