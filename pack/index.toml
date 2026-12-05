@@ -196,8 +196,8 @@ hash = "496f96a4d4ed8abaf356094ca3622022c1666453c32248262d7ef79973b10329"
 metafile = true
 
 [[files]]
-file = "mods/incursions-0.1.1.jar"
-hash = "e732d7c295a8f808d6adebb39b1eb63b6fd5defb52f1a1f87d7bde8ba7e7aee5"
+file = "mods/incursions-0.1.2.jar"
+hash = "b117ca3ad0f6d10fc04b8784a4d1e7b33fcb53a164882cb437a841450499d8dd"
 
 [[files]]
 file = "mods/interiors.pw.toml"
