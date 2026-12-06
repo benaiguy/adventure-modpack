@@ -302,6 +302,8 @@ public final class IncursionManager {
                 }
                 if (inc.phaseTicks % 10 == 0 && runWiped(level.getServer(), inc)) {
                     failRun(level.getServer(), inc);
+                } else if (inc.phaseTicks % DungeonRuntime.INTERVAL == 0) {
+                    DungeonRuntime.tick(level.getServer(), inc);
                 }
             }
             case LINGERING -> {
@@ -526,6 +528,7 @@ public final class IncursionManager {
         int plot = data.nextPlot++;
         data.setDirty();
         BlockPos plotOrigin = new BlockPos(plot * PLOT_SPACING, PLOT_Y, 0);
+        DungeonRuntime.reset(server, inc);
         template.placeInWorld(rift, plotOrigin, plotOrigin, new StructurePlaceSettings(), rift.getRandom(), Block.UPDATE_CLIENTS);
         Vec3i size = template.getSize();
 
@@ -700,6 +703,7 @@ public final class IncursionManager {
         CompoundTag ret = player.getPersistentData().getCompound(RETURN_KEY);
         if (ret.isEmpty()) return;
         player.getPersistentData().remove(RETURN_KEY);
+        DungeonRuntime.takeKeys(player);
         GameType previous = GameType.byName(ret.getString("mode"), GameType.SURVIVAL);
         if (player.gameMode.getGameModeForPlayer() == GameType.ADVENTURE && previous != GameType.ADVENTURE) {
             player.setGameMode(previous);
@@ -714,10 +718,16 @@ public final class IncursionManager {
             DungeonDefinition def = IncursionContent.dungeon(inc.dungeonId).orElse(null);
             if (def == null || !pos.equals(inc.heartPos(def.heart()))) continue;
             pruneDead(level, inc.guardians);
+            List<DungeonDefinition.Encounter> remaining = DungeonRuntime.requiredRemaining(inc, def);
             if (!inc.guardians.isEmpty()) {
                 level.playSound(null, pos, SoundEvents.AMETHYST_BLOCK_RESONATE, SoundSource.BLOCKS, 1.0F, 0.5F);
                 player.connection.send(new ClientboundSetActionBarTextPacket(Component.literal(
                         "The heart is shielded. " + inc.guardians.size() + " guardian(s) still stand.").withStyle(ChatFormatting.RED)));
+            } else if (!remaining.isEmpty()) {
+                level.playSound(null, pos, SoundEvents.AMETHYST_BLOCK_RESONATE, SoundSource.BLOCKS, 1.0F, 0.5F);
+                String who = remaining.get(0).title().orElse("its guardian");
+                player.connection.send(new ClientboundSetActionBarTextPacket(Component.literal(
+                        "The heart is shielded. " + who + " still stands.").withStyle(ChatFormatting.RED)));
             } else {
                 completeDungeon(server, inc, true);
             }
@@ -785,6 +795,7 @@ public final class IncursionManager {
 
     /** Clears the dungeon's plot: containers emptied, blocks removed, leftover mobs and items gone. */
     private static void wipePlot(MinecraftServer server, Incursion inc) {
+        DungeonRuntime.reset(server, inc);
         ServerLevel rift = riftLevel(server);
         if (rift == null || inc.dungeonOrigin == null || inc.dungeonSize == null) {
             inc.guardians.clear();
@@ -804,7 +815,9 @@ public final class IncursionManager {
         AABB box = new AABB(min.getX(), min.getY(), min.getZ(), max.getX() + 1, max.getY() + 1, max.getZ() + 1).inflate(8);
         ServerLevel home = server.getLevel(inc.dimension);
         for (Entity e : rift.getEntities((Entity) null, box, e -> !(e instanceof Player))) {
-            if (home != null && isBelonging(e)) {
+            if (e instanceof net.minecraft.world.entity.item.ItemEntity item && item.getItem().is(net.adventurepack.incursions.ModContent.RIFT_KEY.get())) {
+                e.discard(); // keys never leave their dungeon
+            } else if (home != null && isBelonging(e)) {
                 // Dropped gear and Corpse mod bodies come out in front of the portal instead of vanishing.
                 e.teleportTo(home, inc.origin.getX() + 2.0, inc.origin.getY() + 0.5, inc.origin.getZ() + 2.5, Set.of(), e.getYRot(), e.getXRot());
             } else {

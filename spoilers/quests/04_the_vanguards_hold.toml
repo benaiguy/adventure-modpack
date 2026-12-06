@@ -1,0 +1,94 @@
+# Chapter 4. Where the Host Vanguard comes from: the story rift into the Gearwright's Hold.
+# Runs alongside chapter 3. Nightly raids never have dungeons (Ben's rule); this story rift is the
+# way into the Hold, opened once by a quest after the group has beaten a Host Vanguard.
+
+[chapter]
+id = "the_vanguards_hold"
+title = "4. The Vanguard's Hold"
+subtitle = ["They march from somewhere."]
+icon = "create:brass_casing"
+order = 3
+hide_until_deps_complete = true
+
+[[quest]]
+id = "break_the_vanguard"
+title = "Break the Vanguard"
+subtitle = "Beat a nightly raid"
+icon = "minecraft:crossbow"
+x = 0.0
+y = 0.0
+deps = ["they_will_return"]
+desc = '''
+The Host's vanguard comes at night now. Hold your ground and send one of its raids running.
+'''
+[[quest.task]]
+advancement = "incursions:story/raids/host_vanguard"
+title = "Beat a Host Vanguard raid"
+[[quest.reward]]
+xp = 150
+
+[[quest]]
+id = "brass_on_their_boots"
+title = "Brass on Their Boots"
+subtitle = "A new page"
+icon = "create:brass_nugget"
+x = 2.0
+y = 0.0
+deps = ["break_the_vanguard"]
+desc = '''
+&o"Look at what they leave behind: scraps of Maker brass, gear teeth, tool marks. The vanguard isn't marching straight out of the Hollow. It musters somewhere first, somewhere the Makers built.
+
+&oI know the work. That is a gearwright's hold, and I fear I know whose. Next time the sky tears, it will tear toward their muster hall. Be ready, all of you, before you say the word."
+'''
+[[quest.task]]
+type = "checkmark"
+title = "We're ready. Find their hall."
+[[quest.reward]]
+command = "/incursion story trigger gearwrights_muster incursions:gearwrights_muster"
+title = "Follow the vanguard home"
+team = true
+[[quest.reward]]
+xp = 100
+
+[[quest]]
+id = "the_gearwrights_hold"
+title = "The Gearwright's Hold"
+subtitle = "Seal the Host's muster hall"
+icon = "incursions:rift_key"
+x = 4.0
+y = 0.0
+shape = "gear"
+size = 1.5
+deps = ["brass_on_their_boots"]
+desc = '''
+Win the raid, then step through. Some rooms bar their doors until every enemy is down. Locked doors need &6Rift Keys&r found inside, and keys crumble if you leave.
+
+Whatever guards the heart, the signs inside may tell you how to beat it.
+'''
+[[quest.task]]
+advancement = "incursions:story/dungeons/gearwrights_hold"
+title = "Seal the Gearwright's Hold"
+[[quest.reward]]
+xp = 400
+[[quest.reward]]
+item = "minecraft:golden_apple"
+count = 2
+
+[[quest]]
+id = "tobins_notes"
+title = "Tobin's Notes"
+subtitle = "A new page"
+icon = "minecraft:writable_book"
+x = 6.0
+y = 0.0
+deps = ["the_gearwrights_hold"]
+desc = '''
+&o"Tobin Hale. He built that Warden to guard his seal-core, and the Hollow turned it against him. He always said he couldn't aim.
+
+&oThe banners said 'by order of the Crown.' The Host has never had a crown before. Keep your shards close."
+'''
+[[quest.task]]
+type = "checkmark"
+title = "We'll keep them close"
+[[quest.reward]]
+xp = 100

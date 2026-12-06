@@ -1,0 +1,9 @@
+{
+  "name": "dungeon-preview",
+  "private": true,
+  "description": "Preview renders of dungeon structures (see preview_dungeon.py). Playwright comes from the environment.",
+  "type": "module",
+  "dependencies": {
+    "three": "0.170.0"
+  }
+}

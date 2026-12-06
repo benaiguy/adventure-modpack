@@ -17,6 +17,10 @@ file = "config/ftbquests/quests/chapters/the_first_breach.snbt"
 hash = "34a1c8ede8937df779e7c2b42fcea47decfbf0e837877de0e915601884a013fe"
 
 [[files]]
+file = "config/ftbquests/quests/chapters/the_vanguards_hold.snbt"
+hash = "5b11e049f6b4e5e834bb1fbe054a4b9ed03b800a53822e353d826a727a036a5c"
+
+[[files]]
 file = "config/ftbquests/quests/chapters/wings_of_brass.snbt"
 hash = "40405b00ba2c135201cab5d075a5c2df7faf0b74981443514cf98f2efb751db7"
 
@@ -26,7 +30,7 @@ hash = "54f8194b1fc9f39e694efc2568170a7ef0794b31af34a01213d32c0e8ab7bc3a"
 
 [[files]]
 file = "config/ftbquests/quests/lang/en_us.snbt"
-hash = "f82494839de5b5eda318a46ef06612d8f414654c338737e32deb7f17494e0b07"
+hash = "40e4ebcc21919d01aa82aca9b8ca05420fc761362570ab401e14ea90791c74f4"
 
 [[files]]
 file = "mods/appleskin.pw.toml"
@@ -229,8 +233,8 @@ hash = "496f96a4d4ed8abaf356094ca3622022c1666453c32248262d7ef79973b10329"
 metafile = true
 
 [[files]]
-file = "mods/incursions-0.1.7.jar"
-hash = "af4d539e8f5a8817aa1b5d6357bb291d39a98c81f67d76d601d0ad29ea450494"
+file = "mods/incursions-0.1.8.jar"
+hash = "9e31e7bb9c740eff7736e94d1c401095628e814419c8cb0aeb67b45a4dcf3292"
 
 [[files]]
 file = "mods/interiors.pw.toml"

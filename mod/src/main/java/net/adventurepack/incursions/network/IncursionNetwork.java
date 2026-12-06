@@ -37,6 +37,10 @@ public final class IncursionNetwork {
     public static void syncMusic(MinecraftServer server) {
         Map<UUID, Integer> want = new HashMap<>();
         for (Incursion inc : IncursionManager.active(server)) {
+            if (inc.phase == Phase.DUNGEON_OPEN && net.adventurepack.incursions.incursion.DungeonRuntime.bossFightActive(inc)) {
+                for (UUID u : inc.playersInside) want.put(u, MusicStatePayload.BOSS);
+                continue;
+            }
             int state = inc.phase == Phase.WARNING ? MusicStatePayload.COUNTDOWN
                     : inc.phase == Phase.RAID ? MusicStatePayload.COMBAT : MusicStatePayload.NONE;
             if (state == MusicStatePayload.NONE) continue;

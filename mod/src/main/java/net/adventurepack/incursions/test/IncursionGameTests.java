@@ -73,6 +73,9 @@ public final class IncursionGameTests {
         helper.assertTrue(IncursionContent.raid(Incursions.id("first_breach")).orElseThrow().scheduleWeight() == 0,
                 "the story raid must stay out of the random pool");
         helper.assertTrue(!IncursionScheduler.poolFor(IncursionContent.raids(), 0).isEmpty(), "no raid in the schedule pool at tier 0");
+        // Ben's rule: random (scheduled) raids never open dungeons; dungeons come from story rifts.
+        IncursionContent.raids().forEach((id, raid) -> helper.assertTrue(raid.scheduleWeight() == 0 || raid.dungeon().isEmpty(),
+                "scheduled raid " + id + " must not have a dungeon"));
         helper.succeed();
     }
 

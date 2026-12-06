@@ -1,0 +1,365 @@
+package net.adventurepack.incursions.incursion;
+
+import java.util.ArrayList;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.UUID;
+import javax.annotation.Nullable;
+import net.adventurepack.incursions.Incursions;
+import net.adventurepack.incursions.ModContent;
+import net.adventurepack.incursions.content.DungeonDefinition;
+import net.adventurepack.incursions.content.DungeonDefinition.BlockCheck;
+import net.adventurepack.incursions.content.DungeonDefinition.Encounter;
+import net.adventurepack.incursions.content.DungeonDefinition.Gate;
+import net.adventurepack.incursions.content.DungeonDefinition.GateCell;
+import net.adventurepack.incursions.content.IncursionContent;
+import net.minecraft.ChatFormatting;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerBossEvent;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.BossEvent;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.Property;
+import net.minecraft.world.phys.AABB;
+
+/**
+ * Runs a dungeon's mechanics while its rift is open: encounters (fights that start when a player walks
+ * into a room and seal it until cleared), gates (blocks that change once a condition holds) and the
+ * heart's shield. State lives on the {@link Incursion} so it survives restarts.
+ */
+public final class DungeonRuntime {
+    /** How often the runtime runs, in ticks. */
+    static final int INTERVAL = 5;
+    /** An encounter with no living player inside for this long resets. */
+    static final int RESET_TICKS = 100;
+
+    private DungeonRuntime() {}
+
+    /** Forgets all progress (a dungeon just opened, failed or finished). */
+    public static void reset(MinecraftServer server, Incursion inc) {
+        ServerLevel rift = IncursionManager.riftLevel(server);
+        if (rift != null) {
+            for (Set<UUID> mobs : inc.encounterMobs.values()) discard(rift, mobs);
+        }
+        inc.encounterBars.values().forEach(ServerBossEvent::removeAllPlayers);
+        inc.encounterBars.clear();
+        inc.encounterMobs.clear();
+        inc.encounterWave.clear();
+        inc.encounterEmpty.clear();
+        inc.clearedEncounters.clear();
+        inc.openedGates.clear();
+    }
+
+    /** Required encounters not yet cleared. The heart stays shielded while any remain. */
+    public static List<Encounter> requiredRemaining(Incursion inc, DungeonDefinition def) {
+        return def.encounters().stream().filter(e -> e.required() && !inc.clearedEncounters.contains(e.id())).toList();
+    }
+
+    /** True if one of this incursion's encounters with {@code boss} set is being fought. */
+    public static boolean bossFightActive(Incursion inc) {
+        DungeonDefinition def = inc.dungeonId == null ? null : IncursionContent.dungeon(inc.dungeonId).orElse(null);
+        if (def == null) return false;
+        for (String id : inc.encounterMobs.keySet()) {
+            if (def.encounter(id).map(Encounter::boss).orElse(false)) return true;
+        }
+        return false;
+    }
+
+    public static void tick(MinecraftServer server, Incursion inc) {
+        if (inc.phase != Phase.DUNGEON_OPEN || inc.dungeonId == null || inc.dungeonOrigin == null) return;
+        DungeonDefinition def = IncursionContent.dungeon(inc.dungeonId).orElse(null);
+        ServerLevel rift = IncursionManager.riftLevel(server);
+        if (def == null || rift == null) return;
+        List<ServerPlayer> alive = new ArrayList<>();
+        for (ServerPlayer p : IncursionManager.runMembers(server, inc)) {
+            if (p.isAlive() && !p.isSpectator() && p.level() == rift) alive.add(p);
+        }
+        for (Encounter e : def.encounters()) {
+            if (!inc.clearedEncounters.contains(e.id())) tickEncounter(server, rift, inc, def, e, alive);
+        }
+        for (Gate g : def.gates()) {
+            if (!inc.openedGates.contains(g.id()) && holds(rift, inc, g.when())) openGate(server, rift, inc, g);
+        }
+    }
+
+    // ------------------------------------------------------------------ encounters
+
+    private static List<ServerPlayer> inside(Incursion inc, Encounter e, List<ServerPlayer> alive) {
+        List<ServerPlayer> in = new ArrayList<>();
+        for (ServerPlayer p : alive) {
+            if (e.contains(p.blockPosition().subtract(inc.dungeonOrigin))) in.add(p);
+        }
+        return in;
+    }
+
+    private static void tickEncounter(MinecraftServer server, ServerLevel rift, Incursion inc, DungeonDefinition def, Encounter e,
+                                      List<ServerPlayer> alive) {
+        List<ServerPlayer> in = inside(inc, e, alive);
+        Set<UUID> mobs = inc.encounterMobs.get(e.id());
+        if (mobs == null) {
+            if (!in.isEmpty()) start(server, rift, inc, e, in);
+            return;
+        }
+        if (in.isEmpty()) {
+            // Nobody alive inside: don't count mobs in unloaded chunks as dead; reset after a while.
+            int empty = inc.encounterEmpty.merge(e.id(), INTERVAL, Integer::sum);
+            if (empty >= RESET_TICKS) {
+                resetEncounter(rift, inc, e);
+                return;
+            }
+            updateBar(rift, inc, e, mobs, alive);
+            return;
+        }
+        inc.encounterEmpty.remove(e.id());
+        mobs.removeIf(u -> {
+            Entity m = rift.getEntity(u);
+            return m == null || !m.isAlive();
+        });
+        if (mobs.isEmpty()) {
+            int next = inc.encounterWave.getOrDefault(e.id(), 0) + 1;
+            if (next < e.waves().size()) {
+                inc.encounterWave.put(e.id(), next);
+                spawnWave(server, rift, inc, e, next, in);
+            } else {
+                clear(server, rift, inc, e);
+                return;
+            }
+        } else if (mobs.size() <= 2) {
+            // The last stragglers glow so nobody hunts a hiding husk for ten minutes.
+            for (UUID u : mobs) {
+                if (rift.getEntity(u) instanceof LivingEntity le) {
+                    le.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.GLOWING, 40, 0, false, false));
+                }
+            }
+        }
+        updateBar(rift, inc, e, mobs, alive);
+    }
+
+    private static void start(MinecraftServer server, ServerLevel rift, Incursion inc, Encounter e, List<ServerPlayer> in) {
+        // Leftovers from an earlier attempt whose chunk was unloaded when it reset: remove them first.
+        BlockPos lo = inc.dungeonOrigin.offset(e.min()), hi = inc.dungeonOrigin.offset(e.max());
+        AABB box = new AABB(lo.getX(), lo.getY(), lo.getZ(), hi.getX() + 1, hi.getY() + 1, hi.getZ() + 1).inflate(16);
+        Set<UUID> tracked = new HashSet<>();
+        inc.encounterMobs.values().forEach(tracked::addAll);
+        for (Entity m : rift.getEntities((Entity) null, box, m -> m.getTags().contains(IncursionMobs.GUARDIAN_TAG)
+                && m.getPersistentData().getInt(IncursionMobs.INCURSION_KEY) == inc.id && !tracked.contains(m.getUUID())
+                && !inc.guardians.contains(m.getUUID()))) {
+            m.discard();
+        }
+        inc.encounterMobs.put(e.id(), new HashSet<>());
+        inc.encounterWave.put(e.id(), 0);
+        inc.encounterEmpty.remove(e.id());
+        setSeal(rift, inc, e, true);
+        BlockPos centre = centre(inc, e);
+        rift.playSound(null, centre, e.boss() ? SoundEvents.WITHER_SPAWN : SoundEvents.EVOKER_PREPARE_SUMMON,
+                SoundSource.HOSTILE, e.boss() ? 0.6F : 1.0F, e.boss() ? 0.8F : 1.0F);
+        e.title().ifPresent(t -> {
+            for (ServerPlayer p : IncursionManager.runMembers(server, inc)) {
+                IncursionManager.title(p, Component.literal(t).withStyle(e.boss() ? ChatFormatting.DARK_RED : ChatFormatting.RED),
+                        Component.empty());
+            }
+        });
+        spawnWave(server, rift, inc, e, 0, in);
+        IncursionManager.data(server).setDirty();
+    }
+
+    private static void spawnWave(MinecraftServer server, ServerLevel rift, Incursion inc, Encounter e, int wave, List<ServerPlayer> in) {
+        Set<UUID> mobs = inc.encounterMobs.get(e.id());
+        int players = server.getPlayerCount();
+        for (DungeonDefinition.Guardian g : e.waves().get(wave)) {
+            BlockPos at = inc.dungeonOrigin.offset(g.pos());
+            int n = Difficulty.count(g.mob().countFor(players), inc.tier);
+            for (int i = 0; i < n; i++) {
+                double jitter = n > 1 ? (rift.getRandom().nextDouble() - 0.5) * 0.6 : 0;
+                Entity m = IncursionMobs.spawn(rift, g.mob(), at.getX() + 0.5 + jitter, at.getY(), at.getZ() + 0.5 - jitter,
+                        IncursionMobs.GUARDIAN_TAG, inc.id, Difficulty.health(inc.tier));
+                if (m == null) continue;
+                mobs.add(m.getUUID());
+                rift.sendParticles(ParticleTypes.REVERSE_PORTAL, m.getX(), m.getY() + 1, m.getZ(), 20, 0.3, 0.6, 0.3, 0.05);
+                rift.sendParticles(ParticleTypes.LARGE_SMOKE, m.getX(), m.getY() + 0.5, m.getZ(), 6, 0.3, 0.3, 0.3, 0.01);
+                if (m instanceof Mob mob && !in.isEmpty()) {
+                    mob.setTarget(nearest(mob, in));
+                }
+            }
+        }
+        if (wave > 0) rift.playSound(null, centre(inc, e), SoundEvents.EVOKER_PREPARE_SUMMON, SoundSource.HOSTILE, 1.0F, 0.8F);
+    }
+
+    @Nullable
+    private static ServerPlayer nearest(Entity from, List<ServerPlayer> players) {
+        ServerPlayer best = null;
+        double bestD = Double.MAX_VALUE;
+        for (ServerPlayer p : players) {
+            double d = p.distanceToSqr(from);
+            if (d < bestD && !p.isCreative()) {
+                best = p;
+                bestD = d;
+            }
+        }
+        return best;
+    }
+
+    private static void clear(MinecraftServer server, ServerLevel rift, Incursion inc, Encounter e) {
+        inc.encounterMobs.remove(e.id());
+        inc.encounterWave.remove(e.id());
+        inc.encounterEmpty.remove(e.id());
+        removeBar(inc, e.id());
+        setSeal(rift, inc, e, false);
+        inc.clearedEncounters.add(e.id());
+        BlockPos centre = centre(inc, e);
+        rift.playSound(null, centre, SoundEvents.PLAYER_LEVELUP, SoundSource.PLAYERS, 1.0F, 0.7F);
+        e.clearedMessage().ifPresent(msg -> tell(server, inc, Component.literal(msg).withStyle(ChatFormatting.GOLD)));
+        IncursionManager.data(server).setDirty();
+        Incursions.LOGGER.info("Incursions: #{} cleared encounter {}", inc.id, e.id());
+    }
+
+    private static void resetEncounter(ServerLevel rift, Incursion inc, Encounter e) {
+        Set<UUID> mobs = inc.encounterMobs.remove(e.id());
+        if (mobs != null) {
+            // Look the mobs up in the encounter's area as well as by id, so none survive a reset.
+            Set<UUID> ids = new HashSet<>(mobs);
+            discard(rift, mobs);
+            BlockPos lo = inc.dungeonOrigin.offset(e.min()), hi = inc.dungeonOrigin.offset(e.max());
+            AABB box = new AABB(lo.getX(), lo.getY(), lo.getZ(), hi.getX() + 1, hi.getY() + 1, hi.getZ() + 1).inflate(16);
+            for (Entity m : rift.getEntities((Entity) null, box, m -> ids.contains(m.getUUID()))) m.discard();
+        }
+        inc.encounterWave.remove(e.id());
+        inc.encounterEmpty.remove(e.id());
+        removeBar(inc, e.id());
+        setSeal(rift, inc, e, false);
+        IncursionManager.data(rift.getServer()).setDirty();
+    }
+
+    /** Closes (puts the seal block in empty cells) or opens (removes the seal block) an encounter's seal. */
+    private static void setSeal(ServerLevel rift, Incursion inc, Encounter e, boolean closed) {
+        for (BlockPos rel : e.seal()) {
+            BlockPos pos = inc.dungeonOrigin.offset(rel);
+            BlockState cur = rift.getBlockState(pos);
+            if (closed) {
+                if (!cur.isAir() || !rift.getEntitiesOfClass(Player.class, new AABB(pos)).isEmpty()) continue;
+                place(rift, pos, e.sealBlock());
+            } else if (cur.is(e.sealBlock().getBlock())) {
+                place(rift, pos, net.minecraft.world.level.block.Blocks.AIR.defaultBlockState());
+            }
+        }
+        if (!e.seal().isEmpty()) {
+            rift.playSound(null, inc.dungeonOrigin.offset(e.seal().get(0)), closed ? SoundEvents.IRON_DOOR_CLOSE : SoundEvents.IRON_DOOR_OPEN,
+                    SoundSource.BLOCKS, 1.0F, 0.8F);
+        }
+    }
+
+    private static void place(ServerLevel level, BlockPos pos, BlockState state) {
+        level.setBlock(pos, Block.updateFromNeighbourShapes(state, level, pos), Block.UPDATE_ALL);
+    }
+
+    private static BlockPos centre(Incursion inc, Encounter e) {
+        return inc.dungeonOrigin.offset((e.min().getX() + e.max().getX()) / 2, e.min().getY(), (e.min().getZ() + e.max().getZ()) / 2);
+    }
+
+    private static void updateBar(ServerLevel rift, Incursion inc, Encounter e, Set<UUID> mobs, List<ServerPlayer> alive) {
+        if (e.bossBar().isEmpty()) return;
+        ServerBossEvent bar = inc.encounterBars.computeIfAbsent(e.id(), id -> new ServerBossEvent(
+                Component.literal(e.bossBar().get()), BossEvent.BossBarColor.PURPLE, BossEvent.BossBarOverlay.PROGRESS));
+        float health = 0, max = 0;
+        for (UUID u : mobs) {
+            if (rift.getEntity(u) instanceof LivingEntity le) {
+                health += le.getHealth();
+                max += le.getMaxHealth();
+            }
+        }
+        bar.setProgress(max <= 0 ? 0 : Math.min(1, health / max));
+        for (ServerPlayer p : new ArrayList<>(bar.getPlayers())) {
+            if (!alive.contains(p)) bar.removePlayer(p);
+        }
+        for (ServerPlayer p : alive) bar.addPlayer(p);
+    }
+
+    private static void removeBar(Incursion inc, String id) {
+        ServerBossEvent bar = inc.encounterBars.remove(id);
+        if (bar != null) bar.removeAllPlayers();
+    }
+
+    private static void discard(ServerLevel rift, Set<UUID> mobs) {
+        for (UUID u : mobs) {
+            Entity m = rift.getEntity(u);
+            if (m != null) {
+                rift.sendParticles(ParticleTypes.SMOKE, m.getX(), m.getY() + 0.5, m.getZ(), 8, 0.2, 0.4, 0.2, 0.01);
+                m.discard();
+            }
+        }
+        mobs.clear();
+    }
+
+    // ------------------------------------------------------------------ gates
+
+    static boolean holds(ServerLevel rift, Incursion inc, DungeonDefinition.Condition c) {
+        if (c.encounter().isPresent() && !inc.clearedEncounters.contains(c.encounter().get())) return false;
+        for (BlockCheck check : c.blocks()) {
+            if (!matches(rift.getBlockState(inc.dungeonOrigin.offset(check.pos())), check)) return false;
+        }
+        return c.encounter().isPresent() || !c.blocks().isEmpty();
+    }
+
+    static boolean matches(BlockState state, BlockCheck check) {
+        if (!BuiltInRegistries.BLOCK.getKey(state.getBlock()).equals(check.block())) return false;
+        for (Map.Entry<String, String> want : check.properties().entrySet()) {
+            Property<?> prop = state.getBlock().getStateDefinition().getProperty(want.getKey());
+            if (prop == null || !valueName(state, prop).equals(want.getValue())) return false;
+        }
+        return true;
+    }
+
+    private static <T extends Comparable<T>> String valueName(BlockState state, Property<T> prop) {
+        return prop.getName(state.getValue(prop));
+    }
+
+    private static void openGate(MinecraftServer server, ServerLevel rift, Incursion inc, Gate g) {
+        inc.openedGates.add(g.id());
+        for (GateCell cell : g.cells()) {
+            BlockPos pos = inc.dungeonOrigin.offset(cell.pos());
+            place(rift, pos, cell.open());
+            if (rift.getRandom().nextInt(3) == 0) {
+                rift.sendParticles(ParticleTypes.CLOUD, pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5, 2, 0.3, 0.3, 0.3, 0.01);
+            }
+        }
+        if (!g.cells().isEmpty()) {
+            BlockPos at = inc.dungeonOrigin.offset(g.cells().get(g.cells().size() / 2).pos());
+            rift.playSound(null, at, SoundEvents.PISTON_EXTEND, SoundSource.BLOCKS, 1.5F, 0.6F);
+            rift.playSound(null, at, SoundEvents.CHAIN_PLACE, SoundSource.BLOCKS, 1.5F, 0.6F);
+        }
+        g.message().ifPresent(msg -> tell(server, inc, Component.literal(msg).withStyle(ChatFormatting.AQUA)));
+        for (ServerPlayer p : IncursionManager.runMembers(server, inc)) {
+            p.playNotifySound(SoundEvents.NOTE_BLOCK_CHIME.value(), SoundSource.PLAYERS, 1.0F, 1.2F);
+        }
+        IncursionManager.data(server).setDirty();
+        Incursions.LOGGER.info("Incursions: #{} opened gate {}", inc.id, g.id());
+    }
+
+    private static void tell(MinecraftServer server, Incursion inc, Component msg) {
+        for (ServerPlayer p : IncursionManager.runMembers(server, inc)) p.sendSystemMessage(msg);
+    }
+
+    // ------------------------------------------------------------------ keys
+
+    /** Removes every Rift Key from a player's inventory (keys never leave their dungeon). */
+    public static void takeKeys(ServerPlayer player) {
+        var inv = player.getInventory();
+        for (int i = 0; i < inv.getContainerSize(); i++) {
+            if (inv.getItem(i).is(ModContent.RIFT_KEY.get())) inv.setItem(i, net.minecraft.world.item.ItemStack.EMPTY);
+        }
+    }
+}

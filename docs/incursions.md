@@ -3,8 +3,9 @@
 Rifts open near the players, raid waves pour out, and a rift that the group beats stays open as a
 doorway into a pocket-dimension dungeon. Clearing the dungeon closes the rift for good.
 
-Status: **prototype**. Two raids (the story raid The First Breach, with a dungeon behind it, and the
-nightly Host Vanguard) and one dungeon. Rifts open by command, by quest, or on an automatic nightly
+Status: **prototype**. Two story rifts (The First Breach and The Muster Breach), each with a dungeon
+behind it, and the nightly Host Vanguard raid. Random nightly raids never open a dungeon: dungeons only
+come from story rifts. Rifts open by command, by quest, or on an automatic nightly
 schedule (off until the story turns it on), and a difficulty tier rises as the group seals rifts. Story chains from the design doc come later.
 
 ## How a rift plays out
@@ -17,9 +18,11 @@ schedule (off until the story turns it on), and a difficulty tier rises as the g
 3. **Lost raid.** If the timer (15 minutes) runs out, the mobs retreat, the rift stays, and it surges
    again about 5 minutes later.
 4. **Dungeon.** A won rift stays open. Walk into it to enter the dungeon in adventure mode (you can't
-   break or place blocks; chests, doors and buttons work). Defeat the guardians, then right-click the
-   **Rift Heart** to close the rift. Everyone inside is sent back out with loot. Dying inside puts you
-   back at the dungeon entrance.
+   break or place blocks; chests, doors, buttons and levers work). Some rooms bar their doors when you
+   walk in and only open once every enemy is down (leave and the room resets). Locked doors need a
+   **Rift Key** found in the dungeon; keys crumble when you leave. Defeat the dungeon's guardian, then
+   right-click the **Rift Heart** to close the rift. Everyone inside is sent back out with loot. Dying
+   inside puts you back at the dungeon entrance.
 5. **Failed run.** If everyone inside goes down within 20 seconds of each other, the run fails. Everyone
    is sent home (dropped gear and Corpse mod bodies come out in front of the frame), the portal goes
    dark but stays, and corruption (rift stone) slowly spreads over the natural ground around it. The
@@ -145,7 +148,8 @@ schedule on with `/incursion schedule on`.
 | `mod/` | The mod's source (NeoForge 1.21.1, Gradle). |
 | `spoilers/` | Adventure content: raids, dungeons, loot. Players, please don't read it. |
 | `mod/testcontent/` | Small raids and a dungeon used only by the tests. |
-| `tools/compile_content.py` | Turns dungeon text layouts into Minecraft structure files at build time. |
+| `tools/compile_content.py` | Turns dungeon sources (text layouts or `build.py`) into Minecraft structure files at build time. |
+| `tools/dungeonkit.py`, `tools/preview/` | The dungeon building kit and preview renderer; see [dungeon-authoring.md](dungeon-authoring.md). |
 | `pack/mods/incursions-*.jar` | The built mod as shipped in the pack. On a pull request, CI commits the freshly built jar here once every test passes, so merging ships exactly what was tested. |
 
 ## Tests

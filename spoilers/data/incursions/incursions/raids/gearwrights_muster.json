@@ -1,0 +1,67 @@
+{
+  "name": "The Muster Breach",
+  "warning_title": "The sky tears toward the muster hall",
+  "victory_title": "The way to their hall is open",
+  "warning_seconds": 90,
+  "time_limit_seconds": 900,
+  "retry_seconds": 300,
+  "spawn_radius": 12,
+  "schedule_weight": 0,
+  "waves": [
+    {
+      "delay_seconds": 3,
+      "title": "Wave 1: the drowned march",
+      "spawns": [
+        {
+          "entity": "minecraft:husk",
+          "count": 2,
+          "per_extra_player": 1
+        },
+        {
+          "entity": "minecraft:drowned",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "delay_seconds": 15,
+      "title": "Wave 2: arrows in the dark",
+      "spawns": [
+        {
+          "entity": "minecraft:husk",
+          "count": 2,
+          "per_extra_player": 1
+        },
+        {
+          "entity": "minecraft:stray",
+          "count": 1
+        },
+        {
+          "entity": "minecraft:pillager",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "delay_seconds": 20,
+      "title": "Wave 3: the muster guard",
+      "spawns": [
+        {
+          "entity": "minecraft:husk",
+          "count": 2,
+          "per_extra_player": 1
+        },
+        {
+          "entity": "minecraft:pillager",
+          "count": 1,
+          "name": "Host Sergeant",
+          "health_multiplier": 2.0,
+          "equipment": {
+            "head": "minecraft:chainmail_helmet"
+          }
+        }
+      ]
+    }
+  ],
+  "dungeon": "incursions:gearwrights_hold"
+}
