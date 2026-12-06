@@ -60,6 +60,17 @@ public final class Incursion {
     public final Set<UUID> guardians = new HashSet<>();
     public final Set<UUID> playersInside = new HashSet<>();
 
+    /** Dungeon mechanics progress (see {@link DungeonRuntime}); reset whenever a dungeon opens. */
+    public final Set<String> clearedEncounters = new HashSet<>();
+    public final Set<String> openedGates = new HashSet<>();
+    /** Encounters fighting right now: id -> its living mobs, and the wave they belong to. */
+    public final java.util.Map<String, Set<UUID>> encounterMobs = new java.util.HashMap<>();
+    public final java.util.Map<String, Integer> encounterWave = new java.util.HashMap<>();
+    /** Ticks an active encounter has had no living player inside; not saved. */
+    final java.util.Map<String, Integer> encounterEmpty = new java.util.HashMap<>();
+    /** Boss bars of active encounters; not saved. */
+    final java.util.Map<String, ServerBossEvent> encounterBars = new java.util.HashMap<>();
+
     /** Boss bar; not saved. */
     @Nullable
     transient ServerBossEvent bossBar;
@@ -124,6 +135,16 @@ public final class Incursion {
         if (dungeonSize != null) tag.put("dungeonSize", NbtUtils.writeBlockPos(dungeonSize));
         tag.put("guardians", writeUuids(guardians));
         tag.put("players", writeUuids(playersInside));
+        tag.put("clearedEncounters", writeStrings(clearedEncounters));
+        tag.put("openedGates", writeStrings(openedGates));
+        CompoundTag active = new CompoundTag();
+        encounterMobs.forEach((id, mobs) -> {
+            CompoundTag e = new CompoundTag();
+            e.put("mobs", writeUuids(mobs));
+            e.putInt("wave", encounterWave.getOrDefault(id, 0));
+            active.put(id, e);
+        });
+        tag.put("activeEncounters", active);
         return tag;
     }
 
@@ -154,6 +175,15 @@ public final class Incursion {
         inc.dungeonSize = NbtUtils.readBlockPos(tag, "dungeonSize").orElse(null);
         readUuids(tag.getList("guardians", Tag.TAG_STRING), inc.guardians);
         readUuids(tag.getList("players", Tag.TAG_STRING), inc.playersInside);
+        readStrings(tag.getList("clearedEncounters", Tag.TAG_STRING), inc.clearedEncounters);
+        readStrings(tag.getList("openedGates", Tag.TAG_STRING), inc.openedGates);
+        CompoundTag active = tag.getCompound("activeEncounters");
+        for (String id : active.getAllKeys()) {
+            Set<UUID> mobs = new HashSet<>();
+            readUuids(active.getCompound(id).getList("mobs", Tag.TAG_STRING), mobs);
+            inc.encounterMobs.put(id, mobs);
+            inc.encounterWave.put(id, active.getCompound(id).getInt("wave"));
+        }
         return Optional.of(inc);
     }
 
@@ -161,6 +191,16 @@ public final class Incursion {
         ListTag list = new ListTag();
         for (UUID u : uuids) list.add(StringTag.valueOf(u.toString()));
         return list;
+    }
+
+    private static ListTag writeStrings(Set<String> strings) {
+        ListTag list = new ListTag();
+        for (String s : strings) list.add(StringTag.valueOf(s));
+        return list;
+    }
+
+    private static void readStrings(ListTag list, Set<String> into) {
+        for (int i = 0; i < list.size(); i++) into.add(list.getString(i));
     }
 
     private static void readUuids(ListTag list, Set<UUID> into) {

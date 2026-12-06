@@ -6,6 +6,7 @@ Usage: compile_content.py --out DIR ROOT [ROOT ...]
 Each ROOT may contain:
   data/...                     copied verbatim (raids, loot tables, anything datapack-shaped)
   dungeons/<folder>/dungeon.json   a dungeon: layout text -> structure .nbt + dungeon JSON
+  dungeons/<folder>/build.py   a dungeon written with tools/dungeonkit.py (rooms, decoration, mechanics)
   structures/<folder>/structure.json   a bare structure (e.g. GameTest templates) -> .nbt only
 
 Layout files list layers bottom-up. Each layer starts with a line "=== <anything>", then one row per
@@ -39,9 +40,10 @@ DEFAULT_PALETTE = {
     "E": "minecraft:air",
     "H": "incursions:rift_heart",
 }
-PASSABLE_BLOCKS = {"minecraft:air", "minecraft:cave_air", "minecraft:light", "minecraft:cobweb"}
+PASSABLE_BLOCKS = {"minecraft:air", "minecraft:cave_air", "minecraft:light", "minecraft:cobweb", "minecraft:water"}
 PASSABLE_SUFFIXES = ("_carpet", "_wall_sign", "_sign", "_button", "_pressure_plate", "torch", "_banner",
-                     "lantern", "_rail", "rail", "candle", "_door", "ladder", "vine", "scaffolding")
+                     "lantern", "_rail", "rail", "candle", "_door", "ladder", "vine", "scaffolding", "chain", "lever",
+                     "skull", "end_rod")
 
 
 class CompileError(Exception):
@@ -301,6 +303,123 @@ def compile_dungeon(folder, out):
     print(f"dungeon {ns}:{did}: {w}x{h}x{d}, {len(guardian_cells)} guardian(s), {len(chest_cells)} chest(s)")
 
 
+# --------------------------------------------------------------------------- dungeonkit builds
+
+def state_json(block):
+    name, props = parse_block(block)
+    return {"Name": name, **({"Properties": props} if props else {})}
+
+
+def load_build(folder):
+    """Runs <folder>/build.py and returns its dungeonkit.Dungeon."""
+    import importlib.util
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    import dungeonkit
+    spec = importlib.util.spec_from_file_location(f"dungeon_build_{folder.name}", folder / "build.py")
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod.build(dungeonkit)
+
+
+def item_nbt(slot, item):
+    tag = {"Slot": t_byte(slot), "id": t_str(item["id"]), "count": t_int(item.get("count", 1))}
+    return t_comp(tag)
+
+
+def compile_built_dungeon(folder, out, d=None):
+    d = d or load_build(folder)
+    did = d.spec.get("id", folder.name)
+    ns = d.spec.get("namespace", "incursions")
+    if d.entry is None or d.heart is None:
+        raise CompileError(f"{folder}: build needs an entry and a heart")
+    positions = list(d.blocks)
+    minx = min(p[0] for p in positions); miny = min(p[1] for p in positions); minz = min(p[2] for p in positions)
+    if (minx, miny, minz) != (0, 0, 0) and min(minx, miny, minz) < 0:
+        raise CompileError(f"{folder}: blocks below 0 (min {minx},{miny},{minz})")
+    w = max(p[0] for p in positions) + 1
+    h = max(p[1] for p in positions) + 1
+    dd = max(p[2] for p in positions) + 1
+
+    built = Built()
+    passable = set()
+    chest_cells = []
+    gate_open = {}
+    for g in d.gates:
+        for c in g["cells"]:
+            gate_open[tuple(c["pos"])] = c["open"]
+    seal_cells = {tuple(c) for e in d.encounters for c in e["seal"]}
+    for x in range(w):
+        for y in range(h):
+            for z in range(dd):
+                p = (x, y, z)
+                block = d.blocks.get(p, "minecraft:air")
+                name, props = parse_block(block)
+                nbt = None
+                extra = d.nbt.get(p)
+                if extra and extra[0] == "sign":
+                    nbt = sign_nbt(extra[1])
+                elif extra and extra[0] == "chest":
+                    nbt = {"id": t_str("minecraft:chest")}
+                    if "loot_table" in extra[1]:
+                        nbt["LootTable"] = t_str(extra[1]["loot_table"])
+                    if "items" in extra[1]:
+                        nbt["Items"] = t_list(10, [item_nbt(i["slot"], i) for i in extra[1]["items"]])
+                    chest_cells.append(p)
+                # Movement check: gates count as open, locks and seals as passable.
+                check_name = parse_block(gate_open[p])[0] if p in gate_open else name
+                if is_passable(check_name) or check_name == "incursions:rift_lock" or p in seal_cells:
+                    passable.add(p)
+                if name != "minecraft:air":
+                    built.blocks.append((x, y, z, built.state(name, props), nbt))
+    root = {
+        "DataVersion": t_int(DATA_VERSION),
+        "size": t_list(3, [t_int(w), t_int(h), t_int(dd)]),
+        "palette": t_list(10, [t_comp({"Name": t_str(n), **({"Properties": t_comp({k: t_str(v) for k, v in pr.items()})} if pr else {})})
+                               for n, pr in built.palette]),
+        "blocks": t_list(10, [t_comp({"pos": t_list(3, [t_int(x), t_int(y), t_int(z)]), "state": t_int(s),
+                                      **({"nbt": t_comp(n)} if n else {})})
+                              for x, y, z, s, n in built.blocks]),
+        "entities": t_list(10, []),
+    }
+    struct_path = f"dungeons/{did}"
+    write_nbt(out / "data" / ns / "structure" / f"{struct_path}.nbt", t_comp(root))
+
+    ex, ey, ez = d.entry
+    if d.blocks.get((ex, ey - 1, ez), "minecraft:air") == "minecraft:air" or (ex, ey + 1, ez) not in passable:
+        raise CompileError(f"{folder}: entry needs a solid block below and air above")
+    passable.add(d.entry)
+    targets = [("heart", d.heart)] + [("chest", c) for c in chest_cells]
+    targets += [(f"guardian at {p}", p) for p, _ in d.guardians]
+    for e in d.encounters:
+        for wave in e["waves"]:
+            targets += [(f"encounter {e['id']} spawn", tuple(s["pos"])) for s in wave]
+    check_reachable(folder, d.entry, targets, passable, w, h, dd)
+
+    def mob_json(m):
+        return dict(m)
+
+    out_spec = {
+        "name": d.name,
+        "structure": f"{ns}:{struct_path}",
+        "entry": list(d.entry),
+        "heart": list(d.heart),
+        "guardians": [{"pos": list(p), "mob": mob_json(m)} for p, m in d.guardians],
+        "rewards": d.spec.get("rewards", []),
+        "encounters": [{**e, "seal_block": state_json(e["seal_block"])} for e in d.encounters],
+        "gates": [{**g, "cells": [{"pos": c["pos"], "open": state_json(c["open"])} for c in g["cells"]]} for g in d.gates],
+    }
+    for key in ("intro_title", "intro_subtitle", "completion_title"):
+        if key in d.spec:
+            out_spec[key] = d.spec[key]
+    dst = out / "data" / ns / "incursions" / "dungeons" / f"{did}.json"
+    dst.parent.mkdir(parents=True, exist_ok=True)
+    dst.write_text(json.dumps(out_spec, indent=2) + "\n", encoding="utf-8")
+    n_spawns = sum(len(w_) for e in d.encounters for w_ in e["waves"])
+    print(f"dungeon {ns}:{did}: {w}x{h}x{dd}, {len(d.encounters)} encounter(s) ({n_spawns} spawn point(s)), "
+          f"{len(d.gates)} gate(s), {len(chest_cells)} chest(s)")
+    return d
+
+
 def compile_bare_structure(folder, out):
     spec = json.loads((folder / "structure.json").read_text(encoding="utf-8"))
     sid = spec.get("id", folder.name)
@@ -335,6 +454,12 @@ def main(argv):
                     shutil.copyfile(f, dst)
         for kind, fn, marker in (("dungeons", compile_dungeon, "dungeon.json"), ("structures", compile_bare_structure, "structure.json")):
             for folder in sorted((root / kind).glob("*")) if (root / kind).is_dir() else []:
+                if kind == "dungeons" and (folder / "build.py").is_file():
+                    try:
+                        compile_built_dungeon(folder, out)
+                    except (CompileError, KeyError, ValueError) as e:
+                        failures.append(str(e) if isinstance(e, CompileError) else f"{folder}: {e!r}")
+                    continue
                 if (folder / marker).is_file():
                     try:
                         fn(folder, out)

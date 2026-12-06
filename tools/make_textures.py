@@ -61,3 +61,26 @@ def shard(x, y, f, r):
     hi = 40 if x < 8 and y < 8 else 0
     return (clamp(180 + hi + v), clamp(70 + hi + v), clamp(230 + v), 255)
 png(B + 'item/rift_shard.png', 16, 16, noise_tex(6, None, 0, fn=shard))
+# rift lock: riveted brass plate with a dark keyhole and a purple rift glow in it
+def lock(x, y, f, r):
+    v = r.uniform(-10, 10)
+    if x in (0, 15) or y in (0, 15): return (clamp(120 + v), clamp(80 + v), clamp(30 + v))
+    if (x, y) in ((2, 2), (13, 2), (2, 13), (13, 13)): return (clamp(250 + v), clamp(220 + v), clamp(140 + v))
+    keyhole = (abs(x - 7.5) < 1.6 and 4 <= y <= 7) or (abs(x - 7.5) < 0.9 and 7 <= y <= 11)
+    if keyhole: return (clamp(150 + v), clamp(60 + v), clamp(210 + v)) if y in (6, 9) else (clamp(30 + v), clamp(10 + v), clamp(45 + v))
+    ring = 3.5 < ((x - 7.5) ** 2 + (y - 7.5) ** 2) ** 0.5 < 5
+    if ring: return (clamp(170 + v), clamp(120 + v), clamp(50 + v))
+    return (clamp(205 + v), clamp(155 + v), clamp(65 + v))
+png(B + 'block/rift_lock.png', 16, 16, noise_tex(7, None, 0, fn=lock))
+# rift key: brass key with a purple gem bow, on transparent
+def key(x, y, f, r):
+    v = r.uniform(-8, 8)
+    gem = ((x - 4.5) ** 2 + (y - 4.5) ** 2) ** 0.5
+    if gem < 1.6: return (clamp(220 + v), clamp(120 + v), clamp(255 + v), 255)
+    if gem < 3.6: return (clamp(215 + v), clamp(165 + v), clamp(60 + v), 255)
+    on_shaft = abs((x - y)) <= 1 and 5 <= x <= 13
+    tooth = (x, y) in ((11, 13), (12, 13), (13, 11), (13, 12), (9, 11), (10, 11))
+    if on_shaft or tooth:
+        return (clamp(185 + v + (25 if x > y else 0)), clamp(135 + v), clamp(45 + v), 255)
+    return (0, 0, 0, 0)
+png(B + 'item/rift_key.png', 16, 16, noise_tex(8, None, 0, fn=key))

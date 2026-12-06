@@ -31,7 +31,9 @@ public final class IncursionMusicPlayer {
     /** The looping track the current situation wants, or null. */
     static String wantedLoop(Minecraft mc) {
         if (mc.level == null) return null;
-        if (mc.level.dimension().location().equals(RIFT)) return "dungeon";
+        if (mc.level.dimension().location().equals(RIFT)) {
+            return IncursionClientState.raidState == MusicStatePayload.BOSS ? "boss" : "dungeon";
+        }
         return switch (IncursionClientState.raidState) {
             case MusicStatePayload.COUNTDOWN -> "raid_countdown";
             case MusicStatePayload.COMBAT -> "raid_combat";

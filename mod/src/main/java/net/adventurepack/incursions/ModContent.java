@@ -1,6 +1,7 @@
 package net.adventurepack.incursions;
 
 import net.adventurepack.incursions.block.RiftHeartBlock;
+import net.adventurepack.incursions.block.RiftLockBlock;
 import net.adventurepack.incursions.block.RiftPortalBlock;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
@@ -78,8 +79,22 @@ public final class ModContent {
                     .strength(2.0F, 6.0F)
                     .sound(SoundType.DEEPSLATE)));
 
+    /** A locked door in a dungeon; a Rift Key removes the whole connected lock. Unbreakable. */
+    public static final DeferredBlock<RiftLockBlock> RIFT_LOCK = BLOCKS.register("rift_lock",
+            () -> new RiftLockBlock(BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.COLOR_ORANGE)
+                    .strength(-1.0F, 3600000.0F)
+                    .noLootTable()
+                    .lightLevel(s -> 3)
+                    .sound(SoundType.COPPER)
+                    .pushReaction(PushReaction.BLOCK)));
+
     public static final DeferredItem<BlockItem> RIFT_STONE_ITEM = ITEMS.registerSimpleBlockItem(RIFT_STONE);
     public static final DeferredItem<BlockItem> RIFT_ANCHOR_ITEM = ITEMS.registerSimpleBlockItem(RIFT_ANCHOR);
+
+    /** Opens one Rift Lock in the dungeon it was found in. Taken away when its holder leaves the rift. */
+    public static final DeferredItem<Item> RIFT_KEY = ITEMS.registerSimpleItem("rift_key",
+            new Item.Properties().rarity(Rarity.RARE).stacksTo(16));
 
     /** Currency dropped by closed rifts. */
     public static final DeferredItem<Item> RIFT_SHARD = ITEMS.registerSimpleItem("rift_shard",
