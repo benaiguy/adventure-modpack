@@ -54,11 +54,8 @@
         {
           "entity": "minecraft:pillager",
           "count": 1,
-          "name": "Host Sergeant",
-          "health_multiplier": 2.0,
-          "equipment": {
-            "head": "minecraft:chainmail_helmet"
-          }
+          "name": "Host Bellwether",
+          "health_multiplier": 2.0
         }
       ]
     }

@@ -49,8 +49,7 @@
           "name": "Breach Captain",
           "health_multiplier": 3.0,
           "equipment": {
-            "mainhand": "minecraft:stone_sword",
-            "head": "minecraft:leather_helmet"
+            "mainhand": "minecraft:stone_sword"
           }
         }
       ]

@@ -13,8 +13,8 @@ dungeon signs, titles and loot, never by a human narrator.
   and Vael shattered into a thousand **shards**. Some shards are pocket dimensions now (rift dungeons).
 - The players' land is a rare **whole** world. That makes it a prize.
 - **The Sundered Host**: the lost and drowned of broken worlds (husks, strays, illagers, later worse),
-  marching out of the Hollow through rifts. Their leader is not yet named or seen. Planned reveal:
-  **the Hollow Crown**, a will without a body that wants a whole world to wear.
+  marching out of the Hollow through rifts. Played completely straight: a dread, world-ending horde.
+  Their leader, whom they call **the Crown**, is secretly a sheep (see "The Crown" below).
 - **Rift Hearts** are stolen Maker **seal-cores**, twisted to hold rifts open. Silencing a heart closes
   the rift and frees a **Rift Shard** (item `incursions:rift_shard`), a living piece of Vael.
 - **Ilsa Marrow**, last **Keeper of the Vault**, speaks through a letter that appears in each player's
@@ -38,7 +38,7 @@ are tuned gentle (husks, one stray, zombie guards with stone swords; no vindicat
 Save axes, creepers and vindicators for higher tiers or later raids.
 
 Nightly rifts (after *They Will Return*): **Host Vanguard** (`host_vanguard`), husks, a drowned, a stray
-and pillagers led by a "Host Sergeant"; gentle at tier 0 and grows with the tier. **Rule (Ben, 2026-12-06): random/scheduled raids never have dungeons**; dungeons come only from story rifts; story raids
+and pillagers led by a "Host Bellwether" (the officer rank; was "Host Sergeant"); gentle at tier 0 and grows with the tier. **Rule (Ben, 2026-12-06): random/scheduled raids never have dungeons**; dungeons come only from story rifts; story raids
 (`schedule_weight` 0) never open on the schedule. A failed dungeon run leaves a dark portal that
 corrupts the ground and reopens with stronger waves at the next scheduled rift.
 
@@ -52,7 +52,54 @@ Court hub, Tobin's Study (lever riddle: sun and sea on, forest and night off) gi
 Rift Locks, the Warden ("strike his back"), heart. Ilsa's follow-up page names Tobin and notes the Host
 "never had a crown before".
 
-Not yet revealed: the Hollow Crown, what the shards are for, where Ilsa is, the far signal's source.
+Not yet revealed: who the Crown is (a sheep), what the shards are for, where Ilsa is, the far signal's source.
+
+## The Crown (the big secret, and the running joke)
+
+Ben's ask (2026-12-06): the horde is played straight, but the overlord behind it is something mundane
+gone overboard, and comical clues pile up through the story. The subject should be something the
+players meet in ordinary Minecraft, away from the rifts. Chosen: **a sheep who was sheared one time too
+many.**
+
+- **Who**: an ordinary sheep from a farm in one of the broken worlds (possibly Vael). Sheared over and
+  over, it wandered off furious, fell through a seam into the Hollow, and kept walking. The Hollow is
+  only hunger and has no will of its own; it took the will of the angriest thing that fell in. The Host
+  now marches for that grudge and calls its leader **the Crown** ("BY ORDER OF THE CROWN" in the Hold).
+- **Why the players' world**: a whole world full of sheep, and four people who shear them constantly
+  for beds, banners and wool farms. From the Crown's view the players are the worst offenders alive.
+- **Host rules**: wool is sacred, so no Host mob ever wears or carries wool; shears are banned and
+  confiscated. The Host's war-mark is a horned sheep face carved in bone. Officers are **Bellwethers**
+  (lead sheep wear the bell). Rations are grass and hay. Future generals: titles like Grand Ram,
+  Lord Mutton (never say the name in front of them).
+- **Tone rules**: the narrator, Ilsa and the Host never wink. Clues stay deniable for a long time and
+  pile up; each one alone is a little odd, together they are ridiculous. Ilsa notices the clues, finds
+  them baffling, and never guesses (her bafflement is a running joke in her pages). Quest text can
+  carry dry asides (grey, in parentheses) about sheep watching the players.
+- **Still open (decide with Ben, don't build yet)**: how and when the reveal happens, the final boss
+  fight, the Crown's real name (ideas: a soft farm name like Mabel or Dolly, found on a collar tag).
+  An earlier pitch had a towering ram whose wool regrows mid-fight, shorn bald to win, going jeb_
+  rainbow when beaten; Ben wants to revisit it later.
+
+### Clue ledger (what is planted where)
+
+| Where | Clue |
+| --- | --- |
+| Every raider and guardian | Host Mask: bone sheep face, ram horns, purple war paint (`incursions:host_mask`). Named officers wear the Bellwether's Mask (gold trim, bigger gilded horns, a bell). Mobs of other shapes (bosses) keep their own look. |
+| Raids and dungeons | Host mobs sometimes let out a low, slow bleat mid-fight (about one every 2.5 minutes per mob). |
+| Everyday play | Shearing a sheep has a 4% chance (server config `story.omenChance`) of an omen in chat: "Somewhere far away, something stops chewing." and five others (`HostQuirks`). |
+| Ch1 *The Ground Hums* | Cows and pigs don't care about the hum; every sheep stops grazing to stare at it. |
+| Ch1 *A Fine Fleece* (side quest) | Shear a sheep; it gives you a long, flat look. Reward: wheat, "for the sheep, as an apology". |
+| Ch2 *Hold the Line* | The raiders' carved horned masks; the Captain's has a bell. |
+| Ch2 *What the Vault Kept* | Ilsa: the Host wears its leader's mark, a horned face; she has never seen the face it was carved from. |
+| Ch2 *They Will Return* | The Host's horn is always a ram's horn. |
+| Ch3 *Full Crew* | The sheep watch you plant your banner (banners are mostly wool). |
+| Ch4 *Brass on Their Boots* | Chewed grass in every raider's pockets; Ilsa can't explain it. |
+| Gearwright's Hold, muster hall | Hay bales in the Host camp; sign "STANDING ORDERS: 1. No shears. 2. No wool. EVER. 3. Grass: 2/day." next to "BY ORDER OF THE CROWN". |
+| Ch4 *Tobin's Notes* | Ilsa on the standing orders: "An army that bans scissors... never one with such specific opinions." |
+
+Ideas for later clues: raiders go for shears and beds first in a raid; a raider stops mid-fight to
+"liberate" a sheep from a pen; dyed sheep make the next raid angrier; captured Host orders ("baa-n
+all shearing"); the Host's war banner is a single cross-looking sheep; grass tufts as raid loot.
 
 ## Threads to pick up next
 

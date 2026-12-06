@@ -17,6 +17,7 @@ public final class IncursionsConfig {
     public static final ModConfigSpec.IntValue WIPE_WINDOW_SECONDS;
     public static final ModConfigSpec.IntValue FAILED_RUN_WAVE_BOOST;
     public static final ModConfigSpec.IntValue CORRUPTION_MAX_BLOCKS;
+    public static final ModConfigSpec.IntValue OMEN_CHANCE;
 
     static {
         ModConfigSpec.Builder b = new ModConfigSpec.Builder();
@@ -54,6 +55,12 @@ public final class IncursionsConfig {
                 .translation("incursions.configuration.corruptionMaxBlocks")
                 .defineInRange("corruptionMaxBlocks", 200, 0, 2000);
         b.pop();
+
+        b.push("story");
+        OMEN_CHANCE = b.comment("Chance, in percent, that an everyday action earns a small story omen in chat. 0 turns omens off.")
+                .translation("incursions.configuration.omenChance")
+                .defineInRange("omenChance", 4, 0, 100);
+        b.pop();
         SPEC = b.build();
     }
 
@@ -85,6 +92,10 @@ public final class IncursionsConfig {
 
     public static int corruptionMaxBlocks() {
         return SPEC.isLoaded() ? CORRUPTION_MAX_BLOCKS.getAsInt() : CORRUPTION_MAX_BLOCKS.getDefault();
+    }
+
+    public static int omenChance() {
+        return SPEC.isLoaded() ? OMEN_CHANCE.getAsInt() : OMEN_CHANCE.getDefault();
     }
 
     /** Changes an int setting from a command and writes the file. False if the file isn't loaded. */

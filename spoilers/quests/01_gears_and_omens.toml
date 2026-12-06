@@ -84,6 +84,29 @@ count = 8
 xp = 50
 
 [[quest]]
+id = "a_fine_fleece"
+title = "A Fine Fleece"
+subtitle = "It grows back. Probably."
+icon = "minecraft:shears"
+x = 6.0
+y = 2.0
+deps = ["hearth_and_home"]
+desc = '''
+Every home needs beds, and every bed needs wool. Make a pair of &6Shears&r and give a sheep a haircut. It grows back. Nobody gets hurt.
+
+The sheep gives you a long, flat look while you work. Sheep do that.
+'''
+[[quest.task]]
+item = "minecraft:shears"
+[[quest.task]]
+type = "checkmark"
+title = "Gave a sheep a haircut"
+[[quest.reward]]
+item = "minecraft:wheat"
+count = 8
+title = "For the sheep. As an apology."
+
+[[quest]]
 id = "iron_will"
 title = "Iron Will"
 subtitle = "Every engine starts with iron"
@@ -191,7 +214,7 @@ x = 12.0
 y = 0.0
 deps = ["eyes_of_the_maker"]
 desc = '''
-At night now, all four of you can hear it: a low hum under the soil, like a vast machine turning over. The animals won't graze near it. The letter in your pocket is warm.
+At night now, all four of you can hear it: a low hum under the soil, like a vast machine turning over. The cows and pigs don't seem bothered, but every sheep in sight has stopped grazing to stare at the same patch of ground. The letter in your pocket is warm.
 
 A new line has appeared at the bottom, written in a hurry:
 

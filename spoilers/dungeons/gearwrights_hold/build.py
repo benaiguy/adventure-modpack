@@ -168,6 +168,7 @@ def build(kit):
         banner_wall(x, S + 5, mz0 + 1, "south", "black")
         banner_wall(x, S + 5, mz1 - 1, "north", "purple")
     d.sign((mx0 + 1, S + 1, 84), "east", ["VANGUARD", "MUSTER HERE", "BY ORDER OF", "THE CROWN"], wood="crimson")
+    d.sign((mx1 - 1, S + 1, 84), "west", ["STANDING ORDERS", "1. No shears.", "2. No wool. EVER.", "3. Grass: 2/day."], wood="crimson")
     d.scatter((mx0 + 1, S, mz0 + 1), (mx1 - 1, S, mz1 - 1), "minecraft:cobweb", 0.01)
     cobweb_corners(mx0, mz0, mx1, mz1, my1 - 1, 0.7)
     d.arch(41, S, mz0, 5, 5, "x", STAIR)
@@ -177,7 +178,7 @@ def build(kit):
         [(sp[0], sword_husk()), (sp[1], husk()), (sp[2], husk(1, 1)), (sp[3], husk())],
         [(sp[4], sword_husk(1, 1)), (sp[5], {"entity": "minecraft:pillager", "count": 1}),
          ((43, S, 66), {"entity": "minecraft:husk", "count": 1, "name": "Host Drillmaster", "health_multiplier": 2.0,
-                         "equipment": {"mainhand": "minecraft:stone_axe", "head": "minecraft:chainmail_helmet"}})],
+                         "equipment": {"mainhand": "minecraft:stone_axe"}})],
     ], seal=seal, title="The vanguard's barracks!", cleared_message="The barracks fall quiet. The way north opens.")
 
     # ================================================================== 3. Gear Court (hub)
