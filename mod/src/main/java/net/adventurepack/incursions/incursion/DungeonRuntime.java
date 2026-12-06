@@ -219,7 +219,14 @@ public final class DungeonRuntime {
 
     private static void resetEncounter(ServerLevel rift, Incursion inc, Encounter e) {
         Set<UUID> mobs = inc.encounterMobs.remove(e.id());
-        if (mobs != null) discard(rift, mobs);
+        if (mobs != null) {
+            // Look the mobs up in the encounter's area as well as by id, so none survive a reset.
+            Set<UUID> ids = new HashSet<>(mobs);
+            discard(rift, mobs);
+            BlockPos lo = inc.dungeonOrigin.offset(e.min()), hi = inc.dungeonOrigin.offset(e.max());
+            AABB box = new AABB(lo.getX(), lo.getY(), lo.getZ(), hi.getX() + 1, hi.getY() + 1, hi.getZ() + 1).inflate(16);
+            for (Entity m : rift.getEntities((Entity) null, box, m -> ids.contains(m.getUUID()))) m.discard();
+        }
         inc.encounterWave.remove(e.id());
         inc.encounterEmpty.remove(e.id());
         removeBar(inc, e.id());
