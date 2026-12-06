@@ -150,6 +150,16 @@ public final class DungeonRuntime {
     }
 
     private static void start(MinecraftServer server, ServerLevel rift, Incursion inc, Encounter e, List<ServerPlayer> in) {
+        // Leftovers from an earlier attempt whose chunk was unloaded when it reset: remove them first.
+        BlockPos lo = inc.dungeonOrigin.offset(e.min()), hi = inc.dungeonOrigin.offset(e.max());
+        AABB box = new AABB(lo.getX(), lo.getY(), lo.getZ(), hi.getX() + 1, hi.getY() + 1, hi.getZ() + 1).inflate(16);
+        Set<UUID> tracked = new HashSet<>();
+        inc.encounterMobs.values().forEach(tracked::addAll);
+        for (Entity m : rift.getEntities((Entity) null, box, m -> m.getTags().contains(IncursionMobs.GUARDIAN_TAG)
+                && m.getPersistentData().getInt(IncursionMobs.INCURSION_KEY) == inc.id && !tracked.contains(m.getUUID())
+                && !inc.guardians.contains(m.getUUID()))) {
+            m.discard();
+        }
         inc.encounterMobs.put(e.id(), new HashSet<>());
         inc.encounterWave.put(e.id(), 0);
         inc.encounterEmpty.remove(e.id());

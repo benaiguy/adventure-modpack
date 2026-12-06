@@ -159,6 +159,9 @@ public final class DungeonMechanicsGameTests {
                     p.setGameMode(GameType.SURVIVAL);
                     playerRef.set(p);
                     helper.assertTrue(IncursionManager.enterDungeon(p, inc), "could not enter the dungeon");
+                    // Mock players hold no chunk tickets: keep the plot loaded so its mobs stay findable.
+                    net.minecraft.world.level.ChunkPos cp = new net.minecraft.world.level.ChunkPos(inc.dungeonOrigin);
+                    rift(helper).setChunkForced(cp.x, cp.z, true);
                     moveTo(p, rift(helper), at(inc, 7, 1, 2));
                 })
                 .thenWaitUntil(() -> helper.assertTrue(inc.encounterMobs.containsKey("fight")
@@ -180,7 +183,9 @@ public final class DungeonMechanicsGameTests {
                 .thenWaitUntil(() -> helper.assertTrue(inc.encounterMobs.containsKey("fight")
                         && !inc.encounterMobs.get("fight").isEmpty(), "fight did not start again"))
                 .thenExecute(() -> {
+                    net.minecraft.world.level.ChunkPos cp = new net.minecraft.world.level.ChunkPos(inc.dungeonOrigin);
                     IncursionManager.completeDungeon(level.getServer(), inc, false);
+                    rift(helper).setChunkForced(cp.x, cp.z, false);
                     helper.assertTrue(inc.encounterMobs.isEmpty() && inc.clearedEncounters.isEmpty(), "state not reset at the end");
                     level.getServer().getPlayerList().remove(playerRef.get());
                 })
