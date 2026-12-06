@@ -3,7 +3,7 @@
 // node render_mobs.mjs <scene.json> <asset dir> <out dir>
 // scene.json: {"mobs": [{"kind": "zombie|skeleton|illager", "texture": "husk.png", "overlay": "...",
 //              "scale": 1.0625, "x": 0, "z": 0, "yaw": 0, "arms": "forward|down|crossbow",
-//              "head_item": "host_mask.json"}], "views": [{"name", "eye", "target", "fov", "width", "height"}]}
+//              "mirror_limbs": true, "head_item": "host_mask.json"}], "views": [{"name", "eye", "target", "fov", "width", "height"}]}
 // Files named in scene.json are read from <asset dir>. Item models use the game's rules for drawing a
 // non-armour item on a mob's head (CustomHeadLayer: 16 model units = 10 pixels, centred 4 px up the head).
 import { createRequire } from 'node:module';
@@ -151,9 +151,12 @@ async function mob(m) {
       ll.add(cube(t, tw, th, [-1, 0, -1], [2, 12, 2], [0, 16], 0, true));
     } else {
       ra.add(cube(t, tw, th, [-3, -2, -2], [4, 12, 4], [40, 16]));
-      la.add(cube(t, tw, th, [-1, -2, -2], [4, 12, 4], [32, 48]));
+      // Zombies and husks mirror their right limbs onto the left (their textures leave the left blank);
+      // drowned have real left limbs.
+      const mir = m.mirror_limbs;
+      la.add(cube(t, tw, th, [-1, -2, -2], [4, 12, 4], mir ? [40, 16] : [32, 48], 0, mir));
       rl.add(cube(t, tw, th, [-2, 0, -2], [4, 12, 4], [0, 16]));
-      ll.add(cube(t, tw, th, [-2, 0, -2], [4, 12, 4], [16, 48]));
+      ll.add(cube(t, tw, th, [-2, 0, -2], [4, 12, 4], mir ? [0, 16] : [16, 48], 0, mir));
     }
     if (ov) {
       const ow = ov.image.width, oh = ov.image.height, inf = m.overlay_inflate ?? 0.25;

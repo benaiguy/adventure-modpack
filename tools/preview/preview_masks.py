@@ -66,7 +66,7 @@ def main():
         officer = "pumpkin.json" if a.calibrate else "bellwether_mask.json"
         scene = {
             "mobs": [
-                {"kind": "zombie", "texture": "husk.png", "scale": 1.0625, "x": -2.4, "yaw": 15, "head_item": grunt},
+                {"kind": "zombie", "texture": "husk.png", "mirror_limbs": True, "scale": 1.0625, "x": -2.4, "yaw": 15, "head_item": grunt},
                 {"kind": "zombie", "texture": "drowned.png", "overlay": "drowned_outer_layer.png", "x": -0.8, "yaw": 5, "head_item": grunt},
                 {"kind": "illager", "texture": "pillager.png", "x": 0.8, "yaw": -5, "head_item": officer},
                 {"kind": "skeleton", "texture": "stray.png", "overlay": "stray_overlay.png", "arms": "bow", "x": 2.4, "yaw": -15, "head_item": grunt},
