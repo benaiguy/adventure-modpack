@@ -14,13 +14,12 @@
       "spawns": [
         {
           "entity": "minecraft:husk",
-          "count": 3,
+          "count": 2,
           "per_extra_player": 1
         },
         {
           "entity": "minecraft:drowned",
-          "count": 2,
-          "per_extra_player": 1
+          "count": 1
         }
       ]
     },
@@ -29,18 +28,17 @@
       "title": "Wave 2: arrows in the dark",
       "spawns": [
         {
-          "entity": "minecraft:stray",
+          "entity": "minecraft:husk",
           "count": 2,
           "per_extra_player": 1
         },
         {
-          "entity": "minecraft:pillager",
-          "count": 1,
-          "per_extra_player": 1
+          "entity": "minecraft:stray",
+          "count": 1
         },
         {
-          "entity": "minecraft:husk",
-          "count": 2
+          "entity": "minecraft:pillager",
+          "count": 1
         }
       ]
     },
@@ -49,22 +47,17 @@
       "title": "Wave 3: the vanguard",
       "spawns": [
         {
-          "entity": "minecraft:vindicator",
+          "entity": "minecraft:husk",
           "count": 2,
           "per_extra_player": 1
-        },
-        {
-          "entity": "minecraft:creeper",
-          "count": 1
         },
         {
           "entity": "minecraft:pillager",
           "count": 1,
           "name": "Host Sergeant",
-          "health_multiplier": 2.5,
+          "health_multiplier": 2.0,
           "equipment": {
-            "head": "minecraft:chainmail_helmet",
-            "chest": "minecraft:chainmail_chestplate"
+            "head": "minecraft:chainmail_helmet"
           }
         }
       ]

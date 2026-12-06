@@ -43,7 +43,7 @@ x = 2.0
 y = 0.0
 deps = ["the_sky_splits"]
 desc = '''
-Clear every wave, or shatter both anchors. Watch for the &cBreach Captain&r in the last wave. He hits hard.
+Clear every wave, or shatter both anchors. Watch for the &cBreach Captain&r in the last wave. He takes a beating before he goes down.
 
 If one of you goes down, your belongings stay with your body. Go back for them once it's safe.
 '''

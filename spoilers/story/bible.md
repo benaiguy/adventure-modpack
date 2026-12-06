@@ -33,8 +33,12 @@ dungeon signs, titles and loot, never by a human narrator.
 3. **Wings of Brass**: "the Makers flew"; brass, precision mechanisms, first Aeronautics flight, a crew of
    four flying 500+ blocks. Teaser: the shards hum and point toward something beyond the horizon.
 
-Nightly rifts (after *They Will Return*): **Host Vanguard** (`host_vanguard`), husks, drowned, strays,
-pillagers and vindicators led by a "Host Sergeant". No dungeon behind it yet; story raids
+Difficulty (Ben, 2026-12-06): the first rift must not be deadly. First Breach and the Shattered Vault
+are tuned gentle (husks, one stray, zombie guards with stone swords; no vindicators or creepers).
+Save axes, creepers and vindicators for higher tiers or later raids.
+
+Nightly rifts (after *They Will Return*): **Host Vanguard** (`host_vanguard`), husks, a drowned, a stray
+and pillagers led by a "Host Sergeant"; gentle at tier 0 and grows with the tier. No dungeon behind it yet; story raids
 (`schedule_weight` 0) never open on the schedule. A failed dungeon run leaves a dark portal that
 corrupts the ground and reopens with stronger waves at the next scheduled rift.
 
