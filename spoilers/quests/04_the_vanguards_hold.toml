@@ -38,6 +38,8 @@ deps = ["break_the_vanguard"]
 desc = '''
 &o"Look at what they leave behind: scraps of Maker brass, gear teeth, tool marks. The vanguard isn't marching straight out of the Hollow. It musters somewhere first, somewhere the Makers built.
 
+&oAnd grass. Chewed grass, in the pockets of every one of them. I cannot explain the grass.
+
 &oI know the work. That is a gearwright's hold, and I fear I know whose. Next time the sky tears, it will tear toward their muster hall. Be ready, all of you, before you say the word."
 '''
 [[quest.task]]
@@ -85,7 +87,9 @@ deps = ["the_gearwrights_hold"]
 desc = '''
 &o"Tobin Hale. He built that Warden to guard his seal-core, and the Hollow turned it against him. He always said he couldn't aim.
 
-&oThe banners said 'by order of the Crown.' The Host has never had a crown before. Keep your shards close."
+&oThe banners said 'by order of the Crown.' The Host has never had a crown before.
+
+&oAnd those standing orders. No shears. No wool. An army that bans scissors. I have seen many horrors in the Hollow, but never one with such specific opinions. Keep your shards close."
 '''
 [[quest.task]]
 type = "checkmark"

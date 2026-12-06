@@ -101,6 +101,17 @@ public final class ModContent {
             new Item.Properties().rarity(Rarity.UNCOMMON));
 
     /**
+     * The Sundered Host's masks: carved bone sheep faces with ram horns (never wool: wool is sacred to
+     * the Host). Raiders and guardians wear them on their heads; Minecraft draws a head-slot item that
+     * isn't armour on the mob's head, so no renderer code is needed. Models: tools/make_host_masks.py.
+     */
+    public static final DeferredItem<Item> HOST_MASK = ITEMS.registerSimpleItem("host_mask",
+            new Item.Properties().stacksTo(1));
+    /** The officers' mask: bigger horns, gold trim and a bell. */
+    public static final DeferredItem<Item> BELLWETHER_MASK = ITEMS.registerSimpleItem("bellwether_mask",
+            new Item.Properties().stacksTo(1).rarity(Rarity.UNCOMMON));
+
+    /**
      * Music. Tracks come from assets/incursions/sounds.json (in the jar or a resource pack); an event
      * with no sounds defined is simply silent. See docs/incursions-music.md.
      */
@@ -123,6 +134,8 @@ public final class ModContent {
                         output.accept(RIFT_SHARD.get());
                         output.accept(RIFT_STONE_ITEM.get());
                         output.accept(RIFT_ANCHOR_ITEM.get());
+                        output.accept(HOST_MASK.get());
+                        output.accept(BELLWETHER_MASK.get());
                     })
                     .build());
 

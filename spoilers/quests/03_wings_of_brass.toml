@@ -116,6 +116,8 @@ y = 0.0
 deps = ["lift_off"]
 desc = '''
 Get all four of you aboard the same ship and fly it somewhere new, at least 500 blocks from home. Land it, and plant a flag (a banner will do).
+
+&7The sheep near your landing site all turn to watch you plant it. Banners are mostly wool, after all.
 '''
 [[quest.task]]
 type = "checkmark"

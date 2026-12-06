@@ -79,6 +79,32 @@ public final class IncursionGameTests {
         helper.succeed();
     }
 
+    /** Host mobs wear the Host's masks unless a spawn entry picks their headgear; named officers wear the bellwether's. */
+    @GameTest(template = PLATFORM)
+    public static void hostMobsWearMasks(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        BlockPos at = helper.absolutePos(new BlockPos(8, 1, 8));
+        java.util.function.BiFunction<net.minecraft.world.entity.EntityType<?>, java.util.Map<net.minecraft.world.entity.EquipmentSlot, net.minecraft.world.item.Item>, net.adventurepack.incursions.content.SpawnEntry> entry =
+                (type, gear) -> new net.adventurepack.incursions.content.SpawnEntry(type, 1, 0, gear, 1F, java.util.Optional.empty());
+        java.util.function.Function<net.adventurepack.incursions.content.SpawnEntry, net.minecraft.world.entity.Mob> spawn = e -> {
+            Entity m = IncursionMobs.spawn(level, e, at.getX() + 0.5, at.getY(), at.getZ() + 0.5, IncursionMobs.RAID_TAG, -1);
+            helper.assertTrue(m instanceof net.minecraft.world.entity.Mob, "could not spawn " + e.entity());
+            return (net.minecraft.world.entity.Mob) m;
+        };
+        var head = net.minecraft.world.entity.EquipmentSlot.HEAD;
+        var husk = spawn.apply(entry.apply(net.minecraft.world.entity.EntityType.HUSK, java.util.Map.of()));
+        helper.assertTrue(husk.getItemBySlot(head).is(ModContent.HOST_MASK.get()), "husk has no Host mask");
+        var officer = spawn.apply(new net.adventurepack.incursions.content.SpawnEntry(net.minecraft.world.entity.EntityType.PILLAGER, 1, 0,
+                java.util.Map.of(), 1F, java.util.Optional.of("Host Bellwether")));
+        helper.assertTrue(officer.getItemBySlot(head).is(ModContent.BELLWETHER_MASK.get()), "officer has no bellwether mask");
+        var helmeted = spawn.apply(entry.apply(net.minecraft.world.entity.EntityType.STRAY, java.util.Map.of(head, net.minecraft.world.item.Items.IRON_HELMET)));
+        helper.assertTrue(helmeted.getItemBySlot(head).is(net.minecraft.world.item.Items.IRON_HELMET), "explicit headgear was replaced");
+        var cow = spawn.apply(entry.apply(net.minecraft.world.entity.EntityType.COW, java.util.Map.of()));
+        helper.assertTrue(cow.getItemBySlot(head).isEmpty(), "a cow got a mask");
+        for (Entity e : List.of(husk, officer, helmeted, cow)) e.discard();
+        helper.succeed();
+    }
+
     /** Every volume slider has a matching registered music event (and the reverse), including the defeat sting. */
     @GameTest(template = PLATFORM)
     public static void musicSlidersMatchSoundEvents(GameTestHelper helper) {

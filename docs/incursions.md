@@ -71,6 +71,7 @@ The numbers live in the server config, `<world>/serverconfig/incursions-server.t
 | `dungeons.wipeWindowSeconds` | 20 | Everyone inside dying within this window fails the run |
 | `dungeons.failedRunWaveBoost` | 1 | Tiers added to a portal's waves per failed run |
 | `dungeons.corruptionMaxBlocks` | 200 | Most ground blocks a closed portal corrupts; 0 turns it off |
+| `story.omenChance` | 4 | Percent chance of a small story omen in chat for some everyday actions; 0 turns omens off |
 
 | Command | What it does |
 |---|---|

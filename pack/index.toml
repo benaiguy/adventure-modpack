@@ -10,7 +10,7 @@ hash = "16a664c775f16baafeee2664cb0434c92569475081bb87ff3d0beef5b04c815d"
 
 [[files]]
 file = "config/ftbquests/quests/chapters/gears_and_omens.snbt"
-hash = "1c592d0dd0f0ee6f617b7b0927390d4134477dd6fd428ff85b3ae2bb26caa4ec"
+hash = "e9a77589e6c096880d66e64c8806607e0d5b50ffd385bc565393680dda58cb52"
 
 [[files]]
 file = "config/ftbquests/quests/chapters/the_first_breach.snbt"
@@ -30,7 +30,7 @@ hash = "54f8194b1fc9f39e694efc2568170a7ef0794b31af34a01213d32c0e8ab7bc3a"
 
 [[files]]
 file = "config/ftbquests/quests/lang/en_us.snbt"
-hash = "40e4ebcc21919d01aa82aca9b8ca05420fc761362570ab401e14ea90791c74f4"
+hash = "4cbde1ec5f8a238c7c52b2c8098e22d106eefc208b13552f7dae0f5afe903214"
 
 [[files]]
 file = "mods/appleskin.pw.toml"

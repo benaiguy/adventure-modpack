@@ -59,7 +59,9 @@
 	quest.101AB6ED3D09F52D.quest_desc: [
 		"&o\"Tobin Hale. He built that Warden to guard his seal-core, and the Hollow turned it against him. He always said he couldn't aim."
 		""
-		"&oThe banners said 'by order of the Crown.' The Host has never had a crown before. Keep your shards close.\""
+		"&oThe banners said 'by order of the Crown.' The Host has never had a crown before."
+		""
+		"&oAnd those standing orders. No shears. No wool. An army that bans scissors. I have seen many horrors in the Hollow, but never one with such specific opinions. Keep your shards close.\""
 	]
 	quest.101AB6ED3D09F52D.quest_subtitle: "A new page"
 	quest.101AB6ED3D09F52D.title: "Tobin's Notes"
@@ -70,6 +72,8 @@
 	quest.13238F5F9FCFC504.title: "Sound and Music"
 	quest.15BF454021F8A88E.quest_desc: [
 		"Get all four of you aboard the same ship and fly it somewhere new, at least 500 blocks from home. Land it, and plant a flag (a banner will do)."
+		""
+		"&7The sheep near your landing site all turn to watch you plant it. Banners are mostly wool, after all."
 	]
 	quest.15BF454021F8A88E.quest_subtitle: "All four aboard"
 	quest.15BF454021F8A88E.title: "Full Crew"
@@ -89,7 +93,7 @@
 		""
 		"&oLong ago our world, Vael, was whole like yours. The Makers held it together with great engines they called seals. Something in the dark between worlds, a hunger we named the Hollow, kept testing those seals."
 		""
-		"&oThe great seal failed. Vael broke into a thousand shards, and the Hollow has been gnawing on the pieces ever since. What crawls out of it now we call the Sundered Host: the lost and the drowned of every broken world, marching for whatever leads them."
+		"&oThe great seal failed. Vael broke into a thousand shards, and the Hollow has been gnawing on the pieces ever since. What crawls out of it now we call the Sundered Host: the lost and the drowned of every broken world, marching for whatever leads them. They wear its mark, a horned face carved in bone. I have never seen the face it was carved from."
 		""
 		"&oThe heart you silenced was one of our seal-cores, stolen and twisted to hold a rift open. Every rift has one. Silence a heart and a shard of Vael comes free. Keep them. I have a reason.\""
 	]
@@ -142,6 +146,8 @@
 	quest.30662C145BCB586F.title: "The Bones of Every Engine"
 	quest.37CB9FE9D57C323A.quest_desc: [
 		"Clear every wave, or shatter both anchors. Watch for the &cBreach Captain&r in the last wave. He takes a beating before he goes down."
+		""
+		"Every one of them wears the same carved bone mask: a long face, curling horns, purple war paint. The Captain's is bigger, with a bell on it. It's strangely unsettling."
 		""
 		"If one of you goes down, your belongings stay with your body. Go back for them once it's safe."
 	]
@@ -201,7 +207,7 @@
 	quest.505E06EBC2A3246A.quest_subtitle: "To be continued"
 	quest.505E06EBC2A3246A.title: "A Signal Beyond the Horizon"
 	quest.56D190765EBE3965.quest_desc: [
-		"At night now, all four of you can hear it: a low hum under the soil, like a vast machine turning over. The animals won't graze near it. The letter in your pocket is warm."
+		"At night now, all four of you can hear it: a low hum under the soil, like a vast machine turning over. The cows and pigs don't seem bothered, but every sheep in sight has stopped grazing to stare at the same patch of ground. The letter in your pocket is warm."
 		""
 		"A new line has appeared at the bottom, written in a hurry:"
 		""
@@ -221,7 +227,7 @@
 	quest.5FDE3CEAF09AB61A.quest_desc: [
 		"&o\"You have won a battle, and you have been noticed. A whole world is a feast to the Hollow. They will come again, on their own time, not yours."
 		""
-		"&oWhen you hear the horn, drop what you're doing.\""
+		"&oWhen you hear the horn, drop what you're doing. A ram's horn, by the sound of it. It is always a ram's horn.\""
 		""
 		"From now on, rifts can open by themselves at night, when at least three of you are around. After one ends you get a couple of quiet nights, then each night the odds climb. If a rift is coming, you'll feel it, and nobody will be able to sleep it off."
 		""
@@ -271,8 +277,17 @@
 	]
 	quest.6CAAFECD9623B55B.quest_subtitle: "Beat a nightly raid"
 	quest.6CAAFECD9623B55B.title: "Break the Vanguard"
+	quest.7297C8DA764E3774.quest_desc: [
+		"Every home needs beds, and every bed needs wool. Make a pair of &6Shears&r and give a sheep a haircut. It grows back. Nobody gets hurt."
+		""
+		"The sheep gives you a long, flat look while you work. Sheep do that."
+	]
+	quest.7297C8DA764E3774.quest_subtitle: "It grows back. Probably."
+	quest.7297C8DA764E3774.title: "A Fine Fleece"
 	quest.75B8D5CFAC983447.quest_desc: [
 		"&o\"Look at what they leave behind: scraps of Maker brass, gear teeth, tool marks. The vanguard isn't marching straight out of the Hollow. It musters somewhere first, somewhere the Makers built."
+		""
+		"&oAnd grass. Chewed grass, in the pockets of every one of them. I cannot explain the grass."
 		""
 		"&oI know the work. That is a gearwright's hold, and I fear I know whose. Next time the sky tears, it will tear toward their muster hall. Be ready, all of you, before you say the word.\""
 	]
@@ -294,6 +309,7 @@
 	quest.77A395557FD9B990.title: "Silence the Heart"
 	reward.0D4A59D4340DA03E.title: "Answer the call"
 	reward.13FC5292E9E206A6.title: "Follow the vanguard home"
+	reward.190B9CE1A153C488.title: "For the sheep. As an apology."
 	reward.222B61A6829EE72D.title: "The Host takes notice"
 	task.0537055DED8C8727.title: "Seal the Gearwright's Hold"
 	task.1C90B18C7AEB7E6F.title: "Got it"
@@ -316,6 +332,7 @@
 	task.62122B3AE5C12CE4.title: "Got it"
 	task.6B905C3C64853BFC.title: "We're ready"
 	task.6CAD7D22B2EF7201.title: "Win the First Breach"
+	task.702682781349EE7E.title: "Gave a sheep a haircut"
 	task.70F7F4C5827BE059.title: "We made the voyage"
 	task.72009E07D00AB543.title: "We'll keep them close"
 	task.74DC600E40F6884E.title: "Got it"

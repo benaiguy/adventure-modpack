@@ -45,6 +45,8 @@ deps = ["the_sky_splits"]
 desc = '''
 Clear every wave, or shatter both anchors. Watch for the &cBreach Captain&r in the last wave. He takes a beating before he goes down.
 
+Every one of them wears the same carved bone mask: a long face, curling horns, purple war paint. The Captain's is bigger, with a bell on it. It's strangely unsettling.
+
 If one of you goes down, your belongings stay with your body. Go back for them once it's safe.
 '''
 [[quest.task]]
@@ -119,7 +121,7 @@ Among the loot is a sliver of glowing stone, a &dRift Shard&r. When you hold it,
 
 &oLong ago our world, Vael, was whole like yours. The Makers held it together with great engines they called seals. Something in the dark between worlds, a hunger we named the Hollow, kept testing those seals.
 
-&oThe great seal failed. Vael broke into a thousand shards, and the Hollow has been gnawing on the pieces ever since. What crawls out of it now we call the Sundered Host: the lost and the drowned of every broken world, marching for whatever leads them.
+&oThe great seal failed. Vael broke into a thousand shards, and the Hollow has been gnawing on the pieces ever since. What crawls out of it now we call the Sundered Host: the lost and the drowned of every broken world, marching for whatever leads them. They wear its mark, a horned face carved in bone. I have never seen the face it was carved from.
 
 &oThe heart you silenced was one of our seal-cores, stolen and twisted to hold a rift open. Every rift has one. Silence a heart and a shard of Vael comes free. Keep them. I have a reason."
 '''
@@ -140,7 +142,7 @@ deps = ["what_the_vault_kept"]
 desc = '''
 &o"You have won a battle, and you have been noticed. A whole world is a feast to the Hollow. They will come again, on their own time, not yours.
 
-&oWhen you hear the horn, drop what you're doing."
+&oWhen you hear the horn, drop what you're doing. A ram's horn, by the sound of it. It is always a ram's horn."
 
 From now on, rifts can open by themselves at night, when at least three of you are around. After one ends you get a couple of quiet nights, then each night the odds climb. If a rift is coming, you'll feel it, and nobody will be able to sleep it off.
 

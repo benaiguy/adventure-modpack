@@ -2,6 +2,7 @@ package net.adventurepack.incursions.incursion;
 
 import java.util.Map;
 import javax.annotation.Nullable;
+import net.adventurepack.incursions.ModContent;
 import net.adventurepack.incursions.content.SpawnEntry;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
@@ -12,6 +13,9 @@ import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.MobSpawnType;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.monster.AbstractIllager;
+import net.minecraft.world.entity.monster.AbstractSkeleton;
+import net.minecraft.world.entity.monster.Zombie;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -27,6 +31,14 @@ public final class IncursionMobs {
     public static final String INCURSION_KEY = "incursions:incursion";
 
     private IncursionMobs() {}
+
+    /**
+     * Mobs whose models draw a head item where the mask belongs (zombies, skeletons, illagers and
+     * their kin). Others, such as bosses from other mods, keep their own look.
+     */
+    public static boolean wearsMask(Mob mob) {
+        return mob instanceof Zombie || mob instanceof AbstractSkeleton || mob instanceof AbstractIllager;
+    }
 
     public static boolean isIncursionMob(@Nullable Entity entity) {
         return entity != null && (entity.getTags().contains(RAID_TAG) || entity.getTags().contains(GUARDIAN_TAG));
@@ -57,6 +69,12 @@ public final class IncursionMobs {
             for (Map.Entry<EquipmentSlot, Item> e : entry.equipment().entrySet()) {
                 mob.setItemSlot(e.getKey(), new ItemStack(e.getValue()));
                 mob.setDropChance(e.getKey(), 0.0F);
+            }
+            if (!entry.equipment().containsKey(EquipmentSlot.HEAD) && wearsMask(mob)) {
+                // Named mobs are the Host's officers and wear the bellwether's mask.
+                mob.setItemSlot(EquipmentSlot.HEAD, new ItemStack(entry.name().isPresent()
+                        ? ModContent.BELLWETHER_MASK.get() : ModContent.HOST_MASK.get()));
+                mob.setDropChance(EquipmentSlot.HEAD, 0.0F);
             }
             float healthMultiplier = entry.healthMultiplier() * healthScale;
             if (healthMultiplier != 1.0F) {

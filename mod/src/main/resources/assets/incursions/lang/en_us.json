@@ -8,6 +8,8 @@
   "block.incursions.rift_lock": "Rift Lock",
   "item.incursions.rift_shard": "Rift Shard",
   "item.incursions.rift_key": "Rift Key",
+  "item.incursions.host_mask": "Host Mask",
+  "item.incursions.bellwether_mask": "Bellwether's Mask",
   "dimension.incursions.rift": "The Rift",
   "incursions.configuration.title": "Incursions Settings",
   "incursions.configuration.section.incursions.client.toml": "Music volume",
@@ -31,5 +33,7 @@
   "incursions.configuration.raidBlockDamage": "Raids damage blocks",
   "incursions.configuration.wipeWindowSeconds": "Wipe window (seconds)",
   "incursions.configuration.failedRunWaveBoost": "Stronger waves after a failed run (tiers)",
-  "incursions.configuration.corruptionMaxBlocks": "Corruption limit (blocks)"
+  "incursions.configuration.corruptionMaxBlocks": "Corruption limit (blocks)",
+  "incursions.configuration.story": "Story",
+  "incursions.configuration.omenChance": "Omen chance (%)"
 }

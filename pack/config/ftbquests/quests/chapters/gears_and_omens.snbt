@@ -119,6 +119,44 @@
 		}
 		{
 			dependencies: [
+				"446C75BF66220E6B"
+			]
+			icon: {
+				count: 1
+				id: "minecraft:shears"
+			}
+			id: "7297C8DA764E3774"
+			rewards: [
+				{
+					count: 8
+					id: "190B9CE1A153C488"
+					item: {
+						count: 1
+						id: "minecraft:wheat"
+					}
+					type: "item"
+				}
+			]
+			tasks: [
+				{
+					count: 1L
+					id: "1653A9C1D73220AC"
+					item: {
+						count: 1
+						id: "minecraft:shears"
+					}
+					type: "item"
+				}
+				{
+					id: "702682781349EE7E"
+					type: "checkmark"
+				}
+			]
+			x: 6.0d
+			y: 2.0d
+		}
+		{
+			dependencies: [
 				"236E783531B92808"
 			]
 			icon: {

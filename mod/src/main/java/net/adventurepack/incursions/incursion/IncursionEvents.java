@@ -12,6 +12,7 @@ public final class IncursionEvents {
     public static void register(IEventBus bus) {
         bus.addListener((ServerTickEvent.Post e) -> IncursionManager.tick(e.getServer()));
         IncursionScheduler.register(bus);
+        HostQuirks.register(bus);
         bus.addListener((PlayerEvent.PlayerRespawnEvent e) -> {
             if (e.getEntity() instanceof ServerPlayer p) IncursionManager.onRespawn(p);
         });
