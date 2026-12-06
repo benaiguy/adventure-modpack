@@ -29,7 +29,8 @@ import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemp
  */
 public final class SelfTest {
     public static final ResourceLocation QUICK_RAID = Incursions.id("test/quick");
-    public static final List<ResourceLocation> REQUIRED_RAIDS = List.of(Incursions.id("first_breach"), Incursions.id("host_vanguard"), QUICK_RAID);
+    public static final List<ResourceLocation> REQUIRED_RAIDS = List.of(Incursions.id("first_breach"), Incursions.id("host_vanguard"),
+            Incursions.id("gearwrights_muster"), QUICK_RAID);
     public static final List<ResourceLocation> REQUIRED_DUNGEONS = List.of(Incursions.id("shattered_vault"), Incursions.id("gearwrights_hold"),
             Incursions.id("test/mini_vault"), Incursions.id("test/mechanics"));
 
@@ -83,6 +84,8 @@ public final class SelfTest {
         for (Map.Entry<ResourceLocation, RaidDefinition> e : IncursionContent.raids().entrySet()) {
             e.getValue().dungeon().ifPresent(d -> check("raid " + e.getKey() + " links to existing dungeon " + d,
                     IncursionContent.dungeons().containsKey(d), ""));
+            check("raid " + e.getKey() + ": scheduled raids have no dungeon",
+                    e.getValue().scheduleWeight() == 0 || e.getValue().dungeon().isEmpty(), "");
         }
         // Dungeon bosses from other mods: with the mod installed, the real entity must be used, not the fallback.
         if (net.neoforged.fml.ModList.get().isLoaded("mowziesmobs")) {

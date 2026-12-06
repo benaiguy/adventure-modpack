@@ -38,19 +38,19 @@ are tuned gentle (husks, one stray, zombie guards with stone swords; no vindicat
 Save axes, creepers and vindicators for higher tiers or later raids.
 
 Nightly rifts (after *They Will Return*): **Host Vanguard** (`host_vanguard`), husks, a drowned, a stray
-and pillagers led by a "Host Sergeant"; gentle at tier 0 and grows with the tier. Its dungeon is **The Gearwright's Hold** (see below); story raids
+and pillagers led by a "Host Sergeant"; gentle at tier 0 and grows with the tier. **Rule (Ben, 2026-12-06): random/scheduled raids never have dungeons**; dungeons come only from story rifts; story raids
 (`schedule_weight` 0) never open on the schedule. A failed dungeon run leaves a dark portal that
 corrupts the ground and reopens with stronger waves at the next scheduled rift.
 
-**The Gearwright's Hold** (dungeon behind Host Vanguard, Dec 2026): a Maker workshop-fortress shard.
+**The Gearwright's Hold** (Dec 2026; chapter 4 "The Vanguard's Hold": after beating a Host Vanguard, Ilsa traces the vanguard to its muster hall and a quest opens the one-time story rift **The Muster Breach** (`gearwrights_muster`), which leads into the Hold): a Maker workshop-fortress shard.
 Tobin Hale, its gearwright, kept the Hold's seal-core and built **the Iron Warden** automaton (Mowzie's
 Ferrous Wroughtnaut) to guard it; the Host made the Hold its vanguard's barracks, twisted the core into
 a heart and the Hollow's taint woke the Warden. Tobin speaks through signs (dry, a bad shot). A Host
 sign reads "BY ORDER OF THE CROWN": the first hint at the Hollow Crown. Route: muster hall fight, Gear
 Court hub, Tobin's Study (lever riddle: sun and sea on, forest and night off) gives a bow, Target Range
 (three targets light three bulbs, bridge, key), Gear Pit parkour (lever bridge for everyone, key), two
-Rift Locks, the Warden ("strike his back"), heart. Repeats every time Host Vanguard is won until more
-nightly raids/dungeons exist.
+Rift Locks, the Warden ("strike his back"), heart. Ilsa's follow-up page names Tobin and notes the Host
+"never had a crown before".
 
 Not yet revealed: the Hollow Crown, what the shards are for, where Ilsa is, the far signal's source.
 

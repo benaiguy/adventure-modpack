@@ -1,0 +1,138 @@
+{
+	default_hide_dependency_lines: false
+	default_quest_shape: ""
+	filename: "the_vanguards_hold"
+	group: ""
+	hide_quest_until_deps_complete: true
+	icon: {
+		count: 1
+		id: "create:brass_casing"
+	}
+	id: "081B8AF1ADE8FC28"
+	order_index: 3
+	quest_links: [ ]
+	quests: [
+		{
+			dependencies: [
+				"5FDE3CEAF09AB61A"
+			]
+			icon: {
+				count: 1
+				id: "minecraft:crossbow"
+			}
+			id: "6CAAFECD9623B55B"
+			rewards: [
+				{
+					id: "77A72933189E7DCB"
+					type: "xp"
+					xp: 150
+				}
+			]
+			tasks: [
+				{
+					advancement: "incursions:story/raids/host_vanguard"
+					criterion: ""
+					id: "5F179566CBBFC614"
+					type: "advancement"
+				}
+			]
+			x: 0.0d
+			y: 0.0d
+		}
+		{
+			dependencies: [
+				"6CAAFECD9623B55B"
+			]
+			icon: {
+				count: 1
+				id: "create:brass_nugget"
+			}
+			id: "75B8D5CFAC983447"
+			rewards: [
+				{
+					command: "/incursion story trigger gearwrights_muster incursions:gearwrights_muster"
+					id: "13FC5292E9E206A6"
+					permission_level: 2
+					team_reward: true
+					type: "command"
+				}
+				{
+					id: "7EC76991A2CC28B9"
+					type: "xp"
+					xp: 100
+				}
+			]
+			tasks: [
+				{
+					id: "3072747196E082A1"
+					type: "checkmark"
+				}
+			]
+			x: 2.0d
+			y: 0.0d
+		}
+		{
+			dependencies: [
+				"75B8D5CFAC983447"
+			]
+			icon: {
+				count: 1
+				id: "incursions:rift_key"
+			}
+			id: "6C0F0B5CC5A164C0"
+			rewards: [
+				{
+					id: "315C766978B1DB1B"
+					type: "xp"
+					xp: 400
+				}
+				{
+					count: 2
+					id: "236E5A4C1F931FA5"
+					item: {
+						count: 1
+						id: "minecraft:golden_apple"
+					}
+					type: "item"
+				}
+			]
+			shape: "gear"
+			size: 1.5d
+			tasks: [
+				{
+					advancement: "incursions:story/dungeons/gearwrights_hold"
+					criterion: ""
+					id: "0537055DED8C8727"
+					type: "advancement"
+				}
+			]
+			x: 4.0d
+			y: 0.0d
+		}
+		{
+			dependencies: [
+				"6C0F0B5CC5A164C0"
+			]
+			icon: {
+				count: 1
+				id: "minecraft:writable_book"
+			}
+			id: "101AB6ED3D09F52D"
+			rewards: [
+				{
+					id: "301549E2A8CEA677"
+					type: "xp"
+					xp: 100
+				}
+			]
+			tasks: [
+				{
+					id: "72009E07D00AB543"
+					type: "checkmark"
+				}
+			]
+			x: 6.0d
+			y: 0.0d
+		}
+	]
+}

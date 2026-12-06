@@ -3,6 +3,10 @@
 		"How rifts, raids and dungeons work."
 	]
 	chapter.072D0B83A16FF98C.title: "Rift Field Guide"
+	chapter.081B8AF1ADE8FC28.chapter_subtitle: [
+		"They march from somewhere."
+	]
+	chapter.081B8AF1ADE8FC28.title: "4. The Vanguard's Hold"
 	chapter.1B98E5DAF0CC4BAE.chapter_subtitle: [
 		"The sky splits open."
 	]
@@ -52,6 +56,13 @@
 	]
 	quest.0F562BBCD4F55DA3.quest_subtitle: "Read this during the countdown!"
 	quest.0F562BBCD4F55DA3.title: "The Sky Splits"
+	quest.101AB6ED3D09F52D.quest_desc: [
+		"&o\"Tobin Hale. He built that Warden to guard his seal-core, and the Hollow turned it against him. He always said he couldn't aim."
+		""
+		"&oThe banners said 'by order of the Crown.' The Host has never had a crown before. Keep your shards close.\""
+	]
+	quest.101AB6ED3D09F52D.quest_subtitle: "A new page"
+	quest.101AB6ED3D09F52D.title: "Tobin's Notes"
 	quest.13238F5F9FCFC504.quest_desc: [
 		"Raids and dungeons have their own music. To change the volume, open &bMods > Incursions > Config&r from the title screen or pause menu. There's a slider for all music and one for each track."
 	]
@@ -248,6 +259,25 @@
 	]
 	quest.6AFCE0420A774511.quest_subtitle: "See what others can't"
 	quest.6AFCE0420A774511.title: "Eyes of the Maker"
+	quest.6C0F0B5CC5A164C0.quest_desc: [
+		"Win the raid, then step through. Some rooms bar their doors until every enemy is down. Locked doors need &6Rift Keys&r found inside, and keys crumble if you leave."
+		""
+		"Whatever guards the heart, the signs inside may tell you how to beat it."
+	]
+	quest.6C0F0B5CC5A164C0.quest_subtitle: "Seal the Host's muster hall"
+	quest.6C0F0B5CC5A164C0.title: "The Gearwright's Hold"
+	quest.6CAAFECD9623B55B.quest_desc: [
+		"The Host's vanguard comes at night now. Hold your ground and send one of its raids running."
+	]
+	quest.6CAAFECD9623B55B.quest_subtitle: "Beat a nightly raid"
+	quest.6CAAFECD9623B55B.title: "Break the Vanguard"
+	quest.75B8D5CFAC983447.quest_desc: [
+		"&o\"Look at what they leave behind: scraps of Maker brass, gear teeth, tool marks. The vanguard isn't marching straight out of the Hollow. It musters somewhere first, somewhere the Makers built."
+		""
+		"&oI know the work. That is a gearwright's hold, and I fear I know whose. Next time the sky tears, it will tear toward their muster hall. Be ready, all of you, before you say the word.\""
+	]
+	quest.75B8D5CFAC983447.quest_subtitle: "A new page"
+	quest.75B8D5CFAC983447.title: "Brass on Their Boots"
 	quest.76597FA72E9409F8.quest_desc: [
 		"&o\"The Makers did not walk between their cities. They flew, in great ships of brass and canvas."
 		""
@@ -263,10 +293,13 @@
 	quest.77A395557FD9B990.quest_subtitle: "Close the rift for good"
 	quest.77A395557FD9B990.title: "Silence the Heart"
 	reward.0D4A59D4340DA03E.title: "Answer the call"
+	reward.13FC5292E9E206A6.title: "Follow the vanguard home"
 	reward.222B61A6829EE72D.title: "The Host takes notice"
+	task.0537055DED8C8727.title: "Seal the Gearwright's Hold"
 	task.1C90B18C7AEB7E6F.title: "Got it"
 	task.1CA7145A302E3A79.title: "We're one party"
 	task.2AAAB26AC7F539CF.title: "Got it"
+	task.3072747196E082A1.title: "We're ready. Find their hall."
 	task.3F2C588D0E4BF943.title: "We flew"
 	task.43D06FD29595875C.title: "Hold a Rift Shard"
 	task.48C1875AF7D55E91.title: "Enter the rift"
@@ -277,11 +310,13 @@
 	task.535C3A8B0EFDA6EC.title: "Read the letter"
 	task.555015070656E77F.title: "Got it"
 	task.56E54FCDB95EDE18.title: "Then we'll fly"
+	task.5F179566CBBFC614.title: "Beat a Host Vanguard raid"
 	task.5F8607D1C79C1A60.title: "See a rift open"
 	task.60387E45FF942D2B.title: "Seal the Shattered Vault"
 	task.62122B3AE5C12CE4.title: "Got it"
 	task.6B905C3C64853BFC.title: "We're ready"
 	task.6CAD7D22B2EF7201.title: "Win the First Breach"
 	task.70F7F4C5827BE059.title: "We made the voyage"
+	task.72009E07D00AB543.title: "We'll keep them close"
 	task.74DC600E40F6884E.title: "Got it"
 }

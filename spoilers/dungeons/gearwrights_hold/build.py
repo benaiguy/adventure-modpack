@@ -1,4 +1,4 @@
-"""The Gearwright's Hold: the dungeon behind the Host Vanguard raid.
+"""The Gearwright's Hold: the dungeon behind the story rift The Muster Breach (quest chapter 4).
 
 A Maker workshop-fortress, a shard of Vael. Tobin Hale, its gearwright, kept the Hold's seal-core here
 and built an automaton, the Iron Warden, to guard it. The Sundered Host has taken the Hold as a muster

@@ -3,8 +3,9 @@
 Rifts open near the players, raid waves pour out, and a rift that the group beats stays open as a
 doorway into a pocket-dimension dungeon. Clearing the dungeon closes the rift for good.
 
-Status: **prototype**. Two raids (the story raid The First Breach and the nightly Host Vanguard),
-each with a dungeon behind it. Rifts open by command, by quest, or on an automatic nightly
+Status: **prototype**. Two story rifts (The First Breach and The Muster Breach), each with a dungeon
+behind it, and the nightly Host Vanguard raid. Random nightly raids never open a dungeon: dungeons only
+come from story rifts. Rifts open by command, by quest, or on an automatic nightly
 schedule (off until the story turns it on), and a difficulty tier rises as the group seals rifts. Story chains from the design doc come later.
 
 ## How a rift plays out
