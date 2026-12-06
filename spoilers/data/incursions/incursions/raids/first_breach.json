@@ -6,7 +6,7 @@
   "time_limit_seconds": 900,
   "retry_seconds": 300,
   "spawn_radius": 12,
-  "schedule_weight": 1,
+  "schedule_weight": 0,
   "dungeon": "incursions:shattered_vault",
   "waves": [
     {
@@ -15,51 +15,42 @@
       "spawns": [
         {
           "entity": "minecraft:husk",
-          "count": 4,
+          "count": 2,
           "per_extra_player": 1
         }
       ]
     },
     {
       "delay_seconds": 15,
-      "title": "Wave 2: archers on the rise",
+      "title": "Wave 2: an archer joins them",
       "spawns": [
         {
           "entity": "minecraft:husk",
-          "count": 3,
+          "count": 2,
           "per_extra_player": 1
         },
         {
           "entity": "minecraft:stray",
-          "count": 2,
-          "per_extra_player": 1,
-          "equipment": {
-            "head": "minecraft:leather_helmet"
-          }
+          "count": 1
         }
       ]
     },
     {
       "delay_seconds": 20,
-      "title": "Wave 3: the breachers",
+      "title": "Wave 3: the Breach Captain",
       "spawns": [
         {
-          "entity": "minecraft:vindicator",
-          "count": 2,
-          "per_extra_player": 1
-        },
-        {
-          "entity": "minecraft:creeper",
+          "entity": "minecraft:husk",
           "count": 2
         },
         {
-          "entity": "minecraft:vindicator",
+          "entity": "minecraft:husk",
           "count": 1,
           "name": "Breach Captain",
           "health_multiplier": 3.0,
           "equipment": {
-            "mainhand": "minecraft:iron_axe",
-            "head": "minecraft:iron_helmet"
+            "mainhand": "minecraft:stone_sword",
+            "head": "minecraft:leather_helmet"
           }
         }
       ]

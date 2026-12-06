@@ -56,6 +56,16 @@ public abstract class IncursionEvent extends Event {
         }
     }
 
+    /**
+     * Everyone in the dungeon run went down: they were sent home and the portal closed, leaving
+     * corruption around it. It reopens with stronger waves at the next raid.
+     */
+    public static final class RunFailed extends IncursionEvent {
+        public RunFailed(MinecraftServer server, Incursion incursion) {
+            super(server, incursion);
+        }
+    }
+
     /** The players closed the rift for good: its dungeon was cleared, or a raid with no dungeon was won. */
     public static final class Sealed extends IncursionEvent {
         public Sealed(MinecraftServer server, Incursion incursion) {

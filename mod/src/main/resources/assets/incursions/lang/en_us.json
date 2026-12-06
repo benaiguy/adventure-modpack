@@ -17,5 +17,17 @@
   "incursions.configuration.dungeon": "Dungeon",
   "incursions.configuration.boss": "Boss",
   "incursions.configuration.victory": "Victory Sting",
-  "incursions.configuration.defeat": "Defeat Sting"
+  "incursions.configuration.defeat": "Defeat Sting",
+  "incursions.configuration.section.incursions.server.toml": "Rifts (server)",
+  "incursions.configuration.section.incursions.server.toml.title": "Incursions server settings",
+  "incursions.configuration.schedule": "Automatic rifts",
+  "incursions.configuration.raids": "Raids",
+  "incursions.configuration.dungeons": "Dungeons",
+  "incursions.configuration.cooldownNights": "Cooldown (nights)",
+  "incursions.configuration.nightlyChanceStep": "Nightly chance step (%)",
+  "incursions.configuration.minPlayers": "Players needed online",
+  "incursions.configuration.raidBlockDamage": "Raids damage blocks",
+  "incursions.configuration.wipeWindowSeconds": "Wipe window (seconds)",
+  "incursions.configuration.failedRunWaveBoost": "Stronger waves after a failed run (tiers)",
+  "incursions.configuration.corruptionMaxBlocks": "Corruption limit (blocks)"
 }

@@ -29,7 +29,7 @@ import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemp
  */
 public final class SelfTest {
     public static final ResourceLocation QUICK_RAID = Incursions.id("test/quick");
-    public static final List<ResourceLocation> REQUIRED_RAIDS = List.of(Incursions.id("first_breach"), QUICK_RAID);
+    public static final List<ResourceLocation> REQUIRED_RAIDS = List.of(Incursions.id("first_breach"), Incursions.id("host_vanguard"), QUICK_RAID);
     public static final List<ResourceLocation> REQUIRED_DUNGEONS = List.of(Incursions.id("shattered_vault"), Incursions.id("test/mini_vault"));
 
     public record Result(int passed, int failed, List<String> lines) {}

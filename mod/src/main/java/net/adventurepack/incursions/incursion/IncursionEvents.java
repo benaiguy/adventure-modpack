@@ -15,6 +15,15 @@ public final class IncursionEvents {
         bus.addListener((PlayerEvent.PlayerRespawnEvent e) -> {
             if (e.getEntity() instanceof ServerPlayer p) IncursionManager.onRespawn(p);
         });
+        bus.addListener((net.neoforged.neoforge.event.entity.living.LivingDeathEvent e) -> {
+            if (e.getEntity() instanceof ServerPlayer p) IncursionManager.onPlayerDeath(p);
+        });
+        bus.addListener((net.neoforged.neoforge.event.entity.player.CanPlayerSleepEvent e) -> {
+            ServerPlayer p = e.getEntity();
+            if (e.getProblem() == null && IncursionScheduler.blocksSleep(p.getServer())) {
+                e.setProblem(net.minecraft.world.entity.player.Player.BedSleepingProblem.NOT_SAFE);
+            }
+        });
         bus.addListener((PlayerEvent.PlayerLoggedInEvent e) -> {
             if (e.getEntity() instanceof ServerPlayer p) IncursionManager.onLogin(p);
         });

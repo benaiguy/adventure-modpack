@@ -7,6 +7,7 @@ import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.suggestion.SuggestionProvider;
 import java.util.List;
 import javax.annotation.Nullable;
+import net.adventurepack.incursions.IncursionsConfig;
 import net.adventurepack.incursions.content.IncursionContent;
 import net.adventurepack.incursions.incursion.Incursion;
 import net.adventurepack.incursions.incursion.IncursionManager;
@@ -70,19 +71,23 @@ public final class IncursionCommand {
                         .executes(IncursionCommand::scheduleStatus)
                         .then(Commands.literal("on").executes(ctx -> scheduleEnable(ctx, true)))
                         .then(Commands.literal("off").executes(ctx -> scheduleEnable(ctx, false)))
-                        .then(Commands.literal("every")
-                                .then(Commands.argument("minutes", IntegerArgumentType.integer(1, IncursionSchedule.MAX_MINUTES))
-                                        .executes(ctx -> scheduleEvery(ctx, IntegerArgumentType.getInteger(ctx, "minutes"),
-                                                IntegerArgumentType.getInteger(ctx, "minutes")))
-                                        .then(Commands.argument("maxMinutes", IntegerArgumentType.integer(1, IncursionSchedule.MAX_MINUTES))
-                                                .executes(ctx -> scheduleEvery(ctx, IntegerArgumentType.getInteger(ctx, "minutes"),
-                                                        IntegerArgumentType.getInteger(ctx, "maxMinutes"))))))
-                        .then(Commands.literal("in")
-                                .then(Commands.argument("minutes", IntegerArgumentType.integer(0, IncursionSchedule.MAX_MINUTES))
-                                        .executes(ctx -> scheduleIn(ctx, IntegerArgumentType.getInteger(ctx, "minutes")))))
+                        .then(Commands.literal("tonight").executes(IncursionCommand::scheduleTonight))
                         .then(Commands.literal("players")
                                 .then(Commands.argument("count", IntegerArgumentType.integer(1, 100))
-                                        .executes(ctx -> schedulePlayers(ctx, IntegerArgumentType.getInteger(ctx, "count"))))))
+                                        .executes(ctx -> scheduleConfig(ctx, IncursionsConfig.MIN_PLAYERS, IntegerArgumentType.getInteger(ctx, "count"),
+                                                "Automatic rifts now need at least %d player(s) online."))))
+                        .then(Commands.literal("cooldown")
+                                .then(Commands.argument("nights", IntegerArgumentType.integer(0, 30))
+                                        .executes(ctx -> scheduleConfig(ctx, IncursionsConfig.COOLDOWN_NIGHTS, IntegerArgumentType.getInteger(ctx, "nights"),
+                                                "Rifts now wait %d night(s) after the last one before the nightly chance starts."))))
+                        .then(Commands.literal("chance")
+                                .then(Commands.argument("percentPerNight", IntegerArgumentType.integer(1, 100))
+                                        .executes(ctx -> scheduleConfig(ctx, IncursionsConfig.NIGHTLY_CHANCE_STEP, IntegerArgumentType.getInteger(ctx, "percentPerNight"),
+                                                "After the cooldown, the nightly rift chance now grows by %d%% per night.")))))
+                .then(Commands.literal("damage")
+                        .executes(IncursionCommand::damageStatus)
+                        .then(Commands.literal("on").executes(ctx -> damageSet(ctx, true)))
+                        .then(Commands.literal("off").executes(ctx -> damageSet(ctx, false))))
                 .then(Commands.literal("next").executes(IncursionCommand::next))
                 .then(Commands.literal("queue")
                         .executes(IncursionCommand::queueList)
@@ -145,8 +150,10 @@ public final class IncursionCommand {
         for (Incursion inc : active) {
             String line = "#" + inc.id + " " + inc.raidId + " " + inc.phase
                     + " at " + inc.origin.getX() + " " + inc.origin.getY() + " " + inc.origin.getZ()
+                    + (inc.surge > 0 ? ", " + inc.surge + " failed run(s), waves at tier " + inc.waveTier() : "")
                     + switch (inc.phase) {
                         case RAID -> ", wave " + (inc.waveIndex + 1) + ", " + inc.mobs.size() + " mobs";
+                        case LINGERING -> ", closed, " + inc.corrupted.size() + " blocks corrupted";
                         case DUNGEON_OPEN -> ", dungeon " + inc.dungeonId + ", " + inc.playersInside.size()
                                 + " inside, " + inc.guardians.size() + " guardians";
                         default -> "";
@@ -192,7 +199,7 @@ public final class IncursionCommand {
         ServerLevel level = source.getServer().getLevel(inc.dimension);
         if (level == null) return 0;
         switch (inc.phase) {
-            case WARNING, RAID, DORMANT -> {
+            case WARNING, RAID, DORMANT, LINGERING -> {
                 // Remember it, then win the raid so it opens through the normal path.
                 inc.dungeonOverride = dungeon;
                 IncursionManager.forceEnd(source.getServer(), inc, "win");
@@ -223,19 +230,31 @@ public final class IncursionCommand {
         CommandSourceStack source = ctx.getSource();
         MinecraftServer server = source.getServer();
         IncursionSchedule s = schedule(source);
-        String window = s.minMinutes == s.maxMinutes ? s.minMinutes + " min" : s.minMinutes + " to " + s.maxMinutes + " min";
-        source.sendSuccess(() -> Component.literal("Rift schedule: " + (s.enabled ? "ON" : "OFF") + ", every " + window
-                + " of play, needs " + s.minPlayers + "+ online").withStyle(ChatFormatting.LIGHT_PURPLE), false);
-        String next = switch (s.waitReason(server.getPlayerCount(), !IncursionManager.active(server).isEmpty())) {
+        IncursionSchedule.Rules rules = IncursionScheduler.rules();
+        source.sendSuccess(() -> Component.literal("Rift schedule: " + (s.enabled ? "ON" : "OFF") + ". Nights only, needs "
+                + rules.minPlayers() + "+ online, " + rules.cooldownNights() + "-night cooldown, then +" + rules.chanceStep()
+                + "% chance per night").withStyle(ChatFormatting.LIGHT_PURPLE), false);
+        String counted = "Nights counted since the last rift: " + s.nights
+                + (s.cooldownLeft(rules) > 0 ? " (" + s.cooldownLeft(rules) + " more of cooldown)" : "")
+                + ". Next counted night: " + s.nextChance(rules) + "% chance.";
+        source.sendSuccess(() -> Component.literal(counted), false);
+        long dayTime = server.overworld().getDayTime();
+        String now = switch (IncursionScheduler.waitReason(server)) {
             case PAUSED -> "Paused. Turn it on with /incursion schedule on";
-            case NOT_ENOUGH_PLAYERS -> "Waiting for " + s.minPlayers + " players online"
-                    + (s.ticksLeft >= 0 ? " (" + IncursionSchedule.formatTicks(s.ticksLeft) + " left)" : "");
-            case RIFT_ACTIVE -> "Waiting until the open rift is dealt with"
-                    + (s.ticksLeft >= 0 ? " (then " + IncursionSchedule.formatTicks(s.ticksLeft) + ")" : "");
-            case RUNNING -> s.ticksLeft == 0 ? "Due now, waiting for someone in the Overworld"
-                    : "Next rift in about " + IncursionSchedule.formatTicks(s.ticksLeft < 0 ? s.minMinutes * IncursionSchedule.TICKS_PER_MINUTE : s.ticksLeft);
+            case NOT_ENOUGH_PLAYERS -> "Waiting for " + rules.minPlayers() + " players online";
+            case RIFT_ACTIVE -> "Waiting until the open rift is dealt with";
+            case DAYTIME -> "Daytime; rifts only open at night";
+            case RUNNING -> "Night, watching";
         };
-        source.sendSuccess(() -> Component.literal(next), false);
+        String pending = !s.pending ? "No rift rolled for tonight."
+                : s.pendingDay == IncursionSchedule.day(dayTime) && IncursionSchedule.isNight(dayTime)
+                        ? (IncursionSchedule.timeOfDay(dayTime) >= s.pendingTime ? "A rift is due now (waiting for someone in the Overworld)."
+                                : "A rift opens tonight in about " + IncursionSchedule.formatTicks(s.pendingTime - IncursionSchedule.timeOfDay(dayTime)) + ".")
+                        : "A rift is waiting for the next counted night.";
+        source.sendSuccess(() -> Component.literal(now + ". " + pending), false);
+        IncursionScheduler.lingering(server).ifPresent(l -> source.sendSuccess(() -> Component.literal(
+                "Closed portal #" + l.id + " (" + l.raidId + ", " + l.surge + " failed run(s)) reopens at the next scheduled rift, even with the schedule off.")
+                .withStyle(ChatFormatting.RED), false));
         source.sendSuccess(() -> Component.literal("Queue: " + (s.queue.isEmpty() ? "empty (random pick)" : s.queue)
                 + ". Tier " + s.tier + ". Scheduled rifts so far: " + s.fired), false);
         return s.enabled ? 1 : 0;
@@ -245,41 +264,55 @@ public final class IncursionCommand {
         CommandSourceStack source = ctx.getSource();
         IncursionSchedule s = schedule(source);
         s.enabled = on;
-        if (on) s.roll(source.getServer().overworld().getRandom());
         changed(source);
+        IncursionSchedule.Rules rules = IncursionScheduler.rules();
         source.sendSuccess(() -> Component.literal(on
-                ? "Rift schedule ON. Next rift in about " + IncursionSchedule.formatTicks(s.ticksLeft) + " of play."
+                ? "Rift schedule ON. Rifts open at night with " + rules.minPlayers() + "+ players online: "
+                        + (s.cooldownLeft(rules) > 0 ? s.cooldownLeft(rules) + " quiet night(s) first, then " : "")
+                        + "a chance that grows " + rules.chanceStep() + "% each night."
                 : "Rift schedule OFF. Rifts only open by command until you turn it back on."), true);
         return 1;
     }
 
-    private static int scheduleEvery(CommandContext<CommandSourceStack> ctx, int min, int max) {
+    private static int scheduleTonight(CommandContext<CommandSourceStack> ctx) {
         CommandSourceStack source = ctx.getSource();
+        MinecraftServer server = source.getServer();
         IncursionSchedule s = schedule(source);
-        s.setWindow(Math.min(min, max), Math.max(min, max));
-        s.roll(source.getServer().overworld().getRandom());
+        s.forceTonight(server.overworld().getDayTime(), server.overworld().getRandom());
         changed(source);
-        String window = s.minMinutes == s.maxMinutes ? s.minMinutes + " minutes" : s.minMinutes + " to " + s.maxMinutes + " minutes";
-        source.sendSuccess(() -> Component.literal("Rifts now open every " + window + " of play. Next in about "
-                + IncursionSchedule.formatTicks(s.ticksLeft) + (s.enabled ? "." : " once the schedule is on.")), true);
+        source.sendSuccess(() -> Component.literal("A rift will open at a random time tonight (or the next night with enough players"
+                + (s.enabled ? "" : ", once the schedule is on") + ")."), true);
         return 1;
     }
 
-    private static int scheduleIn(CommandContext<CommandSourceStack> ctx, int minutes) {
+    private static int scheduleConfig(CommandContext<CommandSourceStack> ctx, net.neoforged.neoforge.common.ModConfigSpec.IntValue value,
+                                      int v, String message) {
         CommandSourceStack source = ctx.getSource();
-        IncursionSchedule s = schedule(source);
-        s.setTicksLeft(Math.max(1, minutes * IncursionSchedule.TICKS_PER_MINUTE));
-        changed(source);
-        source.sendSuccess(() -> Component.literal("Next rift in about " + IncursionSchedule.formatTicks(s.ticksLeft) + " of play"
-                + (s.enabled ? "." : " once the schedule is on.")), true);
+        if (!IncursionsConfig.set(value, v)) {
+            source.sendFailure(Component.literal("The server config isn't loaded yet."));
+            return 0;
+        }
+        source.sendSuccess(() -> Component.literal(String.format(message, v) + " (saved in serverconfig/incursions-server.toml)"), true);
         return 1;
     }
 
-    private static int schedulePlayers(CommandContext<CommandSourceStack> ctx, int count) {
+    private static int damageStatus(CommandContext<CommandSourceStack> ctx) {
+        boolean on = IncursionsConfig.raidBlockDamage();
+        ctx.getSource().sendSuccess(() -> Component.literal(on
+                ? "Raid block damage is ON (Sable contraptions are always safe). /incursion damage off to stop it."
+                : "Raid block damage is OFF. /incursion damage on to allow it."), false);
+        return on ? 1 : 0;
+    }
+
+    private static int damageSet(CommandContext<CommandSourceStack> ctx, boolean on) {
         CommandSourceStack source = ctx.getSource();
-        schedule(source).minPlayers = count;
-        changed(source);
-        source.sendSuccess(() -> Component.literal("The rift countdown now only runs with at least " + count + " player(s) online."), true);
+        if (!IncursionsConfig.set(IncursionsConfig.RAID_BLOCK_DAMAGE, on)) {
+            source.sendFailure(Component.literal("The server config isn't loaded yet."));
+            return 0;
+        }
+        source.sendSuccess(() -> Component.literal(on
+                ? "Raid mobs can now damage blocks again (except Sable contraptions)."
+                : "Raid mobs can no longer damage blocks."), true);
         return 1;
     }
 

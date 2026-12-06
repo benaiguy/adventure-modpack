@@ -3,6 +3,7 @@ package net.adventurepack.incursions.compat;
 import java.util.List;
 import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.function.BiPredicate;
+import net.adventurepack.incursions.IncursionsConfig;
 import net.adventurepack.incursions.ModContent;
 import net.adventurepack.incursions.incursion.IncursionMobs;
 import net.minecraft.core.BlockPos;
@@ -15,8 +16,9 @@ import net.neoforged.neoforge.event.level.ExplosionEvent;
 
 /**
  * Raid rule (Ben's call): raid mobs may damage builds, including loose Create blocks, but never blocks
- * that are part of a Sable sub-level. Applies to explosions and block-breaking caused by raid or
- * dungeon mobs; everything else behaves like vanilla.
+ * that are part of a Sable sub-level. With {@code raidBlockDamage = false} in the server config they
+ * break nothing at all. Applies to explosions and block-breaking caused by raid or dungeon mobs;
+ * everything else behaves like vanilla.
  */
 public final class GriefGuard {
     private static final List<BiPredicate<Level, BlockPos>> PROTECTORS = new CopyOnWriteArrayList<>();
@@ -36,6 +38,7 @@ public final class GriefGuard {
         bus.addListener(GriefGuard::onExplosion);
         bus.addListener(GriefGuard::onMobDestroyBlock);
         bus.addListener(GriefGuard::onPlayerBreak);
+        bus.addListener(GriefGuard::onMobGriefing);
     }
 
     /** True for the rift's own blocks that nobody may break by hand, creative mode included. */
@@ -78,13 +81,21 @@ public final class GriefGuard {
     private static void onExplosion(ExplosionEvent.Detonate event) {
         if (isCausedByIncursion(event.getExplosion())) {
             Level level = event.getLevel();
-            event.getAffectedBlocks().removeIf(pos -> isProtected(level, pos));
+            if (!IncursionsConfig.raidBlockDamage()) event.getAffectedBlocks().clear();
+            else event.getAffectedBlocks().removeIf(pos -> isProtected(level, pos));
+        }
+    }
+
+    /** With block damage off, raid mobs also can't break doors, trample crops or pick up blocks. */
+    private static void onMobGriefing(net.neoforged.neoforge.event.entity.EntityMobGriefingEvent event) {
+        if (!IncursionsConfig.raidBlockDamage() && IncursionMobs.isIncursionMob(event.getEntity())) {
+            event.setCanGrief(false);
         }
     }
 
     private static void onMobDestroyBlock(LivingDestroyBlockEvent event) {
         Entity entity = event.getEntity();
-        if (IncursionMobs.isIncursionMob(entity) && isProtected(entity.level(), event.getPos())) {
+        if (IncursionMobs.isIncursionMob(entity) && (!IncursionsConfig.raidBlockDamage() || isProtected(entity.level(), event.getPos()))) {
             event.setCanceled(true);
         }
     }

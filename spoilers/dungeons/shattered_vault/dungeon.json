@@ -44,7 +44,7 @@
     "Z": {
       "entity": "minecraft:zombie",
       "equipment": {
-        "mainhand": "minecraft:iron_sword",
+        "mainhand": "minecraft:stone_sword",
         "head": "minecraft:chainmail_helmet"
       }
     },
@@ -55,11 +55,12 @@
       }
     },
     "W": {
-      "entity": "minecraft:vindicator",
+      "entity": "minecraft:zombie",
       "name": "Vault Warden",
-      "health_multiplier": 2.0,
+      "health_multiplier": 3.0,
       "equipment": {
-        "mainhand": "minecraft:iron_axe"
+        "mainhand": "minecraft:stone_sword",
+        "head": "minecraft:chainmail_helmet"
       }
     }
   },

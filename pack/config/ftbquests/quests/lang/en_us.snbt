@@ -130,7 +130,7 @@
 	quest.30662C145BCB586F.quest_subtitle: "Andesite alloy"
 	quest.30662C145BCB586F.title: "The Bones of Every Engine"
 	quest.37CB9FE9D57C323A.quest_desc: [
-		"Clear every wave, or shatter both anchors. Watch for the &cBreach Captain&r in the last wave. He hits hard."
+		"Clear every wave, or shatter both anchors. Watch for the &cBreach Captain&r in the last wave. He takes a beating before he goes down."
 		""
 		"If one of you goes down, your belongings stay with your body. Go back for them once it's safe."
 	]
@@ -150,6 +150,7 @@
 		""
 		"&e-&r You can't break or place blocks, but chests, doors and buttons work."
 		"&e-&r If you fall, you wake at the entrance and can go again."
+		"&e-&r If all of you fall at once, the rift throws you out and seals itself. Your gear waits in front of the frame. It opens again at the next raid, with tougher attackers."
 	]
 	quest.4054FBBA8A9F8F65.quest_subtitle: "The rift stays open"
 	quest.4054FBBA8A9F8F65.title: "Step Through"
@@ -211,7 +212,9 @@
 		""
 		"&oWhen you hear the horn, drop what you're doing.\""
 		""
-		"From now on, rifts open by themselves every so often. Each one you beat opens a doorway; each one you seal frees another shard."
+		"From now on, rifts can open by themselves at night, when at least three of you are around. After one ends you get a couple of quiet nights, then each night the odds climb. If a rift is coming, you'll feel it, and nobody will be able to sleep it off."
+		""
+		"Some rifts open a doorway when you beat them; each one you seal frees another shard."
 		""
 		"Claim the reward to accept what's coming."
 	]
