@@ -497,6 +497,11 @@ def build(kit):
     for x in range(43, 46):
         for y in range(S, S + 4):
             d.set((x, y, gz0), "incursions:rift_lock")
+    for x in (42, 46):
+        for y in range(S, S + 5):
+            d.set((x, y, gz0), "create:brass_casing")
+    for x in range(42, 47):
+        d.set((x, S + 4, gz0), "create:brass_casing")
     # Cut the corners to make the hall an octagon.
     for i in range(6):
         for y in range(S, by1):
