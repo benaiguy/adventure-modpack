@@ -3,7 +3,7 @@
 Players: please don't read this. Claude is the game master; Ben is a player and never narrates.
 Tone: light, warm, a little mysterious, Zelda-flavoured (a guide's voice, a sealed evil, collectible
 shards, dungeons with a heart at the end). Four co-op players. Story is told through the quest book,
-dungeon signs, titles and loot, never by a human narrator.
+dungeon journals, signs, titles and loot, never by a human narrator.
 
 ## The world
 
@@ -45,8 +45,8 @@ corrupts the ground and reopens with stronger waves at the next scheduled rift.
 **The Gearwright's Hold** (Dec 2026; chapter 4 "The Vanguard's Hold": after beating a Host Vanguard, Ilsa traces the vanguard to its muster hall and a quest opens the one-time story rift **The Muster Breach** (`gearwrights_muster`), which leads into the Hold): a Maker workshop-fortress shard.
 Tobin Hale, its gearwright, kept the Hold's seal-core and built **the Iron Warden** automaton (Mowzie's
 Ferrous Wroughtnaut) to guard it; the Host made the Hold its vanguard's barracks, twisted the core into
-a heart and the Hollow's taint woke the Warden. Tobin speaks through signs (dry, a bad shot). A Host
-sign reads "BY ORDER OF THE CROWN": the first hint at the Hollow Crown. Route: muster hall fight, Gear
+a heart and the Hollow's taint woke the Warden. Tobin speaks through journal pages on lecterns (dry, a bad shot). A Host
+hanging sign reads "BY ORDER OF THE CROWN": the first hint at the Hollow Crown. Route: muster hall fight, Gear
 Court hub, Tobin's Study (lever riddle: sun and sea on, forest and night off) gives a bow, Target Range
 (three targets light three bulbs, bridge, key), Gear Pit parkour (lever bridge for everyone, key), two
 Rift Locks, the Warden ("strike his back"), heart. Ilsa's follow-up page names Tobin and notes the Host
@@ -94,7 +94,7 @@ many.**
 | Ch2 *They Will Return* | The Host's horn is always a ram's horn. |
 | Ch3 *Full Crew* | The sheep watch you plant your banner (banners are mostly wool). |
 | Ch4 *Brass on Their Boots* | Chewed grass in every raider's pockets; Ilsa can't explain it. |
-| Gearwright's Hold, muster hall | Hay bales in the Host camp; sign "STANDING ORDERS: 1. No shears. 2. No wool. EVER. 3. Grass: 2/day." next to "BY ORDER OF THE CROWN". |
+| Gearwright's Hold, muster hall | Hay bales in the Host camp; hanging sign "STANDING ORDERS: 1. No shears. 2. No wool. EVER. 3. Grass: 2/day." next to "BY ORDER OF THE CROWN". |
 | Ch4 *Tobin's Notes* | Ilsa on the standing orders: "An army that bans scissors... never one with such specific opinions." |
 
 Ideas for later clues: raiders go for shears and beds first in a raid; a raider stops mid-fight to

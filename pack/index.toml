@@ -30,7 +30,7 @@ hash = "54f8194b1fc9f39e694efc2568170a7ef0794b31af34a01213d32c0e8ab7bc3a"
 
 [[files]]
 file = "config/ftbquests/quests/lang/en_us.snbt"
-hash = "4cbde1ec5f8a238c7c52b2c8098e22d106eefc208b13552f7dae0f5afe903214"
+hash = "5f4204a59a3a2aeeca2c89ed2dce5978fbacb1ce44c7188446151668887ebdc0"
 
 [[files]]
 file = "mods/appleskin.pw.toml"
@@ -233,8 +233,8 @@ hash = "496f96a4d4ed8abaf356094ca3622022c1666453c32248262d7ef79973b10329"
 metafile = true
 
 [[files]]
-file = "mods/incursions-0.1.9.jar"
-hash = "348824f157700741ba8253cbf73ed80382849bcb3ea4c8b1a497f3367a7e3a7d"
+file = "mods/incursions-0.1.10.jar"
+hash = "57799e1cca179d6d274764ee9762ed7a878ddd14d11773c1d1a325bdaf74524b"
 
 [[files]]
 file = "mods/interiors.pw.toml"

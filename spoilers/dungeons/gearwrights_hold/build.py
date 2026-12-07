@@ -61,13 +61,18 @@ def build(kit):
                 else:
                     d.set((x, y, z), FLOOR)
 
-    def wall_pillars(x0, z0, x1, z1, y0, y1, step=6, beams=True, lanterns=True, soul=False):
+    def wall_pillar(x, z, y0, y1):
+        for y in range(y0, y1):
+            d.set((x, y, z), "minecraft:polished_tuff" if (y - y0) % 4 else "minecraft:chiseled_tuff")
+        d.set((x, y0, z), "minecraft:polished_deepslate")
+        d.set((x, y1 - 1, z), "minecraft:chiseled_tuff_bricks")
+
+    def wall_pillars(x0, z0, x1, z1, y0, y1, step=6, beams=True, lanterns=True, soul=False, skip_east=False):
         """Pillars stuck to the inside of the walls, joined by ceiling beams; lanterns between."""
         def pillar(x, z, beam_dir):
-            for y in range(y0, y1):
-                d.set((x, y, z), "minecraft:polished_tuff" if (y - y0) % 4 else "minecraft:chiseled_tuff")
-            d.set((x, y0, z), "minecraft:polished_deepslate")
-            d.set((x, y1 - 1, z), "minecraft:chiseled_tuff_bricks")
+            if skip_east and x == x1 - 1:
+                return
+            wall_pillar(x, z, y0, y1)
         xs = list(range(x0 + 2, x1 - 1, step))
         zs = list(range(z0 + 2, z1 - 1, step))
         for x in xs:
@@ -126,10 +131,15 @@ def build(kit):
     d.set((ex0 + 1, S, 96), "minecraft:barrel[facing=up]")
     d.set((ex0 + 1, S + 1, 96), "minecraft:barrel[facing=up]")
     d.set((ex0 + 2, S, 96), "minecraft:barrel[facing=up]")
-    d.set((ex1 - 1, S, 96), "minecraft:decorated_pot[facing=north]")
-    d.set((ex1 - 1, S, 95), "minecraft:decorated_pot[facing=north]")
-    d.sign((44, S + 1, ez1 - 2), "north", ["GEARWRIGHT'S", "HOLD", "T. Hale, Maker", "Wipe your boots"])
-    d.sign((ex0 + 1, S + 1, 89), "east", ["The Hollow took", "the east wing.", "The seal still", "holds. -T.H."])
+    d.pots([(ex1 - 1, S, 96), (ex1 - 1, S, 95), (ex1 - 2, S, 96)])
+    # Name plate hanging over the shrine, and Tobin's journal by the arrival point.
+    d.hanging_sign((43, ey1 - 1, ez1 - 2), ["GEARWRIGHT'S", "HOLD", "T. Hale, Maker", "Wipe your boots"], rotation=8)
+    d.lectern((41, S, 93), "east", "Tobin's Journal", [
+        "Day 412.\n\nThe Hollow took the east wing last night. I sealed the doors behind me.\n\n"
+        "The seal-core still holds. While it holds, the Hold stands.",
+        "If you are reading this, I am gone, and you came in through a rift.\n\n"
+        "The Warden will not know you. Bring a bow. Bring friends.\n\n- T. Hale, Maker",
+    ])
     # Host occupation: torn black banners either side of the door.
     banner_wall(41, S + 3, ez0 + 1, "south")
     banner_wall(45, S + 3, ez0 + 1, "south")
@@ -147,12 +157,12 @@ def build(kit):
     for z in (68, 74, 80):
         for x, face, inner in ((mx0, "east", mx0 + 1), (mx1, "west", mx1 - 1)):
             dx = -1 if x == mx0 else 1
+            for y in range(S - 1, S + 5):
+                d.set((x + dx, y, z), "minecraft:polished_deepslate")
             for y in range(S, S + 3):
                 d.set((x, y, z), "minecraft:air")
-                d.set((x + dx, y, z), "minecraft:polished_deepslate")
             d.set((x, S - 1, z), "minecraft:polished_deepslate")
-            d.set((x, S + 3, z), bs(STAIR, facing=face, half="top"))
-            d.set((x, S, z), "minecraft:air")
+            d.set((x, S + 3, z), bs(STAIR, facing="west" if dx < 0 else "east", half="top"))
             alcoves.append((x, S, z))
     # The Host's camp: weapon racks (grindstones), barrels, hay, a soul campfire, war banners.
     for z in range(66, 83, 4):
@@ -167,8 +177,11 @@ def build(kit):
     for x in (34, 38, 48, 52):
         banner_wall(x, S + 5, mz0 + 1, "south", "black")
         banner_wall(x, S + 5, mz1 - 1, "north", "purple")
-    d.sign((mx0 + 1, S + 1, 84), "east", ["VANGUARD", "MUSTER HERE", "BY ORDER OF", "THE CROWN"], wood="crimson")
-    d.sign((mx1 - 1, S + 1, 84), "west", ["STANDING ORDERS", "1. No shears.", "2. No wool. EVER.", "3. Grass: 2/day."], wood="crimson")
+    # The Host's posted orders: real signage, on brackets either side of the way in.
+    d.hanging_sign((mx0 + 1, S + 2, 84), ["VANGUARD", "MUSTER HERE", "BY ORDER OF", "THE CROWN"], wood="crimson", facing="south")
+    d.hanging_sign((mx1 - 1, S + 2, 84), ["STANDING ORDERS", "1. No shears.", "2. No wool. EVER.", "3. Grass: 2/day."], wood="crimson", facing="south")
+    d.pots([(mx0 + 1, S, 63), (mx0 + 2, S, 63), (mx0 + 1, S, 64), (mx1 - 1, S, 63), (mx1 - 1, S, 64), (mx1 - 2, S, 63)])
+    d.pots([(37, S, 66), (37, S, 78), (49, S, 74)])
     d.scatter((mx0 + 1, S, mz0 + 1), (mx1 - 1, S, mz1 - 1), "minecraft:cobweb", 0.01)
     cobweb_corners(mx0, mz0, mx1, mz1, my1 - 1, 0.7)
     d.arch(41, S, mz0, 5, 5, "x", STAIR)
@@ -207,11 +220,9 @@ def build(kit):
         for z in range(cz - 1, cz + 2):
             d.set((x, S, z), "create:brass_casing")
     d.set((cx, S + 1, cz), "create:andesite_casing")
-    d.set((cx, S + 2, cz), "create:large_cogwheel[axis=z]")
-    d.set((cx, S + 4, cz), "create:shaft[axis=y]")
-    d.set((cx, S + 5, cz), "create:shaft[axis=y]")
-    for y in range(S + 6, hy1):
-        d.set((cx, y, cz), "minecraft:chain[axis=y]")
+    d.set((cx, S + 2, cz), "create:large_cogwheel[axis=y]")
+    for y in range(S + 3, hy1):
+        d.set((cx, y, cz), "create:shaft[axis=y]")
     for dx, dz in ((-1, -1), (1, -1), (-1, 1), (1, 1)):
         d.set((cx + dx, S + 1, cz + dz), bs("minecraft:lantern", hanging="false"))
     # Four great pillars around the gear, linked by beams; lanterns hang from the beams.
@@ -239,15 +250,16 @@ def build(kit):
     d.arch(hx0, S, 44, 3, 4, "z", STAIR)
     d.arch(hx1, S, 44, 3, 4, "z", STAIR)
     d.door((hx1, S, 57), (hx1, S + 2, 58))
-    # Clue signs for the study's lever lock, by the west door.
-    d.sign((hx0 + 1, S + 1, 42), "east", ["I keyed my lock", "to the morning.", "Sun and sea", "wake first."])
-    d.sign((hx0 + 1, S + 1, 48), "east", ["Forest and night", "sleep on.", "", "-T.H."])
-    d.sign((hx1 - 1, S + 1, 56), "west", ["Gear Pit.", "Lamps out.", "Something", "skitters."])
+    # Tobin's journal by the west door: the clue for the study's lever lock.
+    d.lectern((hx0 + 2, S, 41), "east", "Tobin's Journal", [
+        "I keyed the study lock to the morning.\n\nSun and sea wake first.\n\nForest and night sleep on.",
+        "The Gear Pit lamps are out, and something skitters down there.\n\nThe spare key can stay where it is.\n\n- T.H.",
+    ])
     # Benches, pots, a dead Host camp in one corner.
     for x in (33, 34, 35, 53, 54, 55):
         d.set((x, S, hz1 - 2), bs("minecraft:spruce_stairs", facing="south"))
-    d.set((hx0 + 2, S, hz0 + 2), "minecraft:decorated_pot[facing=south]")
-    d.set((hx1 - 2, S, hz0 + 2), "minecraft:decorated_pot[facing=south]")
+    d.pots([(hx0 + 2, S, hz0 + 2), (hx0 + 2, S, hz0 + 3), (hx0 + 3, S, hz0 + 3), (hx1 - 2, S, hz0 + 2), (hx1 - 2, S, hz0 + 3),
+            (hx1 - 3, S, hz0 + 3), (hx0 + 2, S, hz1 - 2), (hx1 - 2, S, hz1 - 2), (hx1 - 2, S, hz1 - 3)])
     d.set((hx0 + 3, S, hz0 + 2), "minecraft:barrel[facing=up]")
     d.set((hx1 - 3, S, hz0 + 2), "minecraft:barrel[facing=up]")
     for x in (36, 52):
@@ -275,7 +287,10 @@ def build(kit):
     d.set((17, S + 1, 41), "minecraft:candle[candles=3,lit=true]")
     d.set((20, S + 1, 41), "minecraft:candle[candles=2,lit=true]")
     d.set((19, S, 42), bs("minecraft:spruce_stairs", facing="south"))
-    d.set((14, S, 49), "minecraft:lectern[facing=east]")
+    d.lectern((14, S, 49), "east", "Workshop Notes", [
+        "For the range: three marks. Light every lamp and the bridge comes out.\n\n"
+        "I left a bow behind the bars. I never could aim.\n\n- T.H.",
+    ])
     d.set((22, S, 49), "minecraft:cauldron")
     d.set((22, S + 1, 49), "create:fluid_pipe[up=true,down=true,north=false,south=false,east=false,west=false]")
     d.set((22, S + 2, 49), "create:fluid_pipe[up=true,down=true,north=false,south=false,east=false,west=false]")
@@ -317,7 +332,7 @@ def build(kit):
                        (levers[2], "minecraft:lever", {"powered": "false"}),
                        (levers[3], "minecraft:lever", {"powered": "false"})]},
            message="Somewhere in the walls, gears turn. The bars slide away.")
-    d.sign((wx0 + 1, S + 2, 44), "east", ["A bow, for the", "range. I never", "could aim.", "-T.H."])
+    d.pots([(wx1 - 2, S, wz0 + 2), (wx1 - 2, S, wz1 - 2)])
     cobweb_corners(wx0, wz0, wx1, wz1, wy1 - 1, 0.5)
 
     # ================================================================== 5. Target Range (east)
@@ -345,7 +360,6 @@ def build(kit):
     # Ladder back up on the near side.
     for y in range(F - 3, F + 1):
         d.set((chasm_x0, y, 38), "minecraft:ladder[facing=east]")
-    d.set((chasm_x0, S, 38), "minecraft:ladder[facing=east]")
     # Balcony railing (copper bars) along the chasm edge, gap in the middle for the bridge.
     for z in range(rz0 + 1, rz1):
         if 43 <= z <= 45 or z == 38:
@@ -362,9 +376,14 @@ def build(kit):
         bulbs.append((x, y + 1, z))
         for dz in (-1, 1):
             d.set((x, y, z + dz), "minecraft:waxed_cut_copper")
-    # A dummy target (no bulb) to keep them honest.
-    d.set((rx1, S + 5, 47), "minecraft:hay_block")
-    d.sign((rx0 + 1, S + 1, 41), "east", ["Three marks.", "Light them all", "and the way", "will open."])
+    # Every target must be hittable from the near balcony: three standing spots, all three targets.
+    for (x, y, z) in targets:
+        for ez in (40.5, 44.5, 48.5):
+            d.sightline((chasm_x0 - 1.5, S + 1.62, ez), (x, y, z), f"range target {x},{y},{z} seen from z={ez}")
+    d.lectern((rx0 + 2, S, 47), "east", "Range Rules", [
+        "1. Three marks.\n2. Light every lamp.\n3. The bridge comes out for those who hit.\n\n"
+        "Hit a mark twice and its lamp goes out again. Count your shots.",
+    ])
     # The bridge appears across the chasm.
     bridge = []
     for x in range(chasm_x0, chasm_x1 + 1):
@@ -382,7 +401,10 @@ def build(kit):
         [((rx1 - 3, S, 37), {"entity": "minecraft:skeleton", "count": 1}),
          ((rx1 - 3, S, 51), {"entity": "minecraft:skeleton", "count": 1, "per_extra_player": 1})],
     ], title="Ambush!")
-    wall_pillars(rx0, rz0, rx1, rz1, S, ry1, step=7, beams=True, lanterns=False)
+    wall_pillars(rx0, rz0, rx1, rz1, S, ry1, step=7, beams=True, lanterns=False, skip_east=True)
+    for z in (41, 47):   # far wall: pillars between the targets, never in front of them
+        wall_pillar(rx1 - 1, z, S, ry1)
+    d.pots([(rx1 - 1, S, rz0 + 1), (rx1 - 2, S, rz0 + 1), (rx1 - 1, S, rz1 - 1), (rx1 - 1, S, rz1 - 2)])
     for x in (63, 76, 89):
         for z in (38, 50):
             d.hanging_lantern(x, ry1, z, chain=3)
@@ -438,6 +460,7 @@ def build(kit):
         for yy in range(PIT + 1, y):
             d.set((x, yy, z), Mix(("minecraft:tuff_bricks", 4), ("minecraft:polished_deepslate", 1), ("minecraft:tuff", 1)))
         d.set((x, y, z), caps[i % 3])
+        d.reserve((x, y + 1, z), (x, y + 2, z), f"head room over parkour platform {i + 1}")
         # chain-hung lantern above every other platform for a pool of light
         if i % 3 == 1:
             d.hanging_lantern(x, py1, z, chain=py1 - y - 4)
@@ -453,14 +476,20 @@ def build(kit):
     lever_pit = (87, S, pz1 - 2)
     d.chest((90, S, pz1 - 2), "north", items=[{"slot": 13, "id": "incursions:rift_key"}])
     d.chest((92, S, pz1 - 2), "north", loot_table="incursions:chests/gearwrights_hold")
-    d.sign((70, S + 1, pz0 + 1), "south", ["Mind the gap.", "Pull the lever", "on the far side", "for the others."])
+    d.lectern((73, S, pz0 + 1), "west", "Pit Maintenance", [
+        "Mind the gap.\n\nWhoever crosses first: pull the lever on the far side and the walkway comes out "
+        "for everyone else.",
+    ])
+    d.pots([(px1 - 1, S, pz1 - 1), (px1 - 2, S, pz1 - 1), (px0 + 1, S, pz1 - 1), (px0 + 1, S, pz1 - 2)])
+    d.reserve((86, S, pz1 - 3), (88, S + 1, pz1 - 3), "standing room in front of the pit lever")
     d.hanging_lantern(90, py1, pz1 - 3, chain=4)
     d.hanging_lantern(70, py1, pz0 + 3, chain=4)
     pit_bridge = []
+    # The walkway runs down the east side, clear of the parkour pillars (the compiler checks it).
     for z in range(pz0 + 5, pz1 - 4):
-        pit_bridge.append(((79, F, z), bs("minecraft:stripped_dark_oak_log", axis="z")))
-        pit_bridge.append(((80, F, z), "minecraft:spruce_planks"))
-        pit_bridge.append(((81, F, z), bs("minecraft:stripped_dark_oak_log", axis="z")))
+        pit_bridge.append(((92, F, z), bs("minecraft:stripped_dark_oak_log", axis="z")))
+        pit_bridge.append(((93, F, z), "minecraft:spruce_planks"))
+        pit_bridge.append(((94, F, z), bs("minecraft:stripped_dark_oak_log", axis="z")))
     d.gate("pit_bridge", pit_bridge, {"blocks": [(lever_pit, "minecraft:lever", {"powered": "true"})]},
            message="A walkway clanks out across the Gear Pit.")
     d.encounter("spider_nest", (px0 + 1, PIT + 1, pz0 + 5), (px1 - 1, PIT + 4, pz1 - 5), [
@@ -483,8 +512,12 @@ def build(kit):
                 d.set((x, y, z), "create:brass_casing")
         for x in range(42, 47):
             d.set((x, S + 4, z), "create:brass_casing")
-    d.sign((gx0 + 1, S + 1, 26), "east", ["TWO KEYS", "for the Warden's", "hall. I built", "him to guard."])
-    d.sign((gx1 - 1, S + 1, 26), "west", ["If he wakes,", "strike his back.", "He is slow to", "turn. -T.H."])
+    d.lectern((gx0 + 2, S, 26), "east", "On the Warden", [
+        "Two keys for the Warden's hall: one past the range, one past the pit.\n\n"
+        "I built him to guard the seal-core. He guards it still.",
+        "If he wakes against you, strike his back. He is slow to turn.\n\nI am sorry.\n\n- T.H.",
+    ])
+    d.pots([(gx1 - 1, S, gz0 + 1), (gx1 - 1, S, gz1 - 1), (gx1 - 2, S, gz1 - 1)])
     d.hanging_lantern(44, gy1, 26, chain=2, soul=True)
     for x in (40, 48):
         banner_wall(x, S + 3, gz1 - 1, "north", "black")
@@ -524,19 +557,20 @@ def build(kit):
                 else:
                     blk = "create:industrial_iron_block"
                 d.set((x, y, z), blk)
-    for x in range(35, 54):
-        if x not in (38, 44, 50):
-            d.set((x, S + 7, bz0 + 3), "create:shaft[axis=x]")
-    for x, y in ((36, S + 2), (41, S + 6), (47, S + 6), (52, S + 2)):
-        d.set((x, y, bz0 + 3), "create:large_cogwheel[axis=z]")
-    for x in (39, 49):
-        d.set((x, S + 1, bz0 + 3), "create:cogwheel[axis=z]")
+    # Gear train on the engine face: a low great gear drives a run of small cogs up to a high one.
+    for side in (1, -1):
+        def gx(x):
+            return x if side == 1 else 88 - x
+        d.set((gx(37), S + 2, bz0 + 3), "create:large_cogwheel[axis=z]")
+        for x, y in ((38, S + 3), (39, S + 3), (39, S + 4), (40, S + 4)):
+            d.set((gx(x), y, bz0 + 3), "create:cogwheel[axis=z]")
+        d.set((gx(41), S + 5, bz0 + 3), "create:large_cogwheel[axis=z]")
     # Exhaust stacks up to the roof.
     for x in (35, 53):
         for y in range(S + 10, by1):
             d.set((x, y, bz0 + 2), "minecraft:waxed_copper_grate" if y % 3 else "create:brass_casing")
     for x in range(36, 53):
-        d.set((x, S + 10, bz0 + 1), bs("minecraft:polished_deepslate_stairs", facing="south", half="bottom"))
+        d.set((x, S + 10, bz0 + 1), bs("minecraft:polished_deepslate_stairs", facing="north", half="bottom"))
     # Heart dais: steps up to the heart, set into the engine's core.
     for step in range(3):
         for x in range(41 - step, 48 + step):
@@ -558,13 +592,12 @@ def build(kit):
         x, z = int(44 + math.cos(a) * r), int(bz0 + 5 + math.sin(a) * r)
         if bx0 < x < bx1 and bz0 < z < bz1 and d.get((x, F, z)).startswith("minecraft:"):
             d.set((x, F, z), TAINT)
-    d.sign((44, S + 3, bz0 + 4), "south", ["When the Warden", "falls, right-", "click the heart", "to close it."])
-    d.blocks.pop((44, S + 3, bz0 + 4), None)
-    d.nbt.pop((44, S + 3, bz0 + 4), None)
+    d.pots([(bx0 + 7, S, bz1 - 2), (bx0 + 8, S, bz1 - 2), (bx1 - 7, S, bz1 - 2), (bx1 - 8, S, bz1 - 2)])
     # Columns around the arena, soul lanterns (the Hollow's light) and one warm lantern by the door.
     for (x, z) in ((32, 8), (56, 8), (32, 16), (56, 16)):
         for y in range(S, by1):
             d.set((x, y, z), "create:andesite_casing" if y in (S, by1 - 1) else ("minecraft:chiseled_tuff" if (y - S) % 5 == 0 else "minecraft:polished_tuff"))
+        d.set((x, S + 7, z + 1), bs("minecraft:polished_tuff_slab", type="top"))
         d.set((x, S + 8, z + 1), "minecraft:soul_lantern[hanging=false]")
     for x in (38, 44, 50):
         d.hanging_lantern(x, by1, 12, chain=5, soul=True)
@@ -579,6 +612,9 @@ def build(kit):
         [((44, S, 11), warden)],
     ], seal=seal, required=True, boss=True, title="The Iron Warden", cleared_message="The Warden falls. The heart is exposed.")
 
+    # Close every gap a player could see the void through (behind grates, alcoves, stair backs).
+    d.skin("minecraft:deepslate_tiles")
+
     # ------------------------------------------------------------------ preview cameras
     d.view("overview", (150, 120, 150), (50, 5, 48), ortho=62, clip_y=F + 5, caption="The whole Hold from above, roofs cut away")
     d.view("entry", (43, S + 1.6, 94), (43, S + 1, 80), fov=75, caption="Arrival in the Entry Hall")
@@ -590,4 +626,11 @@ def build(kit):
     d.view("pit", (70, S + 2, pz0 + 2), (82, F - 2, 88), fov=80, caption="The Gear Pit parkour")
     d.view("gate", (44, S + 1.6, 29), (44, S + 1, 22), fov=80, caption="The Warden's Gate: two Rift Locks")
     d.view("boss", (44, S + 3, 20.5), (44, S + 2, 2), fov=85, caption="The Engine Hall, where the Iron Warden stands guard over the heart")
+    d.view("alcove", (36, S + 2, 72), (30, S + 1.5, 68), fov=70, caption="Muster Hall spawn alcoves: cap stairs now curve into the wall, backed")
+    d.view("arch", (43, S + 1.6, 66), (43, S + 3, 62), fov=70, caption="A doorway arch: the corner stairs sit against the jambs")
+    d.view("plinth", (49, S + 3, 52), (44, S + 3, 46), fov=70, caption="Gear Court plinth: a flat great gear on a drive shaft into the roof")
+    d.view("gears", (44, S + 4, 12), (44, S + 4, 3), fov=75, caption="The engine's gear train")
+    d.view("range_far", (66, S + 1.6, 44.5), (94, S + 4, 44), fov=55, caption="The far wall: pillars between the targets, nothing in front")
+    d.view("pit_walkway", (93, S + 2, pz0 + 2), (93, F, 90), fov=75, caption="Where the pit walkway comes out: down the east side, clear of the parkour pillars")
+    d.view("lectern", (44, S + 1.6, 28.5), (40, S, 26), fov=60, caption="Tobin's notes are books on lecterns now")
     return d

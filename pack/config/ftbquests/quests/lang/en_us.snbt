@@ -59,7 +59,7 @@
 	quest.101AB6ED3D09F52D.quest_desc: [
 		"&o\"Tobin Hale. He built that Warden to guard his seal-core, and the Hollow turned it against him. He always said he couldn't aim."
 		""
-		"&oThe banners said 'by order of the Crown.' The Host has never had a crown before."
+		"&oTheir muster board said 'by order of the Crown.' The Host has never had a crown before."
 		""
 		"&oAnd those standing orders. No shears. No wool. An army that bans scissors. I have seen many horrors in the Hollow, but never one with such specific opinions. Keep your shards close.\""
 	]
@@ -268,7 +268,7 @@
 	quest.6C0F0B5CC5A164C0.quest_desc: [
 		"Win the raid, then step through. Some rooms bar their doors until every enemy is down. Locked doors need &6Rift Keys&r found inside, and keys crumble if you leave."
 		""
-		"Whatever guards the heart, the signs inside may tell you how to beat it."
+		"Whatever guards the heart, the journals left on lecterns inside may tell you how to beat it."
 	]
 	quest.6C0F0B5CC5A164C0.quest_subtitle: "Seal the Host's muster hall"
 	quest.6C0F0B5CC5A164C0.title: "The Gearwright's Hold"

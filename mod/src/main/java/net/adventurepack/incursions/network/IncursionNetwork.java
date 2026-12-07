@@ -23,6 +23,12 @@ public final class IncursionNetwork {
                 (payload, context) -> IncursionClientState.raidState = payload.state());
         event.registrar("1").optional().playToClient(MusicCuePayload.TYPE, MusicCuePayload.STREAM_CODEC,
                 (payload, context) -> IncursionClientState.pendingCue = payload.cue());
+        event.registrar("1").optional().playToServer(SmashPotPayload.TYPE, SmashPotPayload.STREAM_CODEC,
+                (payload, context) -> {
+                    if (context.player() instanceof ServerPlayer p) {
+                        net.adventurepack.incursions.incursion.DungeonPots.onSwing(p, payload.pos());
+                    }
+                });
     }
 
     /** Plays a one-shot music sting (victory, defeat) on this player's client, at their Incursions volume. */
