@@ -43,7 +43,8 @@ own tracks instead, with a victory or defeat sting at the end of a raid. Volume 
 per track) are under Mods > Incursions > Config; see [incursions-music.md](incursions-music.md).
 Mowzie's Mobs boss themes (for example the Ferrous Wroughtnaut's) are muted while Incursions music
 plays, so a Mowzie boss in a dungeon fights to our boss track only; outside raids and dungeons Mowzie's
-music plays as normal. The client log says "Muted mowziesmobs:..." the first time it mutes each track.
+music plays as normal. Mowzie's tracks (1.8.2): `mowziesmobs:music.ferrous_wroughtnaut_theme`, `music.frostmaw_theme`,
+`music.umvuthi_theme`, the `music.sculptor_theme_*` set, plus its two records. The client log says "Muted mowziesmobs:..." the first time it mutes each track.
 
 Inside dungeons, decorated pots shatter when you swing at them or shoot them, and sometimes drop arrows,
 food, nuggets or a rift shard. You can't put items into them there.
