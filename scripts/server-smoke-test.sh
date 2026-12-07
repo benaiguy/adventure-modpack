@@ -35,7 +35,11 @@ trap 'kill $HTTP_PID 2>/dev/null || true' EXIT
 sleep 2
 curl -fsSL -o packwiz-installer-bootstrap.jar \
   https://github.com/packwiz/packwiz-installer-bootstrap/releases/latest/download/packwiz-installer-bootstrap.jar
-java -jar packwiz-installer-bootstrap.jar -g -s server "http://127.0.0.1:$PORT/pack.toml" 2>&1 | tee packwiz.log
+# Fetch packwiz-installer itself from the release download URL: the bootstrap's own update check calls
+# api.github.com unauthenticated, which shared CI runners often hit the rate limit on (HTTP 403).
+curl -fsSL -o packwiz-installer.jar \
+  https://github.com/packwiz/packwiz-installer/releases/latest/download/packwiz-installer.jar
+java -jar packwiz-installer-bootstrap.jar --bootstrap-no-update -g -s server "http://127.0.0.1:$PORT/pack.toml" 2>&1 | tee packwiz.log
 ls mods/*.jar >/dev/null 2>&1 || { echo "::error::packwiz-installer installed no mods"; exit 1; }
 if [[ -n "${INCURSIONS_JAR:-}" ]]; then
   rm -f mods/incursions-*.jar
