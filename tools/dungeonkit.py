@@ -61,6 +61,34 @@ class Dungeon:
         self.sightlines = []   # (eye, target_cell, why): a clear shot is needed (targets for arrows)
         self.skin_block = None # solid block the kit puts behind see-through shell blocks (see skin())
         self.finished = False
+        self.off = (0, 0, 0)    # see offset()
+        self.openings = []     # doors and main openings: {"axis", "plane", "lo", "hi", "y0", "y1", "why"}
+        self.columns = []      # wall columns placed by wall_columns(): {"axis", "plane", "at", "room"}
+
+    # ---------------------------------------------------------------- local coordinates
+    def T(self, p):
+        """Structure position of a position given in the current offset() frame."""
+        return (p[0] + self.off[0], p[1] + self.off[1], p[2] + self.off[2])
+
+    def set_offset(self, dx=0, dy=0, dz=0):
+        """Like offset() without a with-block: everything placed from now on moves by (dx, dy, dz) until
+        the next set_offset() (no arguments = back to structure coordinates)."""
+        self.off = (dx, dy, dz)
+
+    def offset(self, dx=0, dy=0, dz=0):
+        """with d.offset(dx=1): ...  Everything placed inside is moved by (dx, dy, dz): blocks, markers,
+        encounters, gates, checks, cameras. Use it to shift a whole room without rewriting its numbers."""
+        d = self
+
+        class _Ctx:
+            def __enter__(self_):
+                self_.prev = d.off
+                d.off = (d.off[0] + dx, d.off[1] + dy, d.off[2] + dz)
+                return d
+
+            def __exit__(self_, *exc):
+                d.off = self_.prev
+        return _Ctx()
 
     # ---------------------------------------------------------------- basic placement
     def set(self, p, block):
@@ -68,11 +96,12 @@ class Dungeon:
             return
         if isinstance(block, Mix):
             block = block.pick(self.rng)
-        self.blocks[tuple(p)] = block
-        self.nbt.pop(tuple(p), None)
+        p = self.T(p)
+        self.blocks[p] = block
+        self.nbt.pop(p, None)
 
     def get(self, p):
-        return self.blocks.get(tuple(p), "minecraft:air")
+        return self.blocks.get(self.T(p), "minecraft:air")
 
     def is_air(self, p):
         return self.get(p) in ("minecraft:air", "minecraft:cave_air")
@@ -129,12 +158,100 @@ class Dungeon:
                 self.set((x0 + 1, y, z), block_str(cornice, facing="west", half="top"))
                 self.set((x1 - 1, y, z), block_str(cornice, facing="east", half="top"))
 
-    def door(self, a, b):
-        """Opening (air) through a wall."""
+    def door(self, a, b, why="door", axis=None):
+        """Opening (air) through a wall. Recorded as an opening (columns keep clear and frame it)."""
         self.clear(a, b)
+        self.opening(a, b, why, axis=axis)
+
+    def opening(self, a, b, why="opening", reserve=True, axis=None):
+        """Record a door or main opening in a wall (a, b: its cells; one of x or z must be equal in both).
+        Wall columns frame it symmetrically and stay out of it, and nothing solid may stand right in
+        front of it. arch() and door() call this; call it yourself for barred alcoves, lock doors, etc."""
+        a, b = self.T(a), self.T(b)
+        if axis is None and a[0] == b[0] and a[2] == b[2]:
+            raise ValueError(f"opening at {a} is one block wide: say which way its wall runs with axis='x' or 'z'")
+        if axis == "x" or (axis is None and a[2] == b[2]):
+            axis, plane, lo, hi = "x", a[2], min(a[0], b[0]), max(a[0], b[0])
+        elif axis == "z" or a[0] == b[0]:
+            axis, plane, lo, hi = "z", a[0], min(a[2], b[2]), max(a[2], b[2])
+        else:
+            raise ValueError(f"opening {a}..{b} is not in one wall plane")
+        y0, y1 = min(a[1], b[1]), max(a[1], b[1])
+        self.openings.append({"axis": axis, "plane": plane, "lo": lo, "hi": hi, "y0": y0, "y1": y1, "why": why})
+        if not reserve:
+            return
+        # Nothing solid right in front of it, on either side.
+        cells = []
+        for depth in (-1, 1):
+            for c in range(lo, hi + 1):
+                for y in range(y0, y1 + 1):
+                    cells.append((c, y, plane + depth) if axis == "x" else (plane + depth, y, c))
+        self.reserved.append((cells, f"the way through the {why} at {a[0]},{a[1]},{a[2]}"))
+
+    def wall_columns(self, a, b, y0, y1, draw, step=6, walls="nsew", min_gap=3):
+        """Columns against the inside of a room's walls, laid out the way a builder would:
+        every door or main opening (see opening()) gets a column either side of it, the rest of each wall
+        is divided evenly, the layout is mirrored about the wall's centre when its doors are, and opposite
+        walls get columns at the same spots (so beams can join them). a, b: the room box as passed to room().
+        draw(x, z, y0, y1) builds one column at (x, z). Returns {"n"|"s"|"w"|"e": [positions along the wall]}."""
+        import math
+        A, B = self.T(a), self.T(b)
+        x0, z0, x1, z1 = min(A[0], B[0]), min(A[2], B[2]), max(A[0], B[0]), max(A[2], B[2])
+        wy0, wy1 = y0 + self.off[1], y1 + self.off[1]
+        room_id = (x0, z0, x1, z1)
+        out = {"n": [], "s": [], "w": [], "e": []}
+        for names, axis, planes, c0, c1 in ((("n", "s"), "x", (z0, z1), x0, x1), (("w", "e"), "z", (x0, x1), z0, z1)):
+            lo, hi = c0 + 1, c1 - 1
+            spans = sorted((max(o["lo"], lo), min(o["hi"], hi)) for o in self.openings
+                           if o["axis"] == axis and o["plane"] in planes and o["hi"] >= lo and o["lo"] <= hi
+                           and o["y1"] >= wy0 and o["y0"] <= wy1)
+            merged = []
+            for sp in spans:
+                if merged and sp[0] <= merged[-1][1] + 3:
+                    merged[-1] = (merged[-1][0], max(merged[-1][1], sp[1]))
+                else:
+                    merged.append(sp)
+            # Breakpoints: the corners and each opening's two flanking columns.
+            points = [(lo - 1, False)]
+            for s_, e_ in merged:
+                points += [(s_ - 1, True), (e_ + 1, True)]
+            points.append((hi + 1, False))
+            pos = {p for p, is_col in points if is_col and lo <= p <= hi}
+            for (pa, _), (pb, _) in zip(points, points[1:]):
+                if any(s_ <= pa + 1 and pb - 1 <= e_ for s_, e_ in merged) or pb <= pa:
+                    continue   # this stretch is the opening itself
+                g = pb - pa
+                best = None
+                for n in range(1, max(2, g)):
+                    if n > 1 and g / n < min_gap:
+                        break
+                    cost = abs(g / n - step) + (0 if g % n == 0 else 0.5) + (3 if (n % 2 == 0 and g % 2 == 1) else 0)
+                    if best is None or cost < best[0]:
+                        best = (cost, n)
+                n = best[1] if g >= 2 * min_gap else 1
+                mid = (pa + pb) / 2
+                for i in range(1, n):
+                    exact = pa + g * i / n
+                    pos.add(math.floor(exact + 0.5) if exact < mid else math.ceil(exact - 0.5) if exact > mid else int(exact))
+            for name, plane in zip(names, planes):
+                if name not in walls:
+                    continue
+                inner = plane + 1 if plane == planes[0] else plane - 1
+                for p in sorted(pos):
+                    if any(o["axis"] == axis and o["plane"] == plane and o["lo"] <= p <= o["hi"] for o in self.openings):
+                        continue
+                    wx, wz = (p, inner) if axis == "x" else (inner, p)
+                    draw(wx - self.off[0], wz - self.off[2], y0, y1)
+                    self.columns.append({"axis": axis, "plane": plane, "at": p, "lo": lo, "hi": hi, "room": room_id,
+                                         "y0": wy0, "y1": wy1})
+                    out[name].append(p - (self.off[0] if axis == "x" else self.off[2]))
+        return out
 
     def arch(self, x, y, z, width, height, axis, stair):
         """Doorway opening with upside-down stairs in its top corners. axis: 'x' if the wall runs along x."""
+        far = (x + width - 1, y + height - 1, z) if axis == "x" else (x, y + height - 1, z + width - 1)
+        if not any(o["axis"] == axis and (o["plane"], o["lo"], o["hi"]) == ((self.T((x, y, z))[2], self.T((x, y, z))[0], self.T(far)[0]) if axis == "x" else (self.T((x, y, z))[0], self.T((x, y, z))[2], self.T(far)[2])) for o in self.openings):
+            self.opening((x, y, z), far, "arch", axis=axis)
         for i in range(width):
             for h in range(height):
                 p = (x + i, y + h, z) if axis == "x" else (x, y + h, z + i)
@@ -177,17 +294,17 @@ class Dungeon:
 
     # ---------------------------------------------------------------- content markers
     def set_entry(self, p):
-        self.entry = tuple(p)
+        self.entry = self.T(p)
         self.set(p, "minecraft:air")
 
     def set_heart(self, p):
-        self.heart = tuple(p)
+        self.heart = self.T(p)
         self.set(p, "incursions:rift_heart")
 
     def sign(self, p, facing, lines, wood="dark_oak"):
         """Wall sign hanging on the block behind it; facing = the way the text faces (towards the reader)."""
         self.set(p, f"minecraft:{wood}_wall_sign[facing={facing}]")
-        self.nbt[tuple(p)] = ("sign", list(lines))
+        self.nbt[self.T(p)] = ("sign", list(lines))
 
     def hanging_sign(self, p, lines, wood="dark_oak", facing=None, rotation=None):
         """Real signage only (a name plate, a posted order), never a note: notes are books on lecterns.
@@ -198,13 +315,13 @@ class Dungeon:
             self.set(p, f"minecraft:{wood}_wall_hanging_sign[facing={facing}]")
         else:
             self.set(p, f"minecraft:{wood}_hanging_sign[rotation={rotation or 0},attached=false]")
-        self.nbt[tuple(p)] = ("hanging_sign", list(lines))
+        self.nbt[self.T(p)] = ("hanging_sign", list(lines))
 
     def lectern(self, p, facing, title, pages, author="Tobin Hale"):
         """A lectern with a written book open on it. facing = the side the reader stands on.
         pages: list of strings (about 14 lines of 19 characters fit on a page; use \\n for line breaks)."""
         self.set(p, f"minecraft:lectern[facing={facing},has_book=true,powered=false]")
-        self.nbt[tuple(p)] = ("lectern", {"title": title, "author": author, "pages": list(pages)})
+        self.nbt[self.T(p)] = ("lectern", {"title": title, "author": author, "pages": list(pages)})
 
     def pot(self, p, facing="north"):
         """A decorated pot. In a dungeon players smash pots (swing or arrow) for a small loot roll."""
@@ -221,18 +338,19 @@ class Dungeon:
             data["loot_table"] = loot_table
         if items:
             data["items"] = items
-        self.nbt[tuple(p)] = ("chest", data)
+        self.nbt[self.T(p)] = ("chest", data)
 
     def guardian(self, p, mob):
-        self.guardians.append((tuple(p), mob))
+        self.guardians.append((self.T(p), mob))
 
     def encounter(self, eid, a, b, waves, seal=(), seal_block="minecraft:iron_bars", required=False, boss=False, boss_bar=None,
                   title=None, cleared_message=None):
         """waves: list of lists of (pos, mob). seal: cells that close while the fight runs."""
+        T = self.T
         self.encounters.append({
-            "id": eid, "min": list(a), "max": list(b),
-            "waves": [[{"pos": list(p), "mob": m} for p, m in wave] for wave in waves],
-            "seal": [list(c) for c in seal], "seal_block": seal_block, "required": required, "boss": boss,
+            "id": eid, "min": list(T(a)), "max": list(T(b)),
+            "waves": [[{"pos": list(T(p)), "mob": m} for p, m in wave] for wave in waves],
+            "seal": [list(T(c)) for c in seal], "seal_block": seal_block, "required": required, "boss": boss,
             **({"boss_bar": boss_bar} if boss_bar else {}),
             **({"title": title} if title else {}),
             **({"cleared_message": cleared_message} if cleared_message else {}),
@@ -245,8 +363,8 @@ class Dungeon:
         if "encounter" in when:
             cond["encounter"] = when["encounter"]
         if "blocks" in when:
-            cond["blocks"] = [{"pos": list(p), "block": blk, "properties": props} for p, blk, props in when["blocks"]]
-        self.gates.append({"id": gid, "cells": [{"pos": list(p), "open": o} for p, o in cells], "when": cond,
+            cond["blocks"] = [{"pos": list(self.T(p)), "block": blk, "properties": props} for p, blk, props in when["blocks"]]
+        self.gates.append({"id": gid, "cells": [{"pos": list(self.T(p)), "open": o} for p, o in cells], "when": cond,
                            **({"message": message} if message else {})})
 
     def reserve(self, a, b, why):
@@ -255,12 +373,12 @@ class Dungeon:
         (x0, y0, z0), (x1, y1, z1) = a, b
         cells = [(x, y, z) for x in range(min(x0, x1), max(x0, x1) + 1) for y in range(min(y0, y1), max(y0, y1) + 1)
                  for z in range(min(z0, z1), max(z0, z1) + 1)]
-        self.reserved.append((cells, why))
+        self.reserved.append(([self.T(c) for c in cells], why))
 
     def sightline(self, eye, target, why):
         """A clear straight line from eye (a float point, e.g. a player's eye) to the block at target
         (e.g. an archery target). The compiler fails if a block other than air sits on the line."""
-        self.sightlines.append((tuple(eye), tuple(target), why))
+        self.sightlines.append((self.T(eye), self.T(target), why))
 
     def skin(self, block):
         """Ask the kit to close every gap to the void: wherever a non-full block (stairs, slabs, grates,
@@ -268,7 +386,7 @@ class Dungeon:
         self.skin_block = block
 
     def view(self, name, eye, target, fov=70, clip_y=None, ortho=None, caption=""):
-        v = {"name": name, "eye": list(eye), "target": list(target), "fov": fov, "caption": caption}
+        v = {"name": name, "eye": list(self.T(eye)), "target": list(self.T(target)), "fov": fov, "caption": caption}
         if clip_y is not None:
             v["clip_y"] = clip_y
         if ortho:
@@ -561,6 +679,45 @@ def lint(d):
         # Chests need room above to open.
         if path in ("chest", "trapped_chest", "ender_chest") and is_opaque(get(add(p, FACE3["up"]))):
             errs.append(f"chest at {where(p)} can't open: a solid block sits on top of it")
+
+    # Wall columns: out of doorways, framing each door evenly, evenly spaced, symmetric with the doors.
+    walls = {}
+    for c in d.columns:
+        walls.setdefault((c["room"], c["axis"], c["plane"]), []).append(c)
+    for (room, axis, plane), cols in walls.items():
+        lo, hi = cols[0]["lo"], cols[0]["hi"]
+        at = sorted({c["at"] for c in cols})
+        ops = [o for o in d.openings if o["axis"] == axis and o["plane"] == plane and o["hi"] >= lo and o["lo"] <= hi
+               and o["y1"] >= cols[0]["y0"] and o["y0"] <= cols[0]["y1"]]
+        label = f"wall {axis}-run at {'z' if axis == 'x' else 'x'}={plane}"
+        for o in ops:
+            inside = [p for p in at if o["lo"] <= p <= o["hi"]]
+            if inside:
+                errs.append(f"{label}: column at {inside[0]} stands in the {o['why']} ({o['lo']}..{o['hi']})")
+            left = [p for p in at if p < o["lo"]]
+            right = [p for p in at if p > o["hi"]]
+            if left and right and (o["lo"] - left[-1]) != (right[0] - o["hi"]):
+                errs.append(f"{label}: columns sit unevenly either side of the {o['why']} {o['lo']}..{o['hi']} "
+                            f"({o['lo'] - left[-1]} vs {right[0] - o['hi']} blocks)")
+        # Even spacing within each stretch between openings.
+        stretch = [[]]
+        for p in at:
+            if stretch[-1] and any(stretch[-1][-1] < o["lo"] and o["hi"] < p for o in ops):
+                stretch.append([])
+            stretch[-1].append(p)
+        for run in stretch:
+            gaps = [b_ - a_ for a_, b_ in zip(run, run[1:])]
+            if gaps and max(gaps) - min(gaps) > 1:
+                errs.append(f"{label}: uneven column spacing {gaps}")
+        # Mirror symmetry when the wall's openings are symmetric about its centre.
+        # (Opposite walls share one layout, so look at the doors in both.)
+        mirror = lambda p: lo + hi - p
+        planes = (room[1], room[3]) if axis == "x" else (room[0], room[2])
+        pair_ops = [o for o in d.openings if o["axis"] == axis and o["plane"] in planes and o["hi"] >= lo and o["lo"] <= hi
+                    and o["y1"] >= cols[0]["y0"] and o["y0"] <= cols[0]["y1"]]
+        spans = sorted((max(o["lo"], lo), min(o["hi"], hi)) for o in pair_ops)
+        if sorted((mirror(e_), mirror(s_)) for s_, e_ in spans) == spans and sorted(mirror(p) for p in at) != at:
+            errs.append(f"{label}: columns {at} aren't symmetric about the wall's centre, but its doors are")
 
     # Gates build into air (a bridge must not run through a pillar).
     for g in d.gates:
