@@ -62,36 +62,46 @@ def build(kit):
                     d.set((x, y, z), FLOOR)
 
     def wall_pillar(x, z, y0, y1):
+        # Down to whatever is below (a pillar over a chasm rises from the bottom, it doesn't float).
+        y = y0 - 1
+        while y > 0 and d.is_air((x, y, z)):
+            d.set((x, y, z), "minecraft:polished_tuff")
+            y -= 1
         for y in range(y0, y1):
             d.set((x, y, z), "minecraft:polished_tuff" if (y - y0) % 4 else "minecraft:chiseled_tuff")
         d.set((x, y0, z), "minecraft:polished_deepslate")
         d.set((x, y1 - 1, z), "minecraft:chiseled_tuff_bricks")
 
-    def wall_pillars(x0, z0, x1, z1, y0, y1, step=6, beams=True, lanterns=True, soul=False, skip_east=False):
-        """Pillars stuck to the inside of the walls, joined by ceiling beams; lanterns between."""
-        def pillar(x, z, beam_dir):
-            if skip_east and x == x1 - 1:
-                return
-            wall_pillar(x, z, y0, y1)
-        xs = list(range(x0 + 2, x1 - 1, step))
-        zs = list(range(z0 + 2, z1 - 1, step))
-        for x in xs:
-            pillar(x, z0 + 1, "z")
-            pillar(x, z1 - 1, "z")
-            # capitals: upside-down stairs either side
-            for zz, face in ((z0 + 1, "north"), (z1 - 1, "south")):
-                pass
-            if beams:
+    def centred(lo, hi, step):
+        """Positions step apart, mirrored about the middle of lo..hi."""
+        c2 = lo + hi
+        left, right = (c2 // 2, c2 // 2) if c2 % 2 == 0 else (c2 // 2, c2 // 2 + 1)
+        if c2 % 2:
+            left, right = left - step // 2 + 1, right + step // 2 - 1
+        out = set()
+        while left >= lo:
+            out |= {left, right}
+            left, right = left - step, right + step
+        return sorted(out)
+
+    def wall_pillars(x0, z0, x1, z1, y0, y1, step=6, beams=True, lanterns=True, soul=False, walls="nsew"):
+        """Pillars against the walls (laid out by the kit around the doors: even, symmetric), joined by
+        ceiling beams where they face each other, with lanterns between the beams."""
+        cols = d.wall_columns((x0, F, z0), (x1, F, z1), y0, y1, wall_pillar, step=step, walls=walls)
+        xs = sorted(set(cols["n"]) & set(cols["s"]))
+        if beams:
+            for x in xs:
                 for z in range(z0 + 1, z1):
                     d.set((x, y1, z), bs(BEAM, axis="z"))
-        for z in zs:
-            pillar(x0 + 1, z, "x")
-            pillar(x1 - 1, z, "x")
         if lanterns:
-            for i in range(len(xs) - 1):
-                lx = (xs[i] + xs[i + 1]) // 2
-                for lz in range(z0 + 4, z1 - 3, 6):
+            centre2 = x0 + x1
+            for a, b in zip(xs, xs[1:]):
+                if (a + b) % 2:
+                    continue        # no whole block halfway: skip rather than sit off-centre
+                lx = (a + b) // 2
+                for lz in centred(z0 + 3, z1 - 3, 6):
                     d.hanging_lantern(lx, y1, lz, chain=max(1, (y1 - y0) - 5), soul=soul)
+        return cols
 
     def cobweb_corners(x0, z0, x1, z1, y_top, chance=0.5):
         for (x, z) in ((x0 + 1, z0 + 1), (x1 - 1, z0 + 1), (x0 + 1, z1 - 1), (x1 - 1, z1 - 1)):
@@ -107,12 +117,17 @@ def build(kit):
                 if d.is_air((x, y, z))]
 
     # ================================================================== 1. Entry Hall
+    # Entry and Muster Hall are written one block west of where they stand, so their doors line up with
+    # the Gear Court's centre line (x=44): shift them.
+    d.set_offset(dx=1)
     ex0, ez0, ex1, ez1, ey1 = 36, 86, 50, 98, F + 7
     d.room((ex0, F, ez0), (ex1, ey1, ez1), WALL, floor=FLOOR, ceiling=CEIL, base=BASE, trim=TRIM, cornice=STAIR)
     floor_pattern(ex0 + 1, ez0 + 1, ex1 - 1, ez1 - 1)
     # A copper runner leading to the door.
     for z in range(ez0 + 1, ez1):
         d.set((43, F, z), COPPER_OLD)
+    d.arch(42, S, ez0, 3, 4, "x", STAIR)
+    d.opening((41, S, ez1), (45, S + 4, ez1), "shrine", reserve=False)   # columns frame the shrine too
     wall_pillars(ex0, ez0, ex1, ez1, S, ey1, step=6, lanterns=False)
     d.hanging_lantern(43, ey1, 92, chain=2)
     d.hanging_lantern(40, ey1, 89, chain=3)
@@ -143,7 +158,6 @@ def build(kit):
     # Host occupation: torn black banners either side of the door.
     banner_wall(41, S + 3, ez0 + 1, "south")
     banner_wall(45, S + 3, ez0 + 1, "south")
-    d.arch(42, S, ez0, 3, 4, "x", STAIR)
     cobweb_corners(ex0, ez0, ex1, ez1, ey1 - 1, 0.6)
 
     # ================================================================== 2. Muster Hall
@@ -151,6 +165,10 @@ def build(kit):
     d.room((mx0, F, mz0), (mx1, my1, mz1), WALL, floor=FLOOR, ceiling=CEIL, base=BASE, trim=TRIM, cornice=STAIR)
     floor_pattern(mx0 + 1, mz0 + 1, mx1 - 1, mz1 - 1)
     d.arch(42, S, ez0, 3, 4, "x", STAIR)       # re-cut the shared doorway
+    d.arch(41, S, mz0, 5, 5, "x", STAIR)
+    for z in (68, 74, 80):
+        for x in (mx0, mx1):
+            d.opening((x, S, z), (x, S + 2, z), "spawn alcove", reserve=False, axis="z")
     wall_pillars(mx0, mz0, mx1, mz1, S, my1, step=6, soul=True)
     # Spawn alcoves in the side walls (3 per side).
     alcoves = []
@@ -184,7 +202,6 @@ def build(kit):
     d.pots([(37, S, 66), (37, S, 78), (49, S, 74)])
     d.scatter((mx0 + 1, S, mz0 + 1), (mx1 - 1, S, mz1 - 1), "minecraft:cobweb", 0.01)
     cobweb_corners(mx0, mz0, mx1, mz1, my1 - 1, 0.7)
-    d.arch(41, S, mz0, 5, 5, "x", STAIR)
     seal = doorway_cells(42, S, ez0, 44, S + 3, ez0) + doorway_cells(41, S, mz0, 45, S + 4, mz0)
     sp = alcoves
     d.encounter("muster", (mx0 + 1, S, mz0 + 1), (mx1 - 1, my1 - 1, 80), [
@@ -193,12 +210,13 @@ def build(kit):
          ((43, S, 66), {"entity": "minecraft:husk", "count": 1, "name": "Host Drillmaster", "health_multiplier": 2.0,
                          "equipment": {"mainhand": "minecraft:stone_axe"}})],
     ], seal=seal, title="The vanguard's barracks!", cleared_message="The barracks fall quiet. The way north opens.")
+    d.set_offset()
 
     # ================================================================== 3. Gear Court (hub)
     hx0, hz0, hx1, hz1, hy1 = 28, 30, 60, 62, F + 14
     d.room((hx0, F, hz0), (hx1, hy1, hz1), WALL, floor=FLOOR, ceiling=CEIL, base=BASE, trim=TRIM, cornice=STAIR)
     floor_pattern(hx0 + 1, hz0 + 1, hx1 - 1, hz1 - 1, inlay=False)
-    d.arch(41, S, mz0, 5, 5, "x", STAIR)
+    d.arch(42, S, mz0, 5, 5, "x", STAIR)
     cx, cz = 44, 46
     # The great gear inlaid in the floor: copper ring with teeth, brass hub.
     import math
@@ -240,16 +258,28 @@ def build(kit):
         d.set((cx + 9, hy1 - 1, z), bs(BEAM, axis="z"))
     for x, z in ((cx - 4, cz - 9), (cx + 4, cz - 9), (cx - 4, cz + 9), (cx + 4, cz + 9), (cx - 9, cz), (cx + 9, cz)):
         d.hanging_lantern(x, hy1 - 1, z, chain=4)
-    wall_pillars(hx0, hz0, hx1, hz1, S, hy1, step=8, beams=False, lanterns=False)
+    # Doorways first, so the wall columns frame them: west (study) and east (range) on the centre line,
+    # north (Warden's Gate), south (Muster Hall), and the corridor door in the east wall, mirrored by a
+    # niche in the west wall.
+    d.arch(hx0, S, 45, 3, 4, "z", STAIR)
+    d.arch(hx1, S, 45, 3, 4, "z", STAIR)
+    d.door((hx1, S, 58), (hx1, S + 2, 59), "corridor door")
+    d.opening((44 - 1, S, hz0), (44 + 1, S + 3, hz0), "Warden's Gate")
+    for z in (58, 59):
+        for y in range(S - 1, S + 4):
+            d.set((hx0 - 1, y, z), "minecraft:polished_deepslate")
+        for y in range(S, S + 3):
+            d.set((hx0, y, z), "minecraft:air")
+        d.set((hx0, S - 1, z), "minecraft:polished_deepslate")
+    d.opening((hx0, S, 58), (hx0, S + 2, 59), "niche", reserve=False)
+    d.pots([(hx0, S, 58), (hx0, S, 59), (hx0, S + 1, 58)])
+    wall_pillars(hx0, hz0, hx1, hz1, S, hy1, step=6, beams=False, lanterns=False)
     # Upper gallery ledge (decorative) with copper railing.
     for x in range(hx0 + 1, hx1):
         for z in range(hz0 + 1, hz1):
             if x in (hx0 + 1, hx1 - 1) or z in (hz0 + 1, hz1 - 1):
                 d.set((x, S + 6, z), bs("minecraft:polished_tuff_slab", type="top"))
     # Doorways: west (study), east (range), north (warden's gate), south-east (dark corridor).
-    d.arch(hx0, S, 44, 3, 4, "z", STAIR)
-    d.arch(hx1, S, 44, 3, 4, "z", STAIR)
-    d.door((hx1, S, 57), (hx1, S + 2, 58))
     # Tobin's journal by the west door: the clue for the study's lever lock.
     d.lectern((hx0 + 2, S, 41), "east", "Tobin's Journal", [
         "I keyed the study lock to the morning.\n\nSun and sea wake first.\n\nForest and night sleep on.",
@@ -267,26 +297,29 @@ def build(kit):
     cobweb_corners(hx0, hz0, hx1, hz1, hy1 - 1, 0.8)
 
     # ================================================================== 4. Tobin's Study (west, lever riddle)
+    # Written one block north of where it stands, so the study's centre line meets the Gear Court's (z=46).
+    d.set_offset(dz=1)
     wx0, wz0, wx1, wz1, wy1 = 8, 36, 28, 54, F + 7
     d.room((wx0, F, wz0), (wx1, wy1, wz1), WALL, floor=FLOOR, ceiling=CEIL, base=BASE, trim=TRIM, cornice=STAIR)
     for x in range(wx0 + 1, wx1):
         for z in range(wz0 + 1, wz1):
             d.set((x, F, z), "minecraft:spruce_planks" if (x + z) % 7 else "minecraft:stripped_spruce_log[axis=x]")
     d.arch(hx0, S, 44, 3, 4, "z", STAIR)
-    wall_pillars(wx0, wz0, wx1, wz1, S, wy1, step=5, lanterns=False)
-    # Bookshelves along north and south walls.
+    d.opening((wx0, S, 44), (wx0, S + 2, 46), "barred alcove")
+    cols = wall_pillars(wx0, wz0, wx1, wz1, S, wy1, step=5, lanterns=False)
+    # Bookshelves along north and south walls, between the columns.
     for x in range(wx0 + 2, wx1 - 1):
-        if (x - wx0) % 5 == 2:
+        if x in cols["n"]:
             continue
         for y in range(S, S + 3):
             d.set((x, y, wz0 + 1), "minecraft:bookshelf" if (x + y) % 4 else "minecraft:chiseled_bookshelf[facing=south]")
             d.set((x, y, wz1 - 1), "minecraft:bookshelf" if (x + y) % 5 else "minecraft:chiseled_bookshelf[facing=north]")
     # Desk with candles and a lectern.
-    for x in range(17, 21):
+    for x in range(16, 21):
         d.set((x, S, 41), bs("minecraft:dark_oak_slab", type="top"))
-    d.set((17, S + 1, 41), "minecraft:candle[candles=3,lit=true]")
-    d.set((20, S + 1, 41), "minecraft:candle[candles=2,lit=true]")
-    d.set((19, S, 42), bs("minecraft:spruce_stairs", facing="south"))
+    d.set((16, S + 1, 41), "minecraft:candle[candles=3,lit=true]")
+    d.set((20, S + 1, 41), "minecraft:candle[candles=3,lit=true]")
+    d.set((18, S, 42), bs("minecraft:spruce_stairs", facing="south"))
     d.lectern((14, S, 49), "east", "Workshop Notes", [
         "For the range: three marks. Light every lamp and the bridge comes out.\n\n"
         "I left a bow behind the bars. I never could aim.\n\n- T.H.",
@@ -299,11 +332,11 @@ def build(kit):
     d.hanging_lantern(22, wy1, 45, chain=2)
     d.set((18, S, 45), "minecraft:red_carpet")
     for x in range(16, 21):
-        for z in range(44, 48):
+        for z in range(43, 48):
             d.set((x, S, z), "minecraft:red_carpet")
     # The lever lock on the west wall: four levers under four colours (sun, sea, forest, night).
     lever_x = wx0 + 1
-    colors = [("yellow", 39), ("blue", 41), ("lime", 47), ("black", 49)]
+    colors = [("yellow", 40), ("blue", 42), ("lime", 48), ("black", 50)]
     levers = []
     for color, z in colors:
         d.set((wx0, S + 2, z), f"minecraft:{color}_glazed_terracotta")
@@ -311,22 +344,22 @@ def build(kit):
         d.set((lever_x, S + 1, z), "minecraft:lever[face=wall,facing=east,powered=false]")
         levers.append((lever_x, S + 1, z))
     # Behind iron bars in the west wall: the alcove with the bow.
-    for z in range(43, 46):
+    for z in range(44, 47):
         for y in range(S, S + 3):
             d.set((wx0, y, z), "minecraft:iron_bars")
-    d.room((wx0 - 6, F, 41), (wx0, F + 5, 47), WALL, floor=FLOOR, ceiling=CEIL)
-    for z in range(43, 46):
+    d.room((wx0 - 6, F, 42), (wx0, F + 5, 48), WALL, floor=FLOOR, ceiling=CEIL)
+    for z in range(44, 47):
         for y in range(S, S + 3):
             d.set((wx0, y, z), "minecraft:iron_bars[east=false,west=false,north=true,south=true]")
-    d.chest((wx0 - 4, S, 44), "east", items=[
+    d.chest((wx0 - 4, S, 45), "east", items=[
         {"slot": 11, "id": "minecraft:bow"},
         {"slot": 13, "id": "minecraft:arrow", "count": 32},
         {"slot": 15, "id": "minecraft:bread", "count": 4},
     ])
-    d.set((wx0 - 4, S, 43), "minecraft:candle[candles=1,lit=true]")
-    d.set((wx0 - 4, S, 45), "minecraft:candle[candles=1,lit=true]")
-    d.hanging_lantern(wx0 - 3, F + 5, 44, chain=1)
-    d.gate("study_lock", [((wx0, y, z), "minecraft:air") for z in range(43, 46) for y in range(S, S + 3)],
+    d.set((wx0 - 4, S, 44), "minecraft:candle[candles=1,lit=true]")
+    d.set((wx0 - 4, S, 46), "minecraft:candle[candles=1,lit=true]")
+    d.hanging_lantern(wx0 - 3, F + 5, 45, chain=1)
+    d.gate("study_lock", [((wx0, y, z), "minecraft:air") for z in range(44, 47) for y in range(S, S + 3)],
            {"blocks": [(levers[0], "minecraft:lever", {"powered": "true"}),
                        (levers[1], "minecraft:lever", {"powered": "true"}),
                        (levers[2], "minecraft:lever", {"powered": "false"}),
@@ -334,12 +367,16 @@ def build(kit):
            message="Somewhere in the walls, gears turn. The bars slide away.")
     d.pots([(wx1 - 2, S, wz0 + 2), (wx1 - 2, S, wz1 - 2)])
     cobweb_corners(wx0, wz0, wx1, wz1, wy1 - 1, 0.5)
+    d.set_offset()
 
     # ================================================================== 5. Target Range (east)
+    # Written two blocks north of where it stands, so its centre line (bridge, middle target) meets the
+    # Gear Court's (z=46).
+    d.set_offset(dz=2)
     rx0, rz0, rx1, rz1, ry1 = 60, 34, 94, 54, F + 12
     d.room((rx0, F, rz0), (rx1, ry1, rz1), WALL, floor=FLOOR, ceiling=CEIL, base=BASE, trim=TRIM, cornice=STAIR)
     floor_pattern(rx0 + 1, rz0 + 1, rx1 - 1, rz1 - 1)
-    d.arch(hx1, S, 44, 3, 4, "z", STAIR)
+    d.arch(hx1, S, 43, 3, 4, "z", STAIR)
     chasm_x0, chasm_x1 = 67, 85
     # The chasm: walls down to water.
     for x in range(chasm_x0, chasm_x1 + 1):
@@ -401,32 +438,33 @@ def build(kit):
         [((rx1 - 3, S, 37), {"entity": "minecraft:skeleton", "count": 1}),
          ((rx1 - 3, S, 51), {"entity": "minecraft:skeleton", "count": 1, "per_extra_player": 1})],
     ], title="Ambush!")
-    wall_pillars(rx0, rz0, rx1, rz1, S, ry1, step=7, beams=True, lanterns=False, skip_east=True)
+    wall_pillars(rx0, rz0, rx1, rz1, S, ry1, step=7, beams=True, lanterns=False, walls="nsw")
     for z in (41, 47):   # far wall: pillars between the targets, never in front of them
         wall_pillar(rx1 - 1, z, S, ry1)
     d.pots([(rx1 - 1, S, rz0 + 1), (rx1 - 2, S, rz0 + 1), (rx1 - 1, S, rz1 - 1), (rx1 - 1, S, rz1 - 2)])
-    for x in (63, 76, 89):
+    for x in (70, 77, 84):
         for z in (38, 50):
             d.hanging_lantern(x, ry1, z, chain=3)
-    d.hanging_lantern(76, ry1, 44, chain=2)
+    d.hanging_lantern(77, ry1, 44, chain=2)
     cobweb_corners(rx0, rz0, rx1, rz1, ry1 - 1, 0.6)
+    d.set_offset()
 
     # ================================================================== 6. Dark corridor and Gear Pit
     # Corridor from the Gear Court's south-east door, east then south into the pit room.
-    d.room((60, F, 55), (72, F + 5, 60), WALL, floor=FLOOR, ceiling=CEIL, base=BASE)
-    d.room((68, F, 55), (72, F + 5, 64), WALL, floor=FLOOR, ceiling=CEIL, base=BASE)
-    d.clear((61, S, 56), (71, S + 3, 59))
-    d.clear((69, S, 56), (71, S + 3, 63))
-    d.door((hx1, S, 57), (hx1, S + 2, 58))
-    for z in (56, 59):
+    d.room((60, F, 57), (72, F + 5, 62), WALL, floor=FLOOR, ceiling=CEIL, base=BASE)
+    d.room((68, F, 57), (72, F + 5, 64), WALL, floor=FLOOR, ceiling=CEIL, base=BASE)
+    d.clear((61, S, 58), (71, S + 3, 61))
+    d.clear((69, S, 58), (71, S + 3, 63))
+    d.clear((hx1, S, 58), (hx1, S + 2, 59))     # re-cut the Gear Court door (recorded there)
+    for z in (58, 61):
         for x in range(62, 70, 2):
             d.set((x, S + 3, z), "minecraft:cobweb")
-    d.scatter((61, S, 56), (71, S, 63), "minecraft:cobweb", 0.08)
-    d.set((64, S, 56), "minecraft:skeleton_skull")
-    d.set((66, S, 59), "minecraft:bone_block")
-    d.encounter("corridor_ambush", (65, S, 56), (71, S + 3, 59), [
-        [((70, S + 2, 57), {"entity": "minecraft:spider", "count": 1}),
-         ((62, S + 2, 58), {"entity": "minecraft:spider", "count": 1})],
+    d.scatter((61, S, 58), (71, S, 63), "minecraft:cobweb", 0.08)
+    d.set((64, S, 58), "minecraft:skeleton_skull")
+    d.set((66, S, 61), "minecraft:bone_block")
+    d.encounter("corridor_ambush", (65, S, 58), (71, S + 3, 61), [
+        [((70, S + 2, 59), {"entity": "minecraft:spider", "count": 1}),
+         ((62, S + 2, 60), {"entity": "minecraft:spider", "count": 1})],
     ])
     # The pit room.
     px0, pz0, px1, pz1, py1 = 60, 64, 96, 96, F + 10
@@ -594,16 +632,17 @@ def build(kit):
             d.set((x, F, z), TAINT)
     d.pots([(bx0 + 7, S, bz1 - 2), (bx0 + 8, S, bz1 - 2), (bx1 - 7, S, bz1 - 2), (bx1 - 8, S, bz1 - 2)])
     # Columns around the arena, soul lanterns (the Hollow's light) and one warm lantern by the door.
-    for (x, z) in ((32, 8), (56, 8), (32, 16), (56, 16)):
+    for (x, z) in ((32, 7), (56, 7), (32, 15), (56, 15)):   # mirrored about the hall's centre (44, 11)
         for y in range(S, by1):
             d.set((x, y, z), "create:andesite_casing" if y in (S, by1 - 1) else ("minecraft:chiseled_tuff" if (y - S) % 5 == 0 else "minecraft:polished_tuff"))
-        d.set((x, S + 7, z + 1), bs("minecraft:polished_tuff_slab", type="top"))
-        d.set((x, S + 8, z + 1), "minecraft:soul_lantern[hanging=false]")
+        lz = z + 1 if z < 11 else z - 1     # bracket lanterns face the middle of the hall
+        d.set((x, S + 7, lz), bs("minecraft:polished_tuff_slab", type="top"))
+        d.set((x, S + 8, lz), "minecraft:soul_lantern[hanging=false]")
     for x in (38, 44, 50):
-        d.hanging_lantern(x, by1, 12, chain=5, soul=True)
+        d.hanging_lantern(x, by1, 11, chain=5, soul=True)
     d.hanging_lantern(44, by1, 18, chain=6)
     for x in range(bx0 + 1, bx1):
-        d.set((x, by1 - 1, 12), bs(BEAM, axis="x"))
+        d.set((x, by1 - 1, 11), bs(BEAM, axis="x"))
     d.scatter((bx0 + 1, S, bz0 + 1), (bx1 - 1, S, bz1 - 1), "minecraft:cobweb", 0.008)
     warden = {"entity": "mowziesmobs:ferrous_wroughtnaut", "fallback": "minecraft:vindicator", "count": 1,
               "name": "The Iron Warden"}
@@ -617,20 +656,18 @@ def build(kit):
 
     # ------------------------------------------------------------------ preview cameras
     d.view("overview", (150, 120, 150), (50, 5, 48), ortho=62, clip_y=F + 5, caption="The whole Hold from above, roofs cut away")
-    d.view("entry", (43, S + 1.6, 94), (43, S + 1, 80), fov=75, caption="Arrival in the Entry Hall")
-    d.view("muster", (43, S + 2.5, 84), (43, S, 64), fov=80, caption="The Muster Hall: the doors bar shut and the Host pours out of the alcoves")
-    d.view("hub", (44, S + 4, 60), (44, S + 1, 40), fov=80, caption="The Gear Court, the hub")
-    d.view("study", (26, S + 1.6, 45), (9, S + 1, 45), fov=80, caption="Tobin's Study: the four levers and the barred alcove")
-    d.view("range", (62, S + 1.6, 44), (94, S + 4, 44), fov=75, caption="The Target Range: three targets, three bulbs, no bridge (yet)")
-    d.view("corridor", (61.5, S + 1.6, 57.5), (71, S + 1, 58), fov=75, caption="The dark corridor to the Gear Pit")
+    d.view("entry", (44, S + 1.6, 94), (44, S + 1, 80), fov=75, caption="Arrival in the Entry Hall")
+    d.view("entry_back", (44, S + 1.6, 89), (44, S + 1.5, 98), fov=80, caption="Entry Hall back wall: columns frame the shrine")
+    d.view("muster", (44, S + 2.5, 84), (44, S, 64), fov=80, caption="The Muster Hall: columns pair up around each spawn alcove")
+    d.view("muster_side", (50, S + 2, 74), (31, S + 2, 74), fov=80, caption="Muster Hall west wall: alcoves framed evenly")
+    d.view("hub", (44, S + 4, 60), (44, S + 1, 40), fov=80, caption="The Gear Court, the hub: every door on a centre line")
+    d.view("hub_west", (52, S + 3, 46), (28, S + 2, 46), fov=85, caption="Gear Court west wall: the study door framed, a niche mirroring the corridor door")
+    d.view("study", (26, S + 1.6, 46), (9, S + 1, 46), fov=80, caption="Tobin's Study: the four levers either side of the barred alcove")
+    d.view("range", (62, S + 1.6, 46), (94, S + 4, 46), fov=75, caption="The Target Range: three targets, three bulbs, no bridge (yet)")
+    d.view("corridor", (61.5, S + 1.6, 59.5), (71, S + 1, 60), fov=75, caption="The dark corridor to the Gear Pit")
     d.view("pit", (70, S + 2, pz0 + 2), (82, F - 2, 88), fov=80, caption="The Gear Pit parkour")
     d.view("gate", (44, S + 1.6, 29), (44, S + 1, 22), fov=80, caption="The Warden's Gate: two Rift Locks")
     d.view("boss", (44, S + 3, 20.5), (44, S + 2, 2), fov=85, caption="The Engine Hall, where the Iron Warden stands guard over the heart")
-    d.view("alcove", (36, S + 2, 72), (30, S + 1.5, 68), fov=70, caption="Muster Hall spawn alcoves: cap stairs now curve into the wall, backed")
-    d.view("arch", (43, S + 1.6, 66), (43, S + 3, 62), fov=70, caption="A doorway arch: the corner stairs sit against the jambs")
-    d.view("plinth", (49, S + 3, 52), (44, S + 3, 46), fov=70, caption="Gear Court plinth: a flat great gear on a drive shaft into the roof")
     d.view("gears", (44, S + 4, 12), (44, S + 4, 3), fov=75, caption="The engine's gear train")
-    d.view("range_far", (66, S + 1.6, 44.5), (94, S + 4, 44), fov=55, caption="The far wall: pillars between the targets, nothing in front")
     d.view("pit_walkway", (93, S + 2, pz0 + 2), (93, F, 90), fov=75, caption="Where the pit walkway comes out: down the east side, clear of the parkour pillars")
-    d.view("lectern", (44, S + 1.6, 28.5), (40, S, 26), fov=60, caption="Tobin's notes are books on lecterns now")
     return d

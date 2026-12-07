@@ -13,6 +13,13 @@ count as open and locks as passable for that check).
 - `kit.Mix(("minecraft:tuff_bricks", 10), ("minecraft:polished_tuff", 2))`: weighted random blocks,
   so walls and floors aren't one flat texture.
 - Brushes: `arch`, `column`, `hanging_lantern`, `scatter`, plus room-specific helpers in each build.py.
+- Doors and columns: `arch()` and `door()` record each opening; call `d.opening(a, b, why)` for other
+  main features in a wall (a barred alcove, a lock door, a shrine; `reserve=False` when its back is a
+  wall). Then `d.wall_columns(a, b, y0, y1, draw, step=)` lays out wall columns the way a builder would:
+  a column either side of every opening, the rest of the wall split evenly, mirrored about the wall's
+  centre, the same spots on opposite walls (so beams can join them). Record doors BEFORE laying columns.
+- Line doors up with room centres: a room's doors sit on its centre lines unless there's a reason.
+  `d.set_offset(dx, dy, dz)` (or `with d.offset(...)`) shifts a whole room without rewriting its numbers.
 - Content: `set_entry`, `set_heart`, `chest(loot_table=... or items=[...])`, `guardian`, `pot`/`pots`.
 - Writing in the world: `d.lectern(pos, facing, title, pages)` puts a written book on a lectern (notes,
   journals, riddle clues: anything a character wrote). `d.hanging_sign(pos, lines, facing= or rotation=)`
@@ -39,7 +46,11 @@ would shape them; with `d.skin(block)` set, a block goes behind every see-throug
 - **Overlaps.** A gate's open blocks may only go into air (a bridge can't run through a pillar).
   `d.reserve(a, b, why)` keeps space clear (head room, standing room at a lever).
   `d.sightline(eye, target, why)` needs a clear line (archery targets from where players stand).
-  Levers that open gates must be reachable. Chests need room above to open.
+  Levers that open gates must be reachable. Chests need room above to open. Nothing solid stands in
+  the cell right in front of (or behind) a recorded opening.
+- **Columns** (from `wall_columns`): none in or in front of a doorway, the same distance either side of
+  each door, even spacing (within one block) between doors, and mirror symmetry about the wall's centre
+  whenever its doors are symmetric. Ben's group cares about symmetry: keep features mirrored too.
 
 ## Mechanics (run by the mod, `DungeonRuntime`)
 
