@@ -30,7 +30,7 @@ hash = "54f8194b1fc9f39e694efc2568170a7ef0794b31af34a01213d32c0e8ab7bc3a"
 
 [[files]]
 file = "config/ftbquests/quests/lang/en_us.snbt"
-hash = "4cbde1ec5f8a238c7c52b2c8098e22d106eefc208b13552f7dae0f5afe903214"
+hash = "5f4204a59a3a2aeeca2c89ed2dce5978fbacb1ce44c7188446151668887ebdc0"
 
 [[files]]
 file = "mods/appleskin.pw.toml"

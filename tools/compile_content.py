@@ -126,15 +126,25 @@ def text_json(line):
     return json.dumps({"text": line})
 
 
-def sign_nbt(lines):
+def sign_nbt(lines, block_entity="minecraft:sign"):
     lines = (list(lines) + ["", "", "", ""])[:4]
     face = lambda ls: t_comp({
         "messages": t_list(8, [t_str(text_json(l)) for l in ls]),
         "color": t_str("black"),
         "has_glowing_text": t_byte(0),
     })
-    return {"id": t_str("minecraft:sign"), "is_waxed": t_byte(1),
+    return {"id": t_str(block_entity), "is_waxed": t_byte(1),
             "front_text": face(lines), "back_text": face(["", "", "", ""])}
+
+
+def lectern_nbt(book):
+    """A lectern holding a written book (1.21 item components; pages are JSON text components)."""
+    pages = [t_str(text_json(pg)) for pg in book["pages"]]
+    content = {"title": t_str(book["title"][:32]), "author": t_str(book.get("author", "")), "pages": t_list(8, pages),
+               "resolved": t_byte(1)}
+    item = {"id": t_str("minecraft:written_book"), "count": t_int(1),
+            "components": t_comp({"minecraft:written_book_content": t_comp(content)})}
+    return {"id": t_str("minecraft:lectern"), "Book": t_comp(item), "Page": t_int(0)}
 
 
 # --------------------------------------------------------------------------- layouts
@@ -328,6 +338,10 @@ def item_nbt(slot, item):
 
 def compile_built_dungeon(folder, out, d=None):
     d = d or load_build(folder)
+    d.finish()
+    problems = d.lint()
+    if problems:
+        raise CompileError(f"{folder}: {len(problems)} build problem(s):\n  " + "\n  ".join(problems[:40]))
     did = d.spec.get("id", folder.name)
     ns = d.spec.get("namespace", "incursions")
     if d.entry is None or d.heart is None:
@@ -358,6 +372,10 @@ def compile_built_dungeon(folder, out, d=None):
                 extra = d.nbt.get(p)
                 if extra and extra[0] == "sign":
                     nbt = sign_nbt(extra[1])
+                elif extra and extra[0] == "hanging_sign":
+                    nbt = sign_nbt(extra[1], "minecraft:hanging_sign")
+                elif extra and extra[0] == "lectern":
+                    nbt = lectern_nbt(extra[1])
                 elif extra and extra[0] == "chest":
                     nbt = {"id": t_str("minecraft:chest")}
                     if "loot_table" in extra[1]:
@@ -393,6 +411,10 @@ def compile_built_dungeon(folder, out, d=None):
     for e in d.encounters:
         for wave in e["waves"]:
             targets += [(f"encounter {e['id']} spawn", tuple(s["pos"])) for s in wave]
+    for g in d.gates:
+        for b in g["when"].get("blocks", []):
+            if b["block"].endswith(("lever", "_button")):
+                targets.append((f"gate {g['id']} {b['block'].split(':')[1]}", tuple(b["pos"])))
     check_reachable(folder, d.entry, targets, passable, w, h, dd)
 
     def mob_json(m):

@@ -111,6 +111,15 @@ jobs:
           export INCURSIONS_JAR="$(ls "$RUNNER_TEMP"/incursions-jar/incursions-*.jar | head -1)"
           ./scripts/server-smoke-test.sh "$RUNNER_TEMP/server"
 
+      - name: List other mods' music (for docs/incursions.md, music that yields to ours)
+        if: always()
+        run: |
+          for jar in "$RUNNER_TEMP"/server/mods/mowziesmobs-*.jar; do
+            [ -f "$jar" ] || continue
+            echo "== $(basename "$jar")"
+            unzip -p "$jar" assets/mowziesmobs/sounds.json | python3 -c 'import json,sys; d=json.load(sys.stdin); [print(k, d[k].get("category", "-")) for k in d if "music" in k or "theme" in k]'
+          done
+
       - name: Upload logs
         if: always()
         uses: actions/upload-artifact@v4

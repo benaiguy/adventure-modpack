@@ -191,4 +191,18 @@ public final class DungeonMechanicsGameTests {
                 })
                 .thenSucceed();
     }
+
+    /** Pots shatter (the block goes, loot rolls) and their loot table is in the pack. */
+    @GameTest(template = PLATFORM)
+    public static void potsShatter(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        helper.assertTrue(level.getServer().reloadableRegistries().getLootTable(net.adventurepack.incursions.incursion.DungeonPots.LOOT)
+                != net.minecraft.world.level.storage.loot.LootTable.EMPTY, "pot loot table missing");
+        BlockPos pot = helper.absolutePos(new BlockPos(3, 2, 3));
+        level.setBlock(pot, net.minecraft.world.level.block.Blocks.DECORATED_POT.defaultBlockState(), 3);
+        helper.assertTrue(net.adventurepack.incursions.incursion.DungeonPots.smash(level, pot, null), "smash found no pot");
+        helper.assertTrue(level.getBlockState(pot).isAir(), "pot still there after smashing");
+        helper.assertFalse(net.adventurepack.incursions.incursion.DungeonPots.smash(level, pot, null), "smashed air");
+        helper.succeed();
+    }
 }

@@ -382,6 +382,21 @@ def builtin_elements(name, props):
         color = short[:-len("_banner")]
         return [{"from": [1, 2, 7], "to": [15, 30, 8], "faces": {d: {"texture": f"minecraft:block/{color}_wool"} for d in FACE_DIRS}},
                 {"from": [7, 0, 7], "to": [9, 32, 9], "faces": {d: {"texture": "minecraft:block/dark_oak_planks"} for d in FACE_DIRS}}], 0
+    if short.endswith("_wall_hanging_sign"):
+        wood = short[:-len("_wall_hanging_sign")]
+        return [{"from": [1, 0, 7], "to": [15, 10, 9], "faces": {d: {"texture": f"minecraft:block/stripped_{wood}_log" if wood in ("crimson", "warped") else f"minecraft:block/{wood}_planks"} for d in FACE_DIRS}},
+                {"from": [0, 14, 6], "to": [16, 16, 10], "faces": {d: {"texture": "minecraft:block/dark_oak_log"} for d in FACE_DIRS}}], \
+               {"north": 0, "south": 180, "west": 270, "east": 90}.get(props.get("facing", "north"), 0)
+    if short.endswith("_hanging_sign"):
+        wood = short[:-len("_hanging_sign")]
+        rot = int(props.get("rotation", "0"))
+        return [{"from": [1, 0, 7], "to": [15, 10, 9], "faces": {d: {"texture": f"minecraft:block/stripped_{wood}_log" if wood in ("crimson", "warped") else f"minecraft:block/{wood}_planks"} for d in FACE_DIRS}},
+                {"from": [3, 10, 7.5], "to": [4, 16, 8.5], "faces": {d: {"texture": "minecraft:block/chain"} for d in FACE_DIRS}},
+                {"from": [12, 10, 7.5], "to": [13, 16, 8.5], "faces": {d: {"texture": "minecraft:block/chain"} for d in FACE_DIRS}}], \
+               (round(rot / 4) % 4) * 90
+    if short == "decorated_pot":
+        return [{"from": [1, 0, 1], "to": [15, 13, 15], "faces": {d: {"texture": "minecraft:block/terracotta"} for d in FACE_DIRS}},
+                {"from": [4, 13, 4], "to": [12, 16, 12], "faces": {d: {"texture": "minecraft:block/terracotta"} for d in FACE_DIRS}}], 0
     if short.endswith("_sign"):
         wood = short[:-len("_sign")]
         return [{"from": [0, 8, 7], "to": [16, 16, 9], "faces": {d: {"texture": f"minecraft:block/{wood}_planks"} for d in FACE_DIRS}},
@@ -485,7 +500,7 @@ def build_mesh(structure, out_dir, ambient=0.1, gamma=0.5, cut_y=None, flat=Fals
         name, props = states[sid]
         models, _ = model_info[sid]
         parts = []
-        if models:
+        if models and not name.endswith("decorated_pot"):
             for mid, rx, ry, uvlock in models:
                 m = load_model(mid)
                 if m is None:

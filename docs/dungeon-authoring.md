@@ -13,8 +13,33 @@ count as open and locks as passable for that check).
 - `kit.Mix(("minecraft:tuff_bricks", 10), ("minecraft:polished_tuff", 2))`: weighted random blocks,
   so walls and floors aren't one flat texture.
 - Brushes: `arch`, `column`, `hanging_lantern`, `scatter`, plus room-specific helpers in each build.py.
-- Content: `set_entry`, `set_heart`, `sign`, `chest(loot_table=... or items=[...])`, `guardian`.
+- Content: `set_entry`, `set_heart`, `chest(loot_table=... or items=[...])`, `guardian`, `pot`/`pots`.
+- Writing in the world: `d.lectern(pos, facing, title, pages)` puts a written book on a lectern (notes,
+  journals, riddle clues: anything a character wrote). `d.hanging_sign(pos, lines, facing= or rotation=)`
+  is for real signage only (a name plate, a posted order). Never use wall signs as notes.
+- Pots: `d.pot(pos)`. In the rift a pot shatters when a player swings at it or shoots it and rolls
+  `incursions:pots/dungeon`; right-clicking a pot there does nothing, so weapons can't vanish into it.
 - Cameras: `d.view(name, eye, target, fov=, clip_y=, ortho=, caption=)` for preview renders.
+
+## Build rules the compiler checks
+
+`compile_content.py` calls `d.finish()` (stair corners get their inner/outer shape the way the game
+would shape them; with `d.skin(block)` set, a block goes behind every see-through shell gap) and then
+`d.lint()`. Any problem fails the build. What it checks, from the Gearwright's Hold playtest:
+
+- **Facing.** Upside-down stairs need their back against something; bottom stairs must not slope into
+  a wall. Logs in a run lie along the run. Arch corner stairs sit against the jambs.
+- **Create parts.** Shafts and cogs that touch along their axis share it; a shaft never ends in
+  mid-air; a cog is held along its axis; nothing but air or a meshing small cog sits in a large cog's
+  ring. Mesh gear trains properly: small cogs side by side, a small cog diagonal to a large one.
+- **Support.** Wall signs, banners, ladders, levers, lanterns, carpets, candles, pots and lecterns
+  need the block they hang on or stand on.
+- **See-through gaps.** Everything a player can see from the entry through non-full blocks (stairs,
+  slabs, grates, bars, cogs...) must be closed off from the void. Call `d.skin(block)` once in the build.
+- **Overlaps.** A gate's open blocks may only go into air (a bridge can't run through a pillar).
+  `d.reserve(a, b, why)` keeps space clear (head room, standing room at a lever).
+  `d.sightline(eye, target, why)` needs a clear line (archery targets from where players stand).
+  Levers that open gates must be reachable. Chests need room above to open.
 
 ## Mechanics (run by the mod, `DungeonRuntime`)
 
@@ -30,6 +55,8 @@ count as open and locks as passable for that check).
   Put keys in chests with `items=[{"slot": 13, "id": "incursions:rift_key"}]`. Keys are taken away
   when a player leaves the rift.
 - Mobs from other mods: add `"fallback": "minecraft:..."` so the mod's own tests (no other mods) load it.
+- Their music: while Incursions music plays (any raid, any dungeon), Mowzie's Mobs boss themes are
+  muted on the client so they never play over ours. Add other mods to `RiftClientEvents.YIELDING_MUSIC_MODS`.
 
 ## Previews
 

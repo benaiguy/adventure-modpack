@@ -65,7 +65,7 @@ deps = ["brass_on_their_boots"]
 desc = '''
 Win the raid, then step through. Some rooms bar their doors until every enemy is down. Locked doors need &6Rift Keys&r found inside, and keys crumble if you leave.
 
-Whatever guards the heart, the signs inside may tell you how to beat it.
+Whatever guards the heart, the journals left on lecterns inside may tell you how to beat it.
 '''
 [[quest.task]]
 advancement = "incursions:story/dungeons/gearwrights_hold"
@@ -87,7 +87,7 @@ deps = ["the_gearwrights_hold"]
 desc = '''
 &o"Tobin Hale. He built that Warden to guard his seal-core, and the Hollow turned it against him. He always said he couldn't aim.
 
-&oThe banners said 'by order of the Crown.' The Host has never had a crown before.
+&oTheir muster board said 'by order of the Crown.' The Host has never had a crown before.
 
 &oAnd those standing orders. No shears. No wool. An army that bans scissors. I have seen many horrors in the Hollow, but never one with such specific opinions. Keep your shards close."
 '''

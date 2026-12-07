@@ -41,6 +41,12 @@ When a countdown starts, everyone within 160 blocks hears a raid horn, plus a be
 the rift opens. Minecraft's calm background music stops during raids and inside dungeons, and Incursions plays its
 own tracks instead, with a victory or defeat sting at the end of a raid. Volume sliders (all tracks and
 per track) are under Mods > Incursions > Config; see [incursions-music.md](incursions-music.md).
+Mowzie's Mobs boss themes (for example the Ferrous Wroughtnaut's) are muted while Incursions music
+plays, so a Mowzie boss in a dungeon fights to our boss track only; outside raids and dungeons Mowzie's
+music plays as normal. The client log says "Muted mowziesmobs:..." the first time it mutes each track.
+
+Inside dungeons, decorated pots shatter when you swing at them or shoot them, and sometimes drop arrows,
+food, nuggets or a rift shard. You can't put items into them there.
 
 ## The rift schedule
 

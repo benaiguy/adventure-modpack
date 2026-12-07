@@ -22,6 +22,8 @@ public final class IncursionClient {
         container.registerExtensionPoint(IConfigScreenFactory.class, ConfigurationScreen::new);
         gameBus.addListener(IncursionClient::onSelectMusic);
         gameBus.addListener(IncursionMusicPlayer::onClientTick);
+        gameBus.addListener(RiftClientEvents::onInteractionKey);
+        gameBus.addListener(RiftClientEvents::onPlaySound);
         gameBus.addListener((ClientPlayerNetworkEvent.LoggingOut e) -> {
             IncursionClientState.raidState = MusicStatePayload.NONE;
             IncursionMusicPlayer.reset();
