@@ -631,6 +631,6 @@ def build(kit):
     d.view("plinth", (49, S + 3, 52), (44, S + 3, 46), fov=70, caption="Gear Court plinth: a flat great gear on a drive shaft into the roof")
     d.view("gears", (44, S + 4, 12), (44, S + 4, 3), fov=75, caption="The engine's gear train")
     d.view("range_far", (66, S + 1.6, 44.5), (94, S + 4, 44), fov=55, caption="The far wall: pillars between the targets, nothing in front")
-    d.view("pit_walkway", (93, S + 2, pz0 + 2), (93, F, 90), fov=75, caption="The pit walkway (shown open) along the east side, clear of the parkour")
+    d.view("pit_walkway", (93, S + 2, pz0 + 2), (93, F, 90), fov=75, caption="Where the pit walkway comes out: down the east side, clear of the parkour pillars")
     d.view("lectern", (44, S + 1.6, 28.5), (40, S, 26), fov=60, caption="Tobin's notes are books on lecterns now")
     return d
