@@ -168,6 +168,18 @@ def blockstate_models(name, props):
         return (v["model"], v.get("x", 0), v.get("y", 0), v.get("uvlock", False))
 
     if "variants" in bs:
+        # A property the structure leaves out takes the game's default (stairs are straight, not the
+        # first variant listed, which for stairs is an inner corner).
+        values = {}
+        for key in bs["variants"]:
+            for kv in key.split(","):
+                if "=" in kv:
+                    k, val = kv.split("=", 1)
+                    values.setdefault(k, set()).add(val)
+        props = dict(props)
+        for k, val in VARIANT_DEFAULTS.items():
+            if k not in props and val in values.get(k, ()):
+                props[k] = val
         best, best_score = None, -1
         for key, v in bs["variants"].items():
             conds = dict(kv.split("=", 1) for kv in key.split(",") if "=" in kv)
@@ -196,6 +208,8 @@ def blockstate_models(name, props):
     return out
 
 
+VARIANT_DEFAULTS = {"shape": "straight", "half": "bottom", "waterlogged": "false", "powered": "false", "open": "false",
+                    "hinge": "left", "type": "bottom", "face": "wall", "attachment": "floor", "lit": "false"}
 MULTIPART_DEFAULTS = {"north": "none", "south": "none", "east": "none", "west": "none", "up": "false"}
 
 # --------------------------------------------------------------------------- textures / atlas
