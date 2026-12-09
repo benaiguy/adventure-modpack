@@ -69,6 +69,8 @@ public final class IncursionManager {
 
     static final String RETURN_KEY = "incursions_return";
     static final String COOLDOWN_KEY = "incursions_portal_cooldown";
+    /** NeoForge copies only this sub-tag of a player's persistent data onto the new entity after a death. */
+    static final String PERSISTED_TAG = "PlayerPersisted";
 
     private static final Map<UUID, Integer> PENDING_ENTRIES = new HashMap<>();
     private static final Set<UUID> PENDING_SEND_BACK = new HashSet<>();
@@ -600,7 +602,7 @@ public final class IncursionManager {
     // ------------------------------------------------------------------ dungeon runs
 
     public static void onPlayerInPortal(ServerLevel level, BlockPos pos, ServerPlayer player) {
-        CompoundTag pd = player.getPersistentData();
+        CompoundTag pd = runData(player);
         if (pd.contains(RETURN_KEY) || pd.getLong(COOLDOWN_KEY) > level.getServer().overworld().getGameTime()) {
             return;
         }
@@ -636,13 +638,32 @@ public final class IncursionManager {
 
     /** The incursion whose dungeon this player is currently in, according to their saved return data. */
     public static Optional<Incursion> runOf(ServerPlayer player) {
-        CompoundTag ret = player.getPersistentData().getCompound(RETURN_KEY);
+        CompoundTag ret = runData(player).getCompound(RETURN_KEY);
         if (ret.isEmpty()) return Optional.empty();
         return byId(player.getServer(), ret.getInt("incursion"));
     }
 
     public static boolean isInRun(ServerPlayer player) {
-        return player.getPersistentData().contains(RETURN_KEY);
+        return runData(player).contains(RETURN_KEY);
+    }
+
+    /**
+     * Where a player's run bookkeeping lives. It has to sit under {@code PlayerPersisted}: everything
+     * else in the persistent data is dropped when a player dies and respawns, which used to forget the
+     * run (and the game mode to restore) and leave them stuck in adventure mode at their bed.
+     * Data saved at the old top level by earlier versions is moved over.
+     */
+    static CompoundTag runData(ServerPlayer player) {
+        CompoundTag pd = player.getPersistentData();
+        if (!pd.contains(PERSISTED_TAG, net.minecraft.nbt.Tag.TAG_COMPOUND)) pd.put(PERSISTED_TAG, new CompoundTag());
+        CompoundTag persisted = pd.getCompound(PERSISTED_TAG);
+        for (String key : new String[] {RETURN_KEY, COOLDOWN_KEY}) {
+            if (pd.contains(key)) {
+                if (!persisted.contains(key)) persisted.put(key, pd.get(key));
+                pd.remove(key);
+            }
+        }
+        return persisted;
     }
 
     /** Sends a player into the incursion's dungeon in adventure mode. */
@@ -661,8 +682,10 @@ public final class IncursionManager {
         ret.putDouble("y", inc.origin.getY());
         ret.putDouble("z", inc.origin.getZ() + 2.5);
         GameType mode = player.gameMode.getGameModeForPlayer();
-        ret.putString("mode", mode.getName());
-        player.getPersistentData().put(RETURN_KEY, ret);
+        // Nobody plays the overworld in adventure mode: walking in that way means an earlier run left
+        // them there, so the way home should be survival, not adventure again.
+        ret.putString("mode", (mode == GameType.ADVENTURE ? GameType.SURVIVAL : mode).getName());
+        runData(player).put(RETURN_KEY, ret);
         if (mode == GameType.SURVIVAL) {
             player.setGameMode(GameType.ADVENTURE);
         }
@@ -687,22 +710,22 @@ public final class IncursionManager {
     /** Sends a player home from a dungeon and restores their game mode. */
     public static boolean returnPlayer(ServerPlayer player) {
         MinecraftServer server = player.getServer();
-        CompoundTag ret = player.getPersistentData().getCompound(RETURN_KEY);
+        CompoundTag ret = runData(player).getCompound(RETURN_KEY);
         if (ret.isEmpty()) return false;
         clearReturn(player);
         ResourceLocation dimId = ResourceLocation.tryParse(ret.getString("dimension"));
         ServerLevel target = dimId == null ? null : server.getLevel(ResourceKey.create(Registries.DIMENSION, dimId));
         if (target == null) target = server.overworld();
-        player.getPersistentData().putLong(COOLDOWN_KEY, server.overworld().getGameTime() + 100);
+        runData(player).putLong(COOLDOWN_KEY, server.overworld().getGameTime() + 100);
         player.teleportTo(target, ret.getDouble("x"), ret.getDouble("y"), ret.getDouble("z"), player.getYRot(), player.getXRot());
         return true;
     }
 
     /** Forgets a player's run without moving them, restoring the game mode they entered with. */
     static void clearReturn(ServerPlayer player) {
-        CompoundTag ret = player.getPersistentData().getCompound(RETURN_KEY);
+        CompoundTag ret = runData(player).getCompound(RETURN_KEY);
         if (ret.isEmpty()) return;
-        player.getPersistentData().remove(RETURN_KEY);
+        runData(player).remove(RETURN_KEY);
         DungeonRuntime.takeKeys(player);
         GameType previous = GameType.byName(ret.getString("mode"), GameType.SURVIVAL);
         if (player.gameMode.getGameModeForPlayer() == GameType.ADVENTURE && previous != GameType.ADVENTURE) {

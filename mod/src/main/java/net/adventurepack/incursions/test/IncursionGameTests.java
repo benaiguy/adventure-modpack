@@ -329,6 +329,41 @@ public final class IncursionGameTests {
                 .thenSucceed();
     }
 
+    /**
+     * Dying in a dungeon must not forget the run: the respawned player (a new entity carrying only
+     * PlayerPersisted data) is still in it, and finishing sends them home in survival. Someone already
+     * stuck in adventure mode by the old bug walks in and still comes home in survival.
+     */
+    @GameTest(template = PLATFORM, timeoutTicks = 600)
+    public static void dungeonDeathKeepsRunAndGameMode(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        Incursion inc = IncursionManager.start(level, QUICK, helper.absolutePos(PORTAL), true);
+        inc.dungeonOverride = MINI_VAULT;
+        helper.startSequence()
+                .thenWaitUntil(() -> {
+                    killAll(level, inc.mobs);
+                    helper.assertTrue(inc.phase == Phase.DUNGEON_OPEN, "dungeon not open, phase " + inc.phase);
+                })
+                .thenExecute(() -> {
+                    ServerPlayer before = helper.makeMockServerPlayerInLevel();
+                    before.setGameMode(GameType.ADVENTURE);
+                    helper.assertTrue(IncursionManager.enterDungeon(before, inc), "could not enter");
+                    // What a death and respawn does: a fresh player entity restored from the old one.
+                    ServerPlayer after = helper.makeMockServerPlayerInLevel();
+                    after.restoreFrom(before, false);
+                    level.getServer().getPlayerList().remove(before);
+                    helper.assertTrue(IncursionManager.isInRun(after), "run forgotten after respawn");
+                    helper.assertTrue(IncursionManager.runOf(after).map(r -> r.id == inc.id).orElse(false), "wrong run after respawn");
+                    helper.assertTrue(after.gameMode.getGameModeForPlayer() == GameType.ADVENTURE, "not adventure mode after respawn");
+                    IncursionManager.completeDungeon(level.getServer(), inc, false);
+                    helper.assertTrue(!IncursionManager.isInRun(after), "still in the run after completion");
+                    helper.assertTrue(after.gameMode.getGameModeForPlayer() == GameType.SURVIVAL,
+                            "stuck in " + after.gameMode.getGameModeForPlayer().getName());
+                    level.getServer().getPlayerList().remove(after);
+                })
+                .thenSucceed();
+    }
+
     // ------------------------------------------------------------------ schedule
 
     private static final IncursionSchedule.Rules RULES = new IncursionSchedule.Rules(3, 2, 25);
