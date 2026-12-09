@@ -2,7 +2,7 @@
 
 Minecraft 1.21.1, neoforge = "21.1.268"
 
-## Added or present (56)
+## Added or present (57)
 - create (already in pack)
 - sable (already in pack)
 - create-aeronautics (already in pack)
@@ -53,6 +53,7 @@ Minecraft 1.21.1, neoforge = "21.1.268"
 - mouse-tweaks (already in pack)
 - inventory-profiles-next (already in pack)
 - jade (already in pack)
+- carry-on (Modrinth)
 - emi (already in pack)
 - modernfix (already in pack)
 - ferrite-core (already in pack)
@@ -69,6 +70,7 @@ Minecraft 1.21.1, neoforge = "21.1.268"
 - azimuth-api: Azimuth API, azimuth-1.4.10.jar, side=both
 - balm: Balm, balm-neoforge-1.21.1-21.0.68.jar, side=both
 - bits-n-tracks-ce: Create: Bits 'n' Tracks Community Edition, bits_n_tracks-3.0.4.jar, side=both
+- carry-on: Carry On, carryon-neoforge-1.21.1-2.2.6.13.jar, side=both
 - chunky: Chunky, Chunky-NeoForge-1.4.23.jar, side=both
 - copycats-plus-aeronautics-weight: Copycats+ aeronautics weight, aerocopycats-1.1.1.jar, side=both
 - copycats: Create: Copycats+, copycats-3.0.11+mc.1.21.1-neoforge.jar, side=both

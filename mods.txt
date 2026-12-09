@@ -74,6 +74,7 @@ appleskin
 mouse-tweaks
 inventory-profiles-next
 jade
+carry-on
 emi
 
 ## Performance and admin
