@@ -141,6 +141,12 @@ jobs:
           echo "=== CONFIG TARBALL BEGIN ==="
           tar czf - config defaultconfigs world/serverconfig 2>/dev/null | base64 -w 76
           echo "=== CONFIG TARBALL END ==="
+          echo "=== MOD IDS BEGIN ==="
+          for jar in mods/*.jar; do
+            ids=$(unzip -p "$jar" META-INF/neoforge.mods.toml 2>/dev/null | sed -n 's/^ *modId *= *"\(.*\)".*/\1/p' | tr '\n' ' ')
+            echo "$(basename "$jar"): $ids"
+          done
+          echo "=== MOD IDS END ==="
 
       - name: Upload logs
         if: always()
