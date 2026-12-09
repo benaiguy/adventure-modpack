@@ -22,7 +22,9 @@ schedule (off until the story turns it on), and a difficulty tier rises as the g
    walk in and only open once every enemy is down (leave and the room resets). Locked doors need a
    **Rift Key** found in the dungeon; keys crumble when you leave. Defeat the dungeon's guardian, then
    right-click the **Rift Heart** to close the rift. Everyone inside is sent back out with loot. Dying
-   inside puts you back at the dungeon entrance.
+   inside puts you back at the dungeon entrance (the run is kept under the player's `PlayerPersisted`
+   data, the only part that survives a respawn). Leaving always gives back the game mode you came in
+   with, and walking in already in adventure mode counts as survival.
 5. **Failed run.** If everyone inside goes down within 20 seconds of each other, the run fails. Everyone
    is sent home (dropped gear and Corpse mod bodies come out in front of the frame), the portal goes
    dark but stays, and corruption (rift stone) slowly spreads over the natural ground around it. The
