@@ -132,6 +132,16 @@ jobs:
             ${{ runner.temp }}/server/server.properties
           if-no-files-found: ignore
 
+      # Manual runs only: the same configs as a base64 tarball in the job log, for tools that can
+      # read job logs but not artifact downloads. Decode the lines between the markers.
+      - name: Print generated configs (manual runs)
+        if: always() && github.event_name == 'workflow_dispatch'
+        run: |
+          cd "$RUNNER_TEMP/server"
+          echo "=== CONFIG TARBALL BEGIN ==="
+          tar czf - config defaultconfigs world/serverconfig 2>/dev/null | base64 -w 76
+          echo "=== CONFIG TARBALL END ==="
+
       - name: Upload logs
         if: always()
         uses: actions/upload-artifact@v4
