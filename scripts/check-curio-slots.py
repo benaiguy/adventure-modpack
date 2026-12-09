@@ -27,6 +27,7 @@ ENTITY_RE = re.compile(r"^data/([^/]+)/curios/entities/(.+)\.json$")
 
 tagged = defaultdict(lambda: defaultdict(list))   # slot -> source -> [items]
 defined = defaultdict(list)                       # slot -> [source]
+raw = []                                          # (path, source, text) of slot/entity files
 on_player = defaultdict(list)                     # slot -> [source]
 removed = defaultdict(list)                       # slot -> [source] (replace/remove entries)
 
@@ -49,10 +50,12 @@ def handle(path: str, data: bytes, source: str):
         return
     m = SLOT_RE.match(path)
     if m:
+        raw.append((path, source, data.decode("utf-8-sig", "replace")))
         defined[m.group(2)].append(source)
         return
     m = ENTITY_RE.match(path)
     if m:
+        raw.append((path, source, data.decode("utf-8-sig", "replace")))
         j = load(data) or {}
         ents = j.get("entities", [])
         if "player" in ents or "minecraft:player" in ents:
@@ -93,8 +96,12 @@ def main():
         print(f"   on players:  {', '.join(on_player[s]) or '-'}")
         for src, items in tagged[s].items():
             print(f"   items from {src}: {', '.join(items[:12])}{' ...' if len(items) > 12 else ''}")
-        if tagged[s] and not on_player[s]:
+        if tagged[s] and not on_player[s] and s != "curio":  # "curio" = fits any slot
             missing.append(s)
+    if "-v" in sys.argv[0:1] or __import__("os").environ.get("CURIO_VERBOSE"):
+        print("\n--- slot and entity files ---")
+        for path, src, text in raw:
+            print(f"{src}: {path}\n   {' '.join(text.split())}")
     print()
     if missing:
         print("ERROR: items can be tagged for these slots, but players don't have them: " + ", ".join(missing))
