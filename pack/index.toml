@@ -33,6 +33,10 @@ file = "config/ftbquests/quests/lang/en_us.snbt"
 hash = "5f4204a59a3a2aeeca2c89ed2dce5978fbacb1ce44c7188446151668887ebdc0"
 
 [[files]]
+file = "config/inventoryprofilesnext/inventoryprofiles.json"
+hash = "20fac53472eedb689fee861ca234d8363f0a435422ca57b25f8e9aa05af2309e"
+
+[[files]]
 file = "kubejs/data/cataclysm/curios/slots/talisman.json"
 hash = "b78d34056b5ef43757444667f76c4900e166fa67c2d55647cba0e2ceae09828f"
 
@@ -64,6 +68,11 @@ metafile = true
 [[files]]
 file = "mods/bits-n-tracks-ce.pw.toml"
 hash = "7e0d875058e27536ffb0928f4c6b93fc569febf5f270290b625bc8cb64d95bfb"
+metafile = true
+
+[[files]]
+file = "mods/carry-on.pw.toml"
+hash = "838dbcb90c93bab58691e82c95045bd97c3e096e3a2680a00cf063e56ce35ce3"
 metafile = true
 
 [[files]]
