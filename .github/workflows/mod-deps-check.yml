@@ -65,5 +65,5 @@ jobs:
       - name: Check Curios slots
         if: matrix.side == 'server'
         run: |
-          extra=""; [[ -d pack/kubejs/data ]] && extra="pack/kubejs/data"
+          extra=""; [[ -d pack/kubejs/data ]] && extra="pack/kubejs"
           CURIO_VERBOSE=1 python3 scripts/check-curio-slots.py "$RUNNER_TEMP/inst/mods" $extra
