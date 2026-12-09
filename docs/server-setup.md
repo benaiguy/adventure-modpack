@@ -38,6 +38,9 @@ packwiz-installer in **server mode**, which skips client-only mods.
 - Pre-generate the world so exploring doesn't lag: `/chunky radius 3000` then `/chunky start`.
 - In `config/simulated-server.toml`, consider lowering `maxBlocksMoved` (default 128000) if huge ships cause lag.
 - Keep `sub_level_substeps_per_tick = 2` in `config/sable-server.toml`.
+- Optional: set `pvp=false` in `server.properties` if nobody wants friendly fire.
+- Config files the pack ships (under `pack/config/` in the repo) are overwritten on every start, so
+  make lasting config changes in the repo. See [mod-configs.md](mod-configs.md).
 
 ## Updating
 

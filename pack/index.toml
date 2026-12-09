@@ -1,6 +1,14 @@
 hash-format = "sha256"
 
 [[files]]
+file = "config/carryon-common.toml"
+hash = "5933b1dc8c82f8e8e99993fa09852bc1c6cebcf0245d90324f75c7e5f586350f"
+
+[[files]]
+file = "config/ftbchunks-world.snbt"
+hash = "cca63e6252d066b34de5d71b9cdaa202633492931d729527a691939871e24bb9"
+
+[[files]]
 file = "config/ftbquests/quests/chapter_groups.snbt"
 hash = "e57d8311aec9f524911ed1313cabf138bb7fa5a2d3ba985a00a2a267ff35ef78"
 
@@ -35,6 +43,10 @@ hash = "5f4204a59a3a2aeeca2c89ed2dce5978fbacb1ce44c7188446151668887ebdc0"
 [[files]]
 file = "config/inventoryprofilesnext/inventoryprofiles.json"
 hash = "20fac53472eedb689fee861ca234d8363f0a435422ca57b25f8e9aa05af2309e"
+
+[[files]]
+file = "config/waystones-common.toml"
+hash = "9e0cf269dc24df08e082afa7e908eb2ef0b8c0dbc1cfac9cabdfbffbcaf0baaf"
 
 [[files]]
 file = "kubejs/data/cataclysm/curios/slots/talisman.json"
