@@ -2,7 +2,7 @@
 
 Minecraft 1.21.1, neoforge = "21.1.268"
 
-## Added or present (57)
+## Added or present (58)
 - create (already in pack)
 - sable (already in pack)
 - create-aeronautics (already in pack)
@@ -55,6 +55,7 @@ Minecraft 1.21.1, neoforge = "21.1.268"
 - jade (already in pack)
 - carry-on (already in pack)
 - emi (already in pack)
+- visual-workbench (Modrinth)
 - modernfix (already in pack)
 - ferrite-core (already in pack)
 - lithium (already in pack)
@@ -119,6 +120,7 @@ Minecraft 1.21.1, neoforge = "21.1.268"
 - more-wheels: More Wheels, morewheels-1.0.1+mc1.21.1.jar, side=both
 - mouse-tweaks: Mouse Tweaks, MouseTweaks-neoforge-mc1.21-2.26.1.jar, side=client
 - mowzies-mobs: Mowzie's Mobs, mowziesmobs-1.21.1-1.8.2.jar, side=both
+- puzzles-lib: Puzzles Lib, puzzleslib-v21.1.66-mc1.21.1+neoforge.jar, side=both
 - redomesticate: Redomesticate, redomesticate-2.2.1+1.21.1-neoforge.jar, side=both
 - rhino: Rhino, rhino-2101.2.7-build.85.jar, side=both
 - rpl: Ritchie's Projectile Library, ritchiesprojectilelib-2.1.2+mc.1.21.1-neoforge.jar, side=both
@@ -132,6 +134,7 @@ Minecraft 1.21.1, neoforge = "21.1.268"
 - spark: spark, spark-1.10.124-neoforge.jar, side=both
 - steam-n-rails-neoforge: Steam 'n' Rails Neoforge, railways-0.3.0-beta.2+neoforge-mc1.21.1.jar, side=both
 - strut-your-stuff: Strut Your Stuff (Struts), struts-1.3.1.jar, side=both
+- visual-workbench: Visual Workbench, VisualWorkbench-v21.1.2-1.21.1-NeoForge.jar, side=both
 - waystones-sable: Waystones: Sable (Create Aeronautics Addon), waystonessable-2.0.0-SNAPSHOT.jar, side=both
 - waystones: Waystones, waystones-neoforge-1.21.1-21.1.48.jar, side=both
 - yacl: YetAnotherConfigLib (YACL), yet_another_config_lib_v3-3.8.2+1.21.1-neoforge.jar, side=both
