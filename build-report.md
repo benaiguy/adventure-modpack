@@ -53,7 +53,7 @@ Minecraft 1.21.1, neoforge = "21.1.268"
 - mouse-tweaks (already in pack)
 - inventory-profiles-next (already in pack)
 - jade (already in pack)
-- carry-on (Modrinth)
+- carry-on (already in pack)
 - emi (already in pack)
 - modernfix (already in pack)
 - ferrite-core (already in pack)
