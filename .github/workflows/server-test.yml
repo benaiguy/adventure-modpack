@@ -120,6 +120,18 @@ jobs:
             unzip -p "$jar" assets/mowziesmobs/sounds.json | python3 -c 'import json,sys; d=json.load(sys.stdin); [print(k, d[k].get("category", "-")) for k in d if "music" in k or "theme" in k]'
           done
 
+      - name: Upload generated configs (defaults every mod wrote on first boot, for config review)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: server-configs
+          path: |
+            ${{ runner.temp }}/server/config/
+            ${{ runner.temp }}/server/defaultconfigs/
+            ${{ runner.temp }}/server/world/serverconfig/
+            ${{ runner.temp }}/server/server.properties
+          if-no-files-found: ignore
+
       - name: Upload logs
         if: always()
         uses: actions/upload-artifact@v4
