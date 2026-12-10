@@ -55,7 +55,7 @@ Minecraft 1.21.1, neoforge = "21.1.268"
 - jade (already in pack)
 - carry-on (already in pack)
 - emi (already in pack)
-- visual-workbench (Modrinth)
+- visual-workbench (already in pack)
 - modernfix (already in pack)
 - ferrite-core (already in pack)
 - lithium (already in pack)
