@@ -120,6 +120,34 @@ jobs:
             unzip -p "$jar" assets/mowziesmobs/sounds.json | python3 -c 'import json,sys; d=json.load(sys.stdin); [print(k, d[k].get("category", "-")) for k in d if "music" in k or "theme" in k]'
           done
 
+      - name: Upload generated configs (defaults every mod wrote on first boot, for config review)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: server-configs
+          path: |
+            ${{ runner.temp }}/server/config/
+            ${{ runner.temp }}/server/defaultconfigs/
+            ${{ runner.temp }}/server/world/serverconfig/
+            ${{ runner.temp }}/server/server.properties
+          if-no-files-found: ignore
+
+      # Manual runs only: the same configs as a base64 tarball in the job log, for tools that can
+      # read job logs but not artifact downloads. Decode the lines between the markers.
+      - name: Print generated configs (manual runs)
+        if: always() && github.event_name == 'workflow_dispatch'
+        run: |
+          cd "$RUNNER_TEMP/server"
+          echo "=== CONFIG TARBALL BEGIN ==="
+          tar czf - config defaultconfigs world/serverconfig 2>/dev/null | base64 -w 76
+          echo "=== CONFIG TARBALL END ==="
+          echo "=== MOD IDS BEGIN ==="
+          for jar in mods/*.jar; do
+            ids=$(unzip -p "$jar" META-INF/neoforge.mods.toml 2>/dev/null | sed -n 's/^ *modId *= *"\(.*\)".*/\1/p' | tr '\n' ' ')
+            echo "$(basename "$jar"): $ids"
+          done
+          echo "=== MOD IDS END ==="
+
       - name: Upload logs
         if: always()
         uses: actions/upload-artifact@v4
