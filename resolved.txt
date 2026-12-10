@@ -55,3 +55,4 @@ critters-and-companions
 redomesticate
 inventory-profiles-next
 carry-on
+visual-workbench
