@@ -76,6 +76,7 @@ inventory-profiles-next
 jade
 carry-on
 emi
+visual-workbench
 
 ## Performance and admin
 modernfix
