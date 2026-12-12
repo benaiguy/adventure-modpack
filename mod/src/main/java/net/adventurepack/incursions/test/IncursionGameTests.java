@@ -73,9 +73,45 @@ public final class IncursionGameTests {
         helper.assertTrue(IncursionContent.raid(Incursions.id("first_breach")).orElseThrow().scheduleWeight() == 0,
                 "the story raid must stay out of the random pool");
         helper.assertTrue(!IncursionScheduler.poolFor(IncursionContent.raids(), 0).isEmpty(), "no raid in the schedule pool at tier 0");
-        // Ben's rule: random (scheduled) raids never open dungeons; dungeons come from story rifts.
+        // Random (scheduled) raids never name a fixed dungeon: fixed dungeons are story dungeons. Won random
+        // rifts sometimes open a loot dungeon from the random pool instead (Ben, 2026-12-12).
         IncursionContent.raids().forEach((id, raid) -> helper.assertTrue(raid.scheduleWeight() == 0 || raid.dungeon().isEmpty(),
-                "scheduled raid " + id + " must not have a dungeon"));
+                "scheduled raid " + id + " must not have a fixed (story) dungeon"));
+        // Story dungeons stay out of the loot pool, and no raid's fixed dungeon is a loot dungeon.
+        for (ResourceLocation story : SelfTest.STORY_DUNGEONS) {
+            helper.assertTrue(IncursionContent.dungeon(story).orElseThrow().randomWeight() == 0, "story dungeon " + story + " is in the loot pool");
+        }
+        IncursionContent.raids().forEach((id, raid) -> raid.dungeon().ifPresent(dn -> helper.assertTrue(
+                IncursionContent.dungeon(dn).map(dd -> dd.randomWeight() == 0).orElse(true), "raid " + id + " opens loot dungeon " + dn)));
+        for (ResourceLocation id : SelfTest.LOOT_DUNGEONS) {
+            helper.assertTrue(IncursionContent.dungeon(id).map(dd -> dd.randomWeight() > 0).orElse(false), "missing loot dungeon " + id);
+        }
+        helper.assertTrue(!IncursionScheduler.lootDungeonPool(IncursionContent.dungeons(), 0).isEmpty(), "no loot dungeon at tier 0");
+        helper.succeed();
+    }
+
+    /** Won random rifts roll for a loot dungeon: never at 0%, always at 100%, only from the pool, tier-gated. */
+    @GameTest(template = PLATFORM)
+    public static void lootDungeonRoll(GameTestHelper helper) {
+        var dungeons = IncursionContent.dungeons();
+        var random = net.minecraft.util.RandomSource.create(1212);
+        java.util.Set<ResourceLocation> seen = new java.util.HashSet<>();
+        for (int i = 0; i < 400; i++) {
+            helper.assertTrue(IncursionScheduler.pickLootDungeon(dungeons, 0, 0, random).isEmpty(), "rolled a dungeon at 0%");
+            ResourceLocation id = IncursionScheduler.pickLootDungeon(dungeons, 10, 100, random).orElse(null);
+            helper.assertTrue(id != null, "no dungeon at 100%");
+            DungeonDefinition def = dungeons.get(id);
+            helper.assertTrue(def != null && def.randomWeight() > 0, "picked " + id + ", which is not a loot dungeon");
+            seen.add(id);
+            ResourceLocation low = IncursionScheduler.pickLootDungeon(dungeons, 0, 100, random).orElse(null);
+            helper.assertTrue(low != null && dungeons.get(low).minTier() == 0, "picked " + low + " below its min tier");
+        }
+        helper.assertTrue(seen.containsAll(SelfTest.LOOT_DUNGEONS), "not every loot dungeon came up in 400 rolls: " + seen);
+        int hits = 0;
+        for (int i = 0; i < 1000; i++) {
+            if (IncursionScheduler.pickLootDungeon(dungeons, 0, 35, random).isPresent()) hits++;
+        }
+        helper.assertTrue(hits > 270 && hits < 430, "35% chance came up " + hits + " times in 1000");
         helper.succeed();
     }
 

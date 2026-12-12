@@ -80,6 +80,7 @@ The numbers live in the server config, `<world>/serverconfig/incursions-server.t
 | `dungeons.wipeWindowSeconds` | 20 | Everyone inside dying within this window fails the run |
 | `dungeons.failedRunWaveBoost` | 1 | Tiers added to a portal's waves per failed run |
 | `dungeons.corruptionMaxBlocks` | 200 | Most ground blocks a closed portal corrupts; 0 turns it off |
+| `dungeons.lootDungeonChance` | 35 | Percent of won random rifts that hold open into a loot dungeon; 0 turns them off |
 | `story.omenChance` | 4 | Percent chance of a small story omen in chat for some everyday actions; 0 turns omens off |
 
 | Command | What it does |
@@ -90,6 +91,7 @@ The numbers live in the server config, `<world>/serverconfig/incursions-server.t
 | `/incursion schedule players 3` | Sets `minPlayers` in the config |
 | `/incursion schedule cooldown 2` | Sets `cooldownNights` in the config |
 | `/incursion schedule chance 25` | Sets `nightlyChanceStep` in the config |
+| `/incursion schedule loot 35` | Sets `lootDungeonChance` in the config |
 | `/incursion damage on` / `off` | Sets `raidBlockDamage` in the config |
 | `/incursion next` | Opens the next scheduled rift right now, skipping every rule |
 | `/incursion queue add <raid>` | Puts a raid next in line. `/incursion queue` lists it, `/incursion queue clear` empties it |
@@ -105,6 +107,13 @@ won).
 **Raid JSON fields for the schedule.** `"schedule_weight": 1` puts a raid in the random pool (higher
 is more likely; 0, the default, keeps it out). `"min_tier"` and `"max_tier"` limit which tiers it
 can be picked at.
+
+**Loot dungeons.** When a random rift's raid is won, it holds open into a loot dungeon
+`lootDungeonChance` percent of the time (35% by default) instead of collapsing. Loot dungeons are
+short, standalone side dungeons with general loot; they carry no story. A dungeon joins that pool
+with `"random_weight"` above 0 (`random_weight` in a build.py's `d.spec`), and `"min_tier"` keeps it
+out below a difficulty tier. Story dungeons keep weight 0. The pick is remembered on the rift, so a
+failed run reopens into the same dungeon. `/incursion dungeon open <id>` still opens any dungeon by hand.
 
 **Hooks for quests and scripts.** The commands above work from quest command rewards. The mod also
 posts NeoForge events that KubeJS can listen to: `IncursionEvent$Started`, `$RaidWon`, `$RaidLost`,
