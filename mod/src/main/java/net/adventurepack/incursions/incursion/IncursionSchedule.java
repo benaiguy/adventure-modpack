@@ -58,8 +58,11 @@ public final class IncursionSchedule {
 
     /** Difficulty tier: 0 is the raids as written. See {@link Difficulty}. */
     public int tier = 0;
-    /** The tier goes up after this many sealed rifts; 0 turns that off. */
-    public int tierEvery = 3;
+    /**
+     * The tier goes up after this many sealed STORY rifts (story raids and their dungeons); random rifts
+     * don't count, so difficulty follows the story (Ben, 2026-12-12). 0 turns that off.
+     */
+    public int tierEvery = 1;
     public int sealedSinceTier = 0;
 
     public enum Wait { RUNNING, PAUSED, NOT_ENOUGH_PLAYERS, RIFT_ACTIVE, DAYTIME }
@@ -179,8 +182,9 @@ public final class IncursionSchedule {
         hinted = false;
     }
 
-    /** Counts a sealed rift; returns true if that raised the tier. */
-    public boolean onSealed() {
+    /** Counts a sealed rift (only story rifts count); returns true if that raised the tier. */
+    public boolean onSealed(boolean story) {
+        if (!story) return false;
         sealedSinceTier++;
         if (tierEvery > 0 && sealedSinceTier >= tierEvery && tier < Difficulty.MAX_TIER) {
             tier++;
@@ -220,6 +224,7 @@ public final class IncursionSchedule {
         tag.putInt("tier", tier);
         tag.putInt("tierEvery", tierEvery);
         tag.putInt("sealedSinceTier", sealedSinceTier);
+        tag.putInt("tierRule", 2);
         return tag;
     }
 
@@ -242,8 +247,14 @@ public final class IncursionSchedule {
         }
         s.fired = tag.getInt("fired");
         s.tier = Math.max(0, Math.min(Difficulty.MAX_TIER, tag.getInt("tier")));
-        s.tierEvery = tag.contains("tierEvery") ? Math.max(0, tag.getInt("tierEvery")) : 3;
+        s.tierEvery = tag.contains("tierEvery") ? Math.max(0, tag.getInt("tierEvery")) : 1;
         s.sealedSinceTier = tag.getInt("sealedSinceTier");
+        if (tag.getInt("tierRule") < 2) {
+            // Saved under the old rule (every 3 sealed rifts of any kind): switch to story rifts, one tier
+            // each. The tier itself is kept; /incursion tier set changes it.
+            s.tierEvery = 1;
+            s.sealedSinceTier = 0;
+        }
         return s;
     }
 }

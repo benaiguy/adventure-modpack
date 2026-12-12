@@ -380,7 +380,7 @@ public final class IncursionCommand {
         CommandSourceStack source = ctx.getSource();
         IncursionSchedule s = schedule(source);
         String auto = s.tierEvery > 0
-                ? "rises after every " + s.tierEvery + " sealed rifts (" + s.sealedSinceTier + " so far)"
+                ? "rises after every " + s.tierEvery +  sealed story rift" + (s.tierEvery == 1 ? "" : "s") + " (" + s.sealedSinceTier + " so far; random rifts don't count)"
                 : "automatic rise is off";
         source.sendSuccess(() -> Component.literal("Rift tier " + s.tier + " of " + Difficulty.MAX_TIER + ": " + auto + "."), false);
         return s.tier;
@@ -398,7 +398,7 @@ public final class IncursionCommand {
         schedule(source).tierEvery = every;
         changed(source);
         source.sendSuccess(() -> Component.literal(every > 0
-                ? "The rift tier now rises after every " + every + " sealed rifts."
+                ? "The rift tier now rises after every " + every + " sealed story rift(s)."
                 : "The rift tier no longer rises on its own."), true);
         return 1;
     }

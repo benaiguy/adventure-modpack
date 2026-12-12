@@ -40,7 +40,7 @@ public final class IncursionScheduler {
     }
 
     public static void register(IEventBus bus) {
-        bus.addListener((IncursionEvent.Sealed e) -> onSealed(e.getServer()));
+        bus.addListener((IncursionEvent.Sealed e) -> onSealed(e.getServer(), e.getIncursion()));
         bus.addListener((IncursionEvent.Started e) -> {
             IncursionSavedData data = IncursionManager.data(e.getServer());
             data.schedule.onRiftStarted(e.getServer().overworld().getDayTime());
@@ -239,10 +239,15 @@ public final class IncursionScheduler {
         if (data.schedule.tier != old) announceTier(server, old, data.schedule.tier);
     }
 
-    private static void onSealed(MinecraftServer server) {
+    /** Story rifts (raids outside the random pool) raise the tier; random rifts and loot dungeons don't. */
+    public static boolean isStoryRift(Incursion inc) {
+        return inc.raidId != null && IncursionContent.raid(inc.raidId).map(r -> r.scheduleWeight() == 0).orElse(false);
+    }
+
+    private static void onSealed(MinecraftServer server, Incursion inc) {
         IncursionSavedData data = IncursionManager.data(server);
         int old = data.schedule.tier;
-        boolean up = data.schedule.onSealed();
+        boolean up = data.schedule.onSealed(isStoryRift(inc));
         data.setDirty();
         if (up) announceTier(server, old, data.schedule.tier);
     }

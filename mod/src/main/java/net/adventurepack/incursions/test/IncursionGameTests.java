@@ -477,15 +477,29 @@ public final class IncursionGameTests {
         helper.succeed();
     }
 
-    /** Sealed rifts raise the tier; tiers add mobs and health; tier 0 changes nothing. */
+    /** Sealed story rifts raise the tier (random ones don't); tiers add mobs and health; tier 0 changes nothing. */
     @GameTest(template = PLATFORM)
     public static void tierRisesAndScales(GameTestHelper helper) {
         IncursionSchedule s = new IncursionSchedule();
-        s.tierEvery = 3;
-        helper.assertTrue(!s.onSealed() && !s.onSealed() && s.onSealed() && s.tier == 1 && s.sealedSinceTier == 0, "tier did not rise after 3");
+        helper.assertTrue(s.tierEvery == 1, "the tier should rise with every story rift by default");
+        for (int i = 0; i < 10; i++) helper.assertTrue(!s.onSealed(false), "a random rift raised the tier");
+        helper.assertTrue(s.tier == 0 && s.sealedSinceTier == 0, "random rifts counted toward the tier");
+        helper.assertTrue(s.onSealed(true) && s.tier == 1, "a story rift did not raise the tier");
+        s.tierEvery = 2;
+        helper.assertTrue(!s.onSealed(true) && s.onSealed(true) && s.tier == 2 && s.sealedSinceTier == 0, "tier did not rise after 2 story rifts");
+        // A world saved under the old rule (every 3 rifts of any kind) keeps its tier but switches rule.
+        net.minecraft.nbt.CompoundTag old = s.save();
+        old.remove("tierRule");
+        old.putInt("tierEvery", 3);
+        old.putInt("sealedSinceTier", 2);
+        IncursionSchedule migrated = IncursionSchedule.load(old);
+        helper.assertTrue(migrated.tier == 2 && migrated.tierEvery == 1 && migrated.sealedSinceTier == 0, "old world not migrated");
+        helper.assertTrue(IncursionScheduler.isStoryRift(new Incursion(0, Incursions.id("first_breach"), helper.getLevel().dimension(), helper.absolutePos(PORTAL)))
+                && !IncursionScheduler.isStoryRift(new Incursion(0, Incursions.id("host_vanguard"), helper.getLevel().dimension(), helper.absolutePos(PORTAL))),
+                "story/random rift check wrong");
         s.tierEvery = 0;
-        for (int i = 0; i < 10; i++) s.onSealed();
-        helper.assertTrue(s.tier == 1, "tier rose with auto off");
+        for (int i = 0; i < 10; i++) s.onSealed(true);
+        helper.assertTrue(s.tier == 2, "tier rose with auto off");
         s.setTier(99);
         helper.assertTrue(s.tier == Difficulty.MAX_TIER, "tier not capped");
         helper.assertTrue(Difficulty.count(4, 0) == 4 && Difficulty.health(0) == 1.0F, "tier 0 changed the raid");

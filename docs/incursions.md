@@ -97,12 +97,14 @@ The numbers live in the server config, `<world>/serverconfig/incursions-server.t
 | `/incursion queue add <raid>` | Puts a raid next in line. `/incursion queue` lists it, `/incursion queue clear` empties it |
 | `/incursion tier` | Shows the difficulty tier |
 | `/incursion tier set <0-10>` | Sets the tier (new rifts use it) |
-| `/incursion tier auto <n>` / `off` | The tier rises after every n sealed rifts (3 by default), or never |
+| `/incursion tier auto <n>` / `off` | The tier rises after every n sealed story rifts (1 by default), or never |
 
 **Difficulty tier.** Tier 0 is every raid and dungeon exactly as written. Each tier adds about a
 quarter more mobs and 15% more mob health, for raid waves and dungeon guardians. A rift keeps the
-tier it opened at. A rift counts as sealed when its dungeon is cleared (or a raid with no dungeon is
-won).
+tier it opened at. The tier follows the story: it rises by one each time a story rift (a raid outside
+the random pool, opened by a quest) is sealed, meaning its dungeon is cleared, or the raid is won if
+it has none. Random nightly rifts and loot dungeons never raise it. Worlds saved under the old rule
+(every 3 sealed rifts of any kind) keep their tier; set it with `/incursion tier set`.
 
 **Raid JSON fields for the schedule.** `"schedule_weight": 1` puts a raid in the random pool (higher
 is more likely; 0, the default, keeps it out). `"min_tier"` and `"max_tier"` limit which tiers it
