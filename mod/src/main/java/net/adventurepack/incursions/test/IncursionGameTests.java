@@ -276,9 +276,9 @@ public final class IncursionGameTests {
     public static void riftsNeverReplaceBlocks(GameTestHelper helper) {
         ServerLevel level = helper.getLevel();
         BlockPos origin = helper.absolutePos(PORTAL);
-        helper.assertTrue(IncursionManager.isClearSite(level, origin), "open flat ground not clear");
+        helper.assertTrue(IncursionManager.isClearSite(level, origin), "open flat ground not clear: " + IncursionManager.siteProblem(level, origin));
         helper.setBlock(PORTAL.offset(0, 0, 0), Blocks.SHORT_GRASS);
-        helper.assertTrue(IncursionManager.isClearSite(level, origin), "short grass should not block a rift");
+        helper.assertTrue(IncursionManager.isClearSite(level, origin), "short grass should not block a rift: " + IncursionManager.siteProblem(level, origin));
         record Blocker(BlockPos rel, net.minecraft.world.level.block.Block block, String what) {}
         for (Blocker b : List.of(
                 new Blocker(PORTAL.offset(3, 0, 0), Blocks.OAK_FENCE, "a fence in the frame"),
@@ -301,7 +301,7 @@ public final class IncursionGameTests {
         }
         BlockPos site = IncursionManager.findRiftSite(level, helper.absolutePos(new BlockPos(6, 1, 8)), 0, 5);
         helper.assertTrue(site != null, "no rift site found next to open ground");
-        helper.assertTrue(IncursionManager.isClearSite(level, site), "found site " + site + " is not clear");
+        helper.assertTrue(IncursionManager.isClearSite(level, site), "found site " + site + " is not clear: " + IncursionManager.siteProblem(level, site));
         // Raid mobs need room to stand: not on top of or inside a fence.
         helper.assertTrue(!IncursionManager.hasRoomToStand(level, helper.absolutePos(new BlockPos(2, 1, 2))), "mob placed in a fence");
         helper.assertTrue(IncursionManager.hasRoomToStand(level, helper.absolutePos(new BlockPos(12, 1, 8))), "open ground has no room");

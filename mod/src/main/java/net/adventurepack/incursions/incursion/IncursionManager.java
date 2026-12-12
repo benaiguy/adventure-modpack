@@ -200,25 +200,39 @@ public final class IncursionManager {
      * and no tree hangs over it.
      */
     public static boolean isClearSite(ServerLevel level, BlockPos origin) {
-        if (!level.isInWorldBounds(origin) || !level.isInWorldBounds(origin.above(PortalStructure.HEIGHT + CANOPY_CHECK))) return false;
+        return siteProblem(level, origin) == null;
+    }
+
+    /** Why a frame at {@code origin} isn't clear (see {@link #isClearSite}), or null if it is. */
+    @Nullable
+    public static String siteProblem(ServerLevel level, BlockPos origin) {
+        if (!level.isInWorldBounds(origin) || !level.isInWorldBounds(origin.above(PortalStructure.HEIGHT + CANOPY_CHECK))) return "out of the world";
         for (int x = 0; x < PortalStructure.WIDTH; x++) {
-            if (!level.hasChunkAt(origin.offset(x, 0, -1)) || !level.hasChunkAt(origin.offset(x, 0, 1))) return false;
-            BlockState ground = level.getBlockState(origin.offset(x, -1, 0));
-            if (!ground.blocksMotion() || !ground.getFluidState().isEmpty() || isTree(ground)) return false;
+            if (!level.hasChunkAt(origin.offset(x, 0, -1)) || !level.hasChunkAt(origin.offset(x, 0, 1))) return "chunk not loaded";
+            BlockPos g = origin.offset(x, -1, 0);
+            BlockState ground = level.getBlockState(g);
+            if (!ground.blocksMotion() || !ground.getFluidState().isEmpty() || isTree(ground)) return "no solid ground: " + ground + " at " + g;
             for (int y = 0; y < PortalStructure.HEIGHT; y++) {
-                if (!isOpen(level.getBlockState(origin.offset(x, y, 0)))) return false;
+                BlockPos p = origin.offset(x, y, 0);
+                BlockState state = level.getBlockState(p);
+                if (!isOpen(state)) return state + " in the frame at " + p;
             }
             for (int y = PortalStructure.HEIGHT; y < PortalStructure.HEIGHT + CANOPY_CHECK; y++) {
-                if (isTree(level.getBlockState(origin.offset(x, y, 0)))) return false;
+                BlockPos p = origin.offset(x, y, 0);
+                if (isTree(level.getBlockState(p))) return "tree overhead at " + p;
             }
         }
         // The doorway: room to walk up to the portal from either side.
         for (int x = 1; x < PortalStructure.WIDTH - 1; x++) {
             for (int y = 1; y < PortalStructure.HEIGHT - 1; y++) {
-                if (!isOpen(level.getBlockState(origin.offset(x, y, -1))) || !isOpen(level.getBlockState(origin.offset(x, y, 1)))) return false;
+                for (int dz = -1; dz <= 1; dz += 2) {
+                    BlockPos p = origin.offset(x, y, dz);
+                    BlockState state = level.getBlockState(p);
+                    if (!isOpen(state)) return state + " in the doorway at " + p;
+                }
             }
         }
-        return true;
+        return null;
     }
 
     /** Trees around a site: leaves and logs in a box a few blocks around the frame. */
