@@ -275,6 +275,10 @@ public final class IncursionGameTests {
     @GameTest(template = PLATFORM)
     public static void riftsNeverReplaceBlocks(GameTestHelper helper) {
         ServerLevel level = helper.getLevel();
+        // Lay the floor explicitly so the test doesn't depend on how the template lands.
+        for (int x = 0; x < 16; x++) {
+            for (int z = 0; z < 16; z++) helper.setBlock(new BlockPos(x, 0, z), Blocks.STONE);
+        }
         BlockPos origin = helper.absolutePos(PORTAL);
         helper.assertTrue(IncursionManager.isClearSite(level, origin), "open flat ground not clear: " + IncursionManager.siteProblem(level, origin));
         helper.setBlock(PORTAL.offset(0, 0, 0), Blocks.SHORT_GRASS);
