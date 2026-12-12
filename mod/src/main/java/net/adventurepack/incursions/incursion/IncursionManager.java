@@ -472,6 +472,16 @@ public final class IncursionManager {
         StoryHooks.raidWon(level, inc);
         IncursionEvent.post(new IncursionEvent.RaidWon(level.getServer(), inc));
         ResourceLocation dungeon = inc.dungeonOverride != null ? inc.dungeonOverride : def.dungeon().orElse(null);
+        if (dungeon == null && def.scheduleWeight() > 0) {
+            // A random rift sometimes holds open into a loot dungeon. Remembered on the rift, so a failed
+            // run reopens into the same dungeon.
+            dungeon = IncursionScheduler.pickLootDungeon(IncursionContent.dungeons(), inc.tier,
+                    net.adventurepack.incursions.IncursionsConfig.lootDungeonChance(), level.getRandom()).orElse(null);
+            if (dungeon != null) {
+                inc.dungeonOverride = dungeon;
+                Incursions.LOGGER.info("Incursions: #{} rolled loot dungeon {}", inc.id, dungeon);
+            }
+        }
         if (dungeon != null && openDungeon(level, inc, dungeon)) {
             return;
         }
