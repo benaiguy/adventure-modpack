@@ -2,7 +2,7 @@
 
 Minecraft 1.21.1, neoforge = "21.1.268"
 
-## Added or present (58)
+## Added or present (60)
 - create (already in pack)
 - sable (already in pack)
 - create-aeronautics (already in pack)
@@ -56,6 +56,8 @@ Minecraft 1.21.1, neoforge = "21.1.268"
 - carry-on (already in pack)
 - emi (already in pack)
 - visual-workbench (already in pack)
+- comforts (Modrinth)
+- rightclickharvest (Modrinth)
 - modernfix (already in pack)
 - ferrite-core (already in pack)
 - lithium (already in pack)
@@ -73,6 +75,7 @@ Minecraft 1.21.1, neoforge = "21.1.268"
 - bits-n-tracks-ce: Create: Bits 'n' Tracks Community Edition, bits_n_tracks-3.0.4.jar, side=both
 - carry-on: Carry On, carryon-neoforge-1.21.1-2.2.6.13.jar, side=both
 - chunky: Chunky, Chunky-NeoForge-1.4.23.jar, side=both
+- comforts: Comforts, comforts-neoforge-9.0.5+1.21.1.jar, side=both
 - copycats-plus-aeronautics-weight: Copycats+ aeronautics weight, aerocopycats-1.1.1.jar, side=both
 - copycats: Create: Copycats+, copycats-3.0.11+mc.1.21.1-neoforge.jar, side=both
 - corpse: Corpse, corpse-neoforge-1.21.1-1.1.22.jar, side=both
@@ -109,6 +112,7 @@ Minecraft 1.21.1, neoforge = "21.1.268"
 - interiors: Create: Interiors, interiors-1.21.1-neoforge-0.6.1.jar, side=both
 - inventory-profiles-next: Inventory Profiles Next, InventoryProfilesNext-neoforge-1.21.1-2.2.5.jar, side=client
 - jade: Jade 🔍, Jade-1.21.1-NeoForge-15.10.6.jar, side=both
+- jamlib: JamLib, jamlib-neoforge-1.3.6+1.21.1.jar, side=both
 - kotlin-for-forge: Kotlin for Forge, kotlinforforge-5.13.0-all.jar, side=both
 - kubejs: KubeJS, kubejs-neoforge-2101.7.2-build.381.jar, side=both
 - l_enders-cataclysm: L_Ender's Cataclysm, L_Ender's Cataclysm 1.21.1-3.33.jar, side=both
@@ -123,6 +127,7 @@ Minecraft 1.21.1, neoforge = "21.1.268"
 - puzzles-lib: Puzzles Lib, puzzleslib-v21.1.66-mc1.21.1+neoforge.jar, side=both
 - redomesticate: Redomesticate, redomesticate-2.2.1+1.21.1-neoforge.jar, side=both
 - rhino: Rhino, rhino-2101.2.7-build.85.jar, side=both
+- rightclickharvest: RightClickHarvest, rightclickharvest-neoforge-4.7.2-1.21.1.jar, side=both
 - rpl: Ritchie's Projectile Library, ritchiesprojectilelib-2.1.2+mc.1.21.1-neoforge.jar, side=both
 - sable: Sable, sable-neoforge-1.21.1-2.0.6.jar, side=both
 - sablecompat: Sable: Physics Compat, sablephysicscompat-1.3.0.jar, side=both

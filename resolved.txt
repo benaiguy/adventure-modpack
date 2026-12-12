@@ -56,3 +56,5 @@ redomesticate
 inventory-profiles-next
 carry-on
 visual-workbench
+comforts
+rightclickharvest
