@@ -58,7 +58,7 @@ public final class IncursionsConfig {
         LOOT_DUNGEON_CHANCE = b.comment("Chance, in percent, that a won random rift (a raid from the nightly pool, not a story raid)",
                         "holds open into a loot dungeon instead of collapsing. 0 turns loot dungeons off. Story dungeons are never picked.")
                 .translation("incursions.configuration.lootDungeonChance")
-                .defineInRange("lootDungeonChance", 35, 0, 100);
+                .defineInRange("lootDungeonChance", 50, 0, 100);
         b.pop();
 
         b.push("story");
