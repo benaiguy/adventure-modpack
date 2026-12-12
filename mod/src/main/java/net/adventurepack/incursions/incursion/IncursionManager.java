@@ -211,7 +211,7 @@ public final class IncursionManager {
             if (!level.hasChunkAt(origin.offset(x, 0, -1)) || !level.hasChunkAt(origin.offset(x, 0, 1))) return "chunk not loaded";
             BlockPos g = origin.offset(x, -1, 0);
             BlockState ground = level.getBlockState(g);
-            if (!ground.blocksMotion() || !ground.getFluidState().isEmpty() || isTree(ground)) return "no solid ground: " + ground + " at " + g;
+            if (!ground.isFaceSturdy(level, g, net.minecraft.core.Direction.UP) || !ground.getFluidState().isEmpty() || isTree(ground)) return "no solid ground: " + ground + " at " + g;
             for (int y = 0; y < PortalStructure.HEIGHT; y++) {
                 BlockPos p = origin.offset(x, y, 0);
                 BlockState state = level.getBlockState(p);
