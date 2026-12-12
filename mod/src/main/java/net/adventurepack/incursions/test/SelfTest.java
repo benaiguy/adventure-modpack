@@ -31,7 +31,12 @@ public final class SelfTest {
     public static final ResourceLocation QUICK_RAID = Incursions.id("test/quick");
     public static final List<ResourceLocation> REQUIRED_RAIDS = List.of(Incursions.id("first_breach"), Incursions.id("host_vanguard"),
             Incursions.id("gearwrights_muster"), QUICK_RAID);
+    public static final List<ResourceLocation> STORY_DUNGEONS = List.of(Incursions.id("shattered_vault"), Incursions.id("gearwrights_hold"));
+    /** Side dungeons that won random rifts can open (random_weight above 0). */
+    public static final List<ResourceLocation> LOOT_DUNGEONS = List.of(Incursions.id("loot/mossbound_shrine"),
+            Incursions.id("loot/drowned_cistern"), Incursions.id("loot/cinder_vault"));
     public static final List<ResourceLocation> REQUIRED_DUNGEONS = List.of(Incursions.id("shattered_vault"), Incursions.id("gearwrights_hold"),
+            Incursions.id("loot/mossbound_shrine"), Incursions.id("loot/drowned_cistern"), Incursions.id("loot/cinder_vault"),
             Incursions.id("test/mini_vault"), Incursions.id("test/mechanics"));
 
     public record Result(int passed, int failed, List<String> lines) {}
@@ -84,9 +89,19 @@ public final class SelfTest {
         for (Map.Entry<ResourceLocation, RaidDefinition> e : IncursionContent.raids().entrySet()) {
             e.getValue().dungeon().ifPresent(d -> check("raid " + e.getKey() + " links to existing dungeon " + d,
                     IncursionContent.dungeons().containsKey(d), ""));
-            check("raid " + e.getKey() + ": scheduled raids have no dungeon",
+            check("raid " + e.getKey() + ": scheduled raids have no fixed (story) dungeon",
                     e.getValue().scheduleWeight() == 0 || e.getValue().dungeon().isEmpty(), "");
         }
+        for (ResourceLocation id : STORY_DUNGEONS) {
+            check("story dungeon " + id + " stays out of the loot pool",
+                    IncursionContent.dungeon(id).map(d -> d.randomWeight() == 0).orElse(false), "");
+        }
+        for (ResourceLocation id : LOOT_DUNGEONS) {
+            check("loot dungeon " + id + " is in the loot pool",
+                    IncursionContent.dungeon(id).map(d -> d.randomWeight() > 0).orElse(false), "");
+        }
+        check("loot dungeon pool at tier 0 not empty",
+                !net.adventurepack.incursions.incursion.IncursionScheduler.lootDungeonPool(IncursionContent.dungeons(), 0).isEmpty(), "");
         // Dungeon bosses from other mods: with the mod installed, the real entity must be used, not the fallback.
         if (net.neoforged.fml.ModList.get().isLoaded("mowziesmobs")) {
             IncursionContent.dungeon(Incursions.id("gearwrights_hold")).flatMap(d -> d.encounter("warden")).ifPresent(e -> {

@@ -38,8 +38,13 @@ are tuned gentle (husks, one stray, zombie guards with stone swords; no vindicat
 Save axes, creepers and vindicators for higher tiers or later raids.
 
 Nightly rifts (after *They Will Return*): **Host Vanguard** (`host_vanguard`), husks, a drowned, a stray
-and pillagers led by a "Host Bellwether" (the officer rank; was "Host Sergeant"); gentle at tier 0 and grows with the tier. **Rule (Ben, 2026-12-06): random/scheduled raids never have dungeons**; dungeons come only from story rifts; story raids
-(`schedule_weight` 0) never open on the schedule. A failed dungeon run leaves a dark portal that
+and pillagers led by a "Host Bellwether" (the officer rank; was "Host Sergeant"); gentle at tier 0 and grows with the tier. Random raids never name a fixed dungeon; story dungeons come only from story rifts, and story raids
+(`schedule_weight` 0) never open on the schedule. **Loot dungeons (Ben, 2026-12-12, reversing the Dec 6 rule):**
+a won random rift sometimes (35% by default) holds open into a short standalone loot dungeon with general
+loot and no story beats: lesser shards of Vael the Hollow has drifted near. So far: **The Mossbound Shrine**
+(overgrown pilgrim shrine; two-plate kneeling puzzle, vine lever, the Mossback), **The Drowned Cistern**
+(reservoir; three sluice wheels on islands, the Tide Captain), **The Cinder Vault** (tier 1+, smithy;
+slag-pit climb, light three blast furnaces, two Rift Locks, the Cinder Smith). Target: 8 in the pool. A failed dungeon run leaves a dark portal that
 corrupts the ground and reopens with stronger waves at the next scheduled rift.
 
 **The Gearwright's Hold** (Dec 2026; chapter 4 "The Vanguard's Hold": after beating a Host Vanguard, Ilsa traces the vanguard to its muster hall and a quest opens the one-time story rift **The Muster Breach** (`gearwrights_muster`), which leads into the Hold): a Maker workshop-fortress shard.
