@@ -2,11 +2,14 @@ package net.adventurepack.incursions.incursion;
 
 import java.util.Map;
 import javax.annotation.Nullable;
+import net.adventurepack.incursions.IncursionsConfig;
 import net.adventurepack.incursions.ModContent;
 import net.adventurepack.incursions.content.SpawnEntry;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.Mob;
@@ -83,6 +86,10 @@ public final class IncursionMobs {
                     health.setBaseValue(health.getBaseValue() * healthMultiplier);
                     mob.setHealth(mob.getMaxHealth());
                 }
+            }
+            if (tag.equals(RAID_TAG) && IncursionsConfig.glowingRaidMobs()) {
+                // Outlined through walls, so raiders that land somewhere odd are easy to find.
+                mob.addEffect(new MobEffectInstance(MobEffects.GLOWING, MobEffectInstance.INFINITE_DURATION, 0, false, false));
             }
             if (tag.equals(RAID_TAG)) {
                 Player target = level.getNearestPlayer(mob, 64.0);

@@ -130,6 +130,11 @@ public final class IncursionCommand {
             }
             level = player.serverLevel();
             at = IncursionManager.nearPlayer(player);
+            if (at == null) {
+                source.sendFailure(Component.literal("No clear spot for a rift near " + player.getName().getString()
+                        + " (rifts never replace blocks). Give a position to place it exactly."));
+                return 0;
+            }
             exact = true;
         }
         Incursion inc = IncursionManager.start(level, raid, at, exact);

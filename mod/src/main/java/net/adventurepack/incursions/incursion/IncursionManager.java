@@ -35,6 +35,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.tags.BlockTags;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.BossEvent;
@@ -46,6 +47,7 @@ import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructurePlaceSettings;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate;
@@ -140,6 +142,18 @@ public final class IncursionManager {
         return new BlockPos(x, level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z) - 1, z);
     }
 
+    /** True if a mob can stand at {@code feet}: two blocks with nothing solid or wet, on ground that isn't a tree. */
+    public static boolean hasRoomToStand(ServerLevel level, BlockPos feet) {
+        BlockState below = level.getBlockState(feet.below());
+        if (isTree(below)) return false;
+        for (int dy = 0; dy < 2; dy++) {
+            BlockPos p = feet.above(dy);
+            BlockState state = level.getBlockState(p);
+            if (!state.getCollisionShape(level, p).isEmpty() || !state.getFluidState().isEmpty() || state.is(BlockTags.LEAVES)) return false;
+        }
+        return true;
+    }
+
     /** True if the column's ground near {@code refY} is solid, not water or lava. */
     public static boolean isDryLand(ServerLevel level, int x, int z, int refY) {
         return level.getFluidState(groundAt(level, x, z, refY)).isEmpty();
@@ -165,41 +179,141 @@ public final class IncursionManager {
 
     public static final int SITE_CHECK_RADIUS = 8;
 
-    /**
-     * The flattest dry spot among candidates {@code minDist} to {@code maxDist} blocks from
-     * {@code around}, on the surface.
-     */
-    public static BlockPos findRiftSite(ServerLevel level, BlockPos around, int minDist, int maxDist) {
-        RandomSource random = level.getRandom();
-        BlockPos best = null;
-        int bestScore = Integer.MAX_VALUE;
-        for (int i = 0; i < 48 && bestScore > 0; i++) {
-            double angle = random.nextDouble() * Math.PI * 2;
-            double dist = minDist + random.nextDouble() * Math.max(0, maxDist - minDist);
-            BlockPos column = BlockPos.containing(around.getX() + Math.cos(angle) * dist, around.getY(), around.getZ() + Math.sin(angle) * dist);
-            int score = siteScore(level, column, around.getY());
-            if (score < bestScore) {
-                bestScore = score;
-                best = column;
-            }
-        }
-        BlockPos site = best == null ? around : best;
-        return groundAt(level, site.getX(), site.getZ(), around.getY()).above();
+    /** Air, or wild plants a frame may replace (short grass, ferns, snow layers). Never fluids or leaves. */
+    public static boolean isOpen(BlockState state) {
+        if (state.isAir()) return true;
+        return state.canBeReplaced() && state.getFluidState().isEmpty() && !state.is(BlockTags.LEAVES);
     }
 
-    /** A flat, dry spot 16 to 40 blocks from the player. */
+    private static boolean isTree(BlockState state) {
+        return state.is(BlockTags.LEAVES) || state.is(BlockTags.LOGS);
+    }
+
+    /** How far above the frame's top a rift looks for a tree canopy. */
+    public static final int CANOPY_CHECK = 8;
+    /** Other rifts closer than this make a site much worse. */
+    public static final int RIFT_SPACING = 24;
+
+    /**
+     * True if a frame with its bottom-left corner at {@code origin} would replace nothing: every frame
+     * block and the doorway on both sides is open, the four feet stand on solid ground that isn't a tree,
+     * and no tree hangs over it.
+     */
+    public static boolean isClearSite(ServerLevel level, BlockPos origin) {
+        return siteProblem(level, origin) == null;
+    }
+
+    /** Why a frame at {@code origin} isn't clear (see {@link #isClearSite}), or null if it is. */
+    @Nullable
+    public static String siteProblem(ServerLevel level, BlockPos origin) {
+        if (!level.isInWorldBounds(origin) || !level.isInWorldBounds(origin.above(PortalStructure.HEIGHT + CANOPY_CHECK))) return "out of the world";
+        for (int x = 0; x < PortalStructure.WIDTH; x++) {
+            if (!level.hasChunkAt(origin.offset(x, 0, -1)) || !level.hasChunkAt(origin.offset(x, 0, 1))) return "chunk not loaded";
+            BlockPos g = origin.offset(x, -1, 0);
+            BlockState ground = level.getBlockState(g);
+            if (!ground.isFaceSturdy(level, g, net.minecraft.core.Direction.UP) || !ground.getFluidState().isEmpty() || isTree(ground)) return "no solid ground: " + ground + " at " + g;
+            for (int y = 0; y < PortalStructure.HEIGHT; y++) {
+                BlockPos p = origin.offset(x, y, 0);
+                BlockState state = level.getBlockState(p);
+                if (!isOpen(state)) return state + " in the frame at " + p;
+            }
+            for (int y = PortalStructure.HEIGHT; y < PortalStructure.HEIGHT + CANOPY_CHECK; y++) {
+                BlockPos p = origin.offset(x, y, 0);
+                if (isTree(level.getBlockState(p))) return "tree overhead at " + p;
+            }
+        }
+        // The doorway: room to walk up to the portal from either side.
+        for (int x = 1; x < PortalStructure.WIDTH - 1; x++) {
+            for (int y = 1; y < PortalStructure.HEIGHT - 1; y++) {
+                for (int dz = -1; dz <= 1; dz += 2) {
+                    BlockPos p = origin.offset(x, y, dz);
+                    BlockState state = level.getBlockState(p);
+                    if (!isOpen(state)) return state + " in the doorway at " + p;
+                }
+            }
+        }
+        return null;
+    }
+
+    /** Trees around a site: leaves and logs in a box a few blocks around the frame. */
+    public static int treeClutter(ServerLevel level, BlockPos origin) {
+        int n = 0;
+        BlockPos.MutableBlockPos p = new BlockPos.MutableBlockPos();
+        for (int dx = -3; dx <= PortalStructure.WIDTH + 2; dx++) {
+            for (int dz = -3; dz <= 3; dz++) {
+                for (int dy = 0; dy <= 8; dy++) {
+                    p.set(origin.getX() + dx, origin.getY() + dy, origin.getZ() + dz);
+                    if (isTree(level.getBlockState(p))) n++;
+                }
+            }
+        }
+        return n;
+    }
+
+    /** True if another rift's frame (open or closed) stands within {@link #RIFT_SPACING} blocks. */
+    public static boolean nearOtherRift(ServerLevel level, BlockPos origin) {
+        for (Incursion other : data(level.getServer()).incursions) {
+            if (other.isActive() && other.dimension.equals(level.dimension())
+                    && other.origin.distSqr(new BlockPos(origin.getX(), other.origin.getY(), origin.getZ())) < RIFT_SPACING * RIFT_SPACING) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /**
+     * The best clear spot (see {@link #isClearSite}) {@code minDist} to {@code maxDist} blocks from
+     * {@code around}: flat, dry, away from trees and from other rifts. Looks further out, in two more
+     * 24-block rings, if nothing nearby is clear. Null if there is no clear spot at all; a rift never
+     * replaces blocks to make room.
+     */
+    @Nullable
+    public static BlockPos findRiftSite(ServerLevel level, BlockPos around, int minDist, int maxDist) {
+        RandomSource random = level.getRandom();
+        for (int ring = 0; ring < 3; ring++) {
+            int lo = ring == 0 ? minDist : maxDist + (ring - 1) * 24;
+            int hi = ring == 0 ? maxDist : maxDist + ring * 24;
+            BlockPos best = null;
+            int bestScore = Integer.MAX_VALUE;
+            for (int i = 0; i < 64 && bestScore > 0; i++) {
+                double angle = random.nextDouble() * Math.PI * 2;
+                double dist = lo + random.nextDouble() * Math.max(0, hi - lo);
+                int x = Mth.floor(around.getX() + Math.cos(angle) * dist);
+                int z = Mth.floor(around.getZ() + Math.sin(angle) * dist);
+                if (!level.hasChunkAt(new BlockPos(x, around.getY(), z))) continue;
+                BlockPos origin = groundAt(level, x, z, around.getY()).above();
+                if (!isClearSite(level, origin)) continue;
+                int score = siteScore(level, origin, around.getY()) + 10 * treeClutter(level, origin)
+                        + (nearOtherRift(level, origin) ? 500 : 0);
+                if (score < bestScore) {
+                    bestScore = score;
+                    best = origin;
+                }
+            }
+            if (best != null) return best;
+        }
+        return null;
+    }
+
+    /** A clear, flat, dry spot 16 to 40 blocks from the player (up to 88 if it has to), or null. */
+    @Nullable
     public static BlockPos nearPlayer(ServerPlayer player) {
         return findRiftSite(player.serverLevel(), player.blockPosition(), 16, 40);
     }
 
     /**
      * Opens a rift for {@code raidId}. With {@code exact} the frame's bottom-left corner goes exactly at
-     * {@code pos}; otherwise at the flattest dry spot within 12 blocks of it.
+     * {@code pos}; otherwise at the best clear spot near it (or exactly at {@code pos} if nothing near is clear).
      */
     public static Incursion start(ServerLevel level, ResourceLocation raidId, BlockPos pos, boolean exact) {
         RaidDefinition def = IncursionContent.raid(raidId)
                 .orElseThrow(() -> new IllegalArgumentException("Unknown raid " + raidId));
-        BlockPos origin = exact ? pos : findRiftSite(level, pos, 0, 12);
+        BlockPos origin = pos;
+        if (!exact) {
+            BlockPos site = findRiftSite(level, pos, 0, 12);
+            if (site != null) origin = site;
+            else Incursions.LOGGER.warn("Incursions: no clear rift site near {}; opening exactly there", pos);
+        }
         IncursionSavedData data = data(level.getServer());
         Incursion inc = new Incursion(data.nextId++, raidId, level.dimension(), origin);
         inc.tier = data.schedule.tier;
@@ -420,6 +534,7 @@ public final class IncursionManager {
                     int tz = Mth.floor(z);
                     BlockPos ground = groundAt(level, tx, tz, inc.origin.getY());
                     if (Math.abs(ground.getY() + 1 - inc.origin.getY()) > 8 || !level.getFluidState(ground).isEmpty()) continue;
+                    if (!hasRoomToStand(level, ground.above())) continue; // not inside fences, walls or a tree
                     bx = tx;
                     bz = tz;
                     break;

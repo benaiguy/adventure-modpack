@@ -14,6 +14,7 @@ public final class IncursionsConfig {
     public static final ModConfigSpec.IntValue NIGHTLY_CHANCE_STEP;
     public static final ModConfigSpec.IntValue MIN_PLAYERS;
     public static final ModConfigSpec.BooleanValue RAID_BLOCK_DAMAGE;
+    public static final ModConfigSpec.BooleanValue GLOWING_RAID_MOBS;
     public static final ModConfigSpec.IntValue WIPE_WINDOW_SECONDS;
     public static final ModConfigSpec.IntValue FAILED_RUN_WAVE_BOOST;
     public static final ModConfigSpec.IntValue CORRUPTION_MAX_BLOCKS;
@@ -40,6 +41,9 @@ public final class IncursionsConfig {
                         "(airships and other physics builds) are always protected.")
                 .translation("incursions.configuration.raidBlockDamage")
                 .define("raidBlockDamage", true);
+        GLOWING_RAID_MOBS = b.comment("Raid mobs glow (outlined through walls) so they're easy to find. Dungeon guardians never glow.")
+                .translation("incursions.configuration.glowingRaidMobs")
+                .define("glowingRaidMobs", true);
         b.pop();
 
         b.push("dungeons");
@@ -111,5 +115,9 @@ public final class IncursionsConfig {
         value.set(v);
         SPEC.save();
         return true;
+    }
+
+    public static boolean glowingRaidMobs() {
+        return SPEC.isLoaded() ? GLOWING_RAID_MOBS.getAsBoolean() : GLOWING_RAID_MOBS.getDefault();
     }
 }

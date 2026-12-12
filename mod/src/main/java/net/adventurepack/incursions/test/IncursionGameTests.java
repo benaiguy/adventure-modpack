@@ -94,6 +94,7 @@ public final class IncursionGameTests {
         var head = net.minecraft.world.entity.EquipmentSlot.HEAD;
         var husk = spawn.apply(entry.apply(net.minecraft.world.entity.EntityType.HUSK, java.util.Map.of()));
         helper.assertTrue(husk.getItemBySlot(head).is(ModContent.HOST_MASK.get()), "husk has no Host mask");
+        helper.assertTrue(husk.hasEffect(net.minecraft.world.effect.MobEffects.GLOWING), "raid mob doesn't glow");
         var officer = spawn.apply(new net.adventurepack.incursions.content.SpawnEntry(net.minecraft.world.entity.EntityType.PILLAGER, 1, 0,
                 java.util.Map.of(), 1F, java.util.Optional.of("Host Bellwether")));
         helper.assertTrue(officer.getItemBySlot(head).is(ModContent.BELLWETHER_MASK.get()), "officer has no bellwether mask");
@@ -268,6 +269,45 @@ public final class IncursionGameTests {
                     IncursionManager.forceEnd(level.getServer(), inc, "cancel");
                 })
                 .thenSucceed();
+    }
+
+    /** A rift frame never goes where it would replace a block: fences, leaves overhead, or a blocked doorway. */
+    @GameTest(template = PLATFORM)
+    public static void riftsNeverReplaceBlocks(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        // The platform's floor sits at helper y=1 here, so the frame's feet go at y=2.
+        final BlockPos SITE = new BlockPos(6, 2, 8);
+        BlockPos origin = helper.absolutePos(SITE);
+        helper.assertTrue(IncursionManager.isClearSite(level, origin), "open flat ground not clear: " + IncursionManager.siteProblem(level, origin));
+        helper.setBlock(SITE.offset(0, 0, 0), Blocks.SHORT_GRASS);
+        helper.assertTrue(IncursionManager.isClearSite(level, origin), "short grass should not block a rift: " + IncursionManager.siteProblem(level, origin));
+        record Blocker(BlockPos rel, net.minecraft.world.level.block.Block block, String what) {}
+        for (Blocker b : List.of(
+                new Blocker(SITE.offset(3, 0, 0), Blocks.OAK_FENCE, "a fence in the frame"),
+                new Blocker(SITE.offset(1, 4, 0), Blocks.COBBLESTONE, "a block in the frame's top"),
+                new Blocker(SITE.offset(2, 6, 0), Blocks.OAK_LEAVES, "leaves overhead"),
+                new Blocker(SITE.offset(1, 1, 1), Blocks.OAK_FENCE, "a fence in the doorway"),
+                new Blocker(SITE.offset(2, 2, -1), Blocks.GLASS, "glass behind the doorway"))) {
+            helper.setBlock(b.rel(), b.block());
+            helper.assertTrue(!IncursionManager.isClearSite(level, origin), "rift would replace " + b.what());
+            helper.setBlock(b.rel(), Blocks.AIR);
+        }
+        // Standing on leaves (a tree top) isn't ground.
+        helper.setBlock(SITE.offset(1, -1, 0), Blocks.OAK_LEAVES);
+        helper.assertTrue(!IncursionManager.isClearSite(level, origin), "rift would stand on leaves");
+        helper.setBlock(SITE.offset(1, -1, 0), Blocks.SMOOTH_STONE);
+
+        // Fence off the west half: the search must land in the open east half.
+        for (int x = 0; x < 8; x++) {
+            for (int z = 0; z < 16; z++) helper.setBlock(new BlockPos(x, 2, z), Blocks.OAK_FENCE);
+        }
+        BlockPos site = IncursionManager.findRiftSite(level, helper.absolutePos(new BlockPos(6, 2, 8)), 0, 5);
+        helper.assertTrue(site != null, "no rift site found next to open ground");
+        helper.assertTrue(IncursionManager.isClearSite(level, site), "found site " + site + " is not clear: " + IncursionManager.siteProblem(level, site));
+        // Raid mobs need room to stand: not on top of or inside a fence.
+        helper.assertTrue(!IncursionManager.hasRoomToStand(level, helper.absolutePos(new BlockPos(2, 2, 2))), "mob placed in a fence");
+        helper.assertTrue(IncursionManager.hasRoomToStand(level, helper.absolutePos(new BlockPos(12, 2, 8))), "open ground has no room");
+        helper.succeed();
     }
 
     @GameTest(template = PLATFORM)
