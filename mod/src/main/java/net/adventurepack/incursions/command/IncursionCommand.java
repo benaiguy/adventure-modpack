@@ -83,7 +83,11 @@ public final class IncursionCommand {
                         .then(Commands.literal("chance")
                                 .then(Commands.argument("percentPerNight", IntegerArgumentType.integer(1, 100))
                                         .executes(ctx -> scheduleConfig(ctx, IncursionsConfig.NIGHTLY_CHANCE_STEP, IntegerArgumentType.getInteger(ctx, "percentPerNight"),
-                                                "After the cooldown, the nightly rift chance now grows by %d%% per night.")))))
+                                                "After the cooldown, the nightly rift chance now grows by %d%% per night."))))
+                        .then(Commands.literal("loot")
+                                .then(Commands.argument("percent", IntegerArgumentType.integer(0, 100))
+                                        .executes(ctx -> scheduleConfig(ctx, IncursionsConfig.LOOT_DUNGEON_CHANCE, IntegerArgumentType.getInteger(ctx, "percent"),
+                                                "A won random rift now holds open into a loot dungeon %d%% of the time.")))))
                 .then(Commands.literal("damage")
                         .executes(IncursionCommand::damageStatus)
                         .then(Commands.literal("on").executes(ctx -> damageSet(ctx, true)))
@@ -243,6 +247,10 @@ public final class IncursionCommand {
                 + (s.cooldownLeft(rules) > 0 ? " (" + s.cooldownLeft(rules) + " more of cooldown)" : "")
                 + ". Next counted night: " + s.nextChance(rules) + "% chance.";
         source.sendSuccess(() -> Component.literal(counted), false);
+        int loot = IncursionsConfig.lootDungeonChance();
+        int lootKinds = IncursionScheduler.lootDungeonPool(net.adventurepack.incursions.content.IncursionContent.dungeons(), s.tier).size();
+        source.sendSuccess(() -> Component.literal("Loot dungeons: " + loot + "% of won random rifts hold open into one ("
+                + lootKinds + " available at tier " + s.tier + "). Change with /incursion schedule loot <percent>."), false);
         long dayTime = server.overworld().getDayTime();
         String now = switch (IncursionScheduler.waitReason(server)) {
             case PAUSED -> "Paused. Turn it on with /incursion schedule on";
@@ -377,7 +385,7 @@ public final class IncursionCommand {
         CommandSourceStack source = ctx.getSource();
         IncursionSchedule s = schedule(source);
         String auto = s.tierEvery > 0
-                ? "rises after every " + s.tierEvery + " sealed rifts (" + s.sealedSinceTier + " so far)"
+                ? "rises after every " + s.tierEvery + " sealed story rift" + (s.tierEvery == 1 ? "" : "s") + " (" + s.sealedSinceTier + " so far; random rifts don't count)"
                 : "automatic rise is off";
         source.sendSuccess(() -> Component.literal("Rift tier " + s.tier + " of " + Difficulty.MAX_TIER + ": " + auto + "."), false);
         return s.tier;
@@ -395,7 +403,7 @@ public final class IncursionCommand {
         schedule(source).tierEvery = every;
         changed(source);
         source.sendSuccess(() -> Component.literal(every > 0
-                ? "The rift tier now rises after every " + every + " sealed rifts."
+                ? "The rift tier now rises after every " + every + " sealed story rift(s)."
                 : "The rift tier no longer rises on its own."), true);
         return 1;
     }

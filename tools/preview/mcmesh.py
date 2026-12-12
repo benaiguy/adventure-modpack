@@ -365,10 +365,12 @@ def rot_dir(d, rx, ry):
 
 DIR_NAME = {v: k for k, v in FACE_DIRS.items()}
 
-TINTS = {"grass": (0.55, 0.74, 0.35), "leaves": (0.45, 0.65, 0.25), "redstone": (0.9, 0.1, 0.05), "default": (0.5, 0.7, 0.3)}
+TINTS = {"water": (0.25, 0.46, 0.89), "grass": (0.55, 0.74, 0.35), "leaves": (0.45, 0.65, 0.25), "redstone": (0.9, 0.1, 0.05), "default": (0.5, 0.7, 0.3)}
 
 
 def tint_for(name):
+    if name == "minecraft:water":
+        return TINTS["water"]
     if "redstone_wire" in name:
         return TINTS["redstone"]
     if "leaves" in name or "vine" in name:
@@ -514,7 +516,26 @@ def build_mesh(structure, out_dir, ambient=0.1, gamma=0.5, cut_y=None, flat=Fals
         name, props = states[sid]
         models, _ = model_info[sid]
         parts = []
-        if models and not name.endswith("decorated_pot"):
+        if name in ("minecraft:water", "minecraft:lava"):
+            # Fluids have no block model: a surface 2px below the top unless the same fluid is above,
+            # and side faces wherever the fluid meets air or a see-through block.
+            tex = "minecraft:block/" + ("water_still" if name == "minecraft:water" else "lava_still")
+            same = lambda n: (grid.get(n) is not None and states[grid[n]][0] == name)
+            top = 16 if same((bx, by + 1, bz)) else 14
+            faces = {}
+            for face, dv in FACE_DIRS.items():
+                n = (bx + dv[0], by + dv[1], bz + dv[2])
+                if face == "down" or same(n):
+                    continue
+                nsid = grid.get(n)
+                if face != "up" and nsid is not None and model_info[nsid][1]:
+                    continue
+                if face == "up" and top == 16:
+                    continue
+                faces[face] = {"texture": tex, "tintindex": 0}
+            if faces:
+                parts.append(([{"from": [0, 0, 0], "to": [16, top, 16], "faces": faces}], {}, 0, 0))
+        elif models and not name.endswith("decorated_pot"):
             for mid, rx, ry, uvlock in models:
                 m = load_model(mid)
                 if m is None:

@@ -430,7 +430,7 @@ def compile_built_dungeon(folder, out, d=None):
         "encounters": [{**e, "seal_block": state_json(e["seal_block"])} for e in d.encounters],
         "gates": [{**g, "cells": [{"pos": c["pos"], "open": state_json(c["open"])} for c in g["cells"]]} for g in d.gates],
     }
-    for key in ("intro_title", "intro_subtitle", "completion_title"):
+    for key in ("intro_title", "intro_subtitle", "completion_title", "random_weight", "min_tier"):
         if key in d.spec:
             out_spec[key] = d.spec[key]
     dst = out / "data" / ns / "incursions" / "dungeons" / f"{did}.json"

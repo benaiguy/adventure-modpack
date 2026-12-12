@@ -25,11 +25,16 @@ import net.minecraft.world.level.block.state.BlockState;
  *     (an encounter cleared and/or blocks such as levers or copper bulbs in a given state).</li>
  * </ul>
  * Rift locks need nothing here: a Rift Key used on one removes the whole connected lock.
+ *
+ * <p>Loot dungeons: {@code random_weight} above 0 puts the dungeon in the pool that won random rifts
+ * (raids from the schedule's random pool) sometimes open, from difficulty tier {@code min_tier} up
+ * (see {@code IncursionScheduler.pickLootDungeon}). Story dungeons keep weight 0 and only open behind
+ * their own story raid.
  */
 public record DungeonDefinition(String name, ResourceLocation structure, BlockPos entry, BlockPos heart,
                                 List<Guardian> guardians, Optional<String> introTitle, Optional<String> introSubtitle,
                                 Optional<String> completionTitle, List<ResourceLocation> rewards,
-                                List<Encounter> encounters, List<Gate> gates) {
+                                List<Encounter> encounters, List<Gate> gates, int randomWeight, int minTier) {
     public static final Codec<DungeonDefinition> CODEC = RecordCodecBuilder.create(i -> i.group(
             Codec.STRING.optionalFieldOf("name", "Rift Dungeon").forGetter(DungeonDefinition::name),
             ResourceLocation.CODEC.fieldOf("structure").forGetter(DungeonDefinition::structure),
@@ -41,7 +46,9 @@ public record DungeonDefinition(String name, ResourceLocation structure, BlockPo
             Codec.STRING.optionalFieldOf("completion_title").forGetter(DungeonDefinition::completionTitle),
             ResourceLocation.CODEC.listOf().optionalFieldOf("rewards", List.of()).forGetter(DungeonDefinition::rewards),
             Encounter.CODEC.listOf().optionalFieldOf("encounters", List.of()).forGetter(DungeonDefinition::encounters),
-            Gate.CODEC.listOf().optionalFieldOf("gates", List.of()).forGetter(DungeonDefinition::gates)
+            Gate.CODEC.listOf().optionalFieldOf("gates", List.of()).forGetter(DungeonDefinition::gates),
+            Codec.intRange(0, 1000).optionalFieldOf("random_weight", 0).forGetter(DungeonDefinition::randomWeight),
+            Codec.intRange(0, 100).optionalFieldOf("min_tier", 0).forGetter(DungeonDefinition::minTier)
     ).apply(i, DungeonDefinition::new));
 
     public Optional<Encounter> encounter(String id) {
