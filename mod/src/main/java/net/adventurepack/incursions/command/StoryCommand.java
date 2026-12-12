@@ -79,6 +79,11 @@ public final class StoryCommand {
         }
         ServerLevel level = player.serverLevel();
         BlockPos at = IncursionManager.nearPlayer(player);
+        if (at == null) {
+            source.sendFailure(Component.literal("No clear spot for a rift near " + player.getName().getString()
+                    + " (rifts never replace blocks). Try again somewhere more open."));
+            return 0;
+        }
         Incursion inc = StoryHooks.triggerOnce(level, flag, raid, at, true);
         if (inc == null) return 0;
         source.sendSuccess(() -> Component.literal("Story event " + flag + ": incursion #" + inc.id + " (" + raid + ")"), true);
