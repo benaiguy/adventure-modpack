@@ -229,6 +229,7 @@ def build(kit):
     ], seal=p.cells(d_brood), required=True, boss=True,
         title="The Broodmother", cleared_message="The Broodmother curls up for good. The heart lies open.")
 
+    lootkit.clear_scatter(d)
     d.skin("minecraft:dark_oak_planks")
 
     d.view("overview", (100, 105, 110), (CX, 5, 48), ortho=32, clip_y=F + 6, caption="The whole archive from above, roofs cut away")

@@ -33,11 +33,13 @@ public final class SelfTest {
             Incursions.id("gearwrights_muster"), QUICK_RAID);
     public static final List<ResourceLocation> STORY_DUNGEONS = List.of(Incursions.id("shattered_vault"), Incursions.id("gearwrights_hold"));
     /** Side dungeons that won random rifts can open (random_weight above 0). */
-    public static final List<ResourceLocation> LOOT_DUNGEONS = List.of(Incursions.id("loot/mossbound_shrine"),
-            Incursions.id("loot/drowned_cistern"), Incursions.id("loot/cinder_vault"));
-    public static final List<ResourceLocation> REQUIRED_DUNGEONS = List.of(Incursions.id("shattered_vault"), Incursions.id("gearwrights_hold"),
-            Incursions.id("loot/mossbound_shrine"), Incursions.id("loot/drowned_cistern"), Incursions.id("loot/cinder_vault"),
-            Incursions.id("test/mini_vault"), Incursions.id("test/mechanics"));
+    public static final List<ResourceLocation> LOOT_DUNGEONS = java.util.stream.Stream.of("mossbound_shrine", "drowned_cistern",
+            "cinder_vault", "frostbound_barrow", "sandswept_tomb", "amethyst_hollow", "webbed_archive", "fungal_deep",
+            "shattered_observatory", "sunken_necropolis").map(n -> Incursions.id("loot/" + n)).toList();
+    public static final List<ResourceLocation> REQUIRED_DUNGEONS = java.util.stream.Stream.concat(
+            java.util.stream.Stream.of(Incursions.id("shattered_vault"), Incursions.id("gearwrights_hold"),
+                    Incursions.id("test/mini_vault"), Incursions.id("test/mechanics")),
+            LOOT_DUNGEONS.stream()).toList();
 
     public record Result(int passed, int failed, List<String> lines) {}
 

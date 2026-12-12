@@ -197,6 +197,7 @@ def build(kit):
     ], seal=p.cells(d_thane), required=True, boss=True,
         title="The Rime Thane", cleared_message="The Thane shatters like old ice. The heart lies open.")
 
+    lootkit.clear_scatter(d)
     d.skin("minecraft:deepslate_bricks")
 
     d.view("overview", (100, 105, 110), (CX, 5, 48), ortho=32, clip_y=F + 6, caption="The whole barrow from above, roofs cut away")

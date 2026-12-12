@@ -221,6 +221,7 @@ def build(kit):
     ], seal=p.cells(d_hollow), required=True, boss=True,
         title="The Sporecap", cleared_message="The Sporecap goes soft and still. The heart lies open.")
 
+    lootkit.clear_scatter(d)
     d.skin("minecraft:mud_bricks")
 
     d.view("overview", (100, 105, 110), (CX, 5, 48), ortho=32, clip_y=F + 6, caption="The whole deep from above, roofs cut away")

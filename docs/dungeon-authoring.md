@@ -30,7 +30,10 @@ count as open and locks as passable for that check).
 - Loot dungeons: `d.spec["random_weight"] = 3` (and optionally `"min_tier": 1`) puts a dungeon in the pool
   that won random rifts sometimes open (see docs/incursions.md). Give it an id under `loot/`, rewards
   `incursions:dungeon/loot`, and chests from `incursions:chests/loot/<name>` (vanilla structure loot plus
-  a chance at an Artifact). Story dungeons keep weight 0.
+  a chance at an Artifact). Story dungeons keep weight 0. `tools/lootkit.py` builds the usual loot dungeon
+  shape (box rooms with doors on their centre lines, wall columns, niches, side closets, locks and bars;
+  see frostbound_barrow for a short example, shattered_observatory for two floors). Add the dungeon's theme
+  to `tools/make_loot_tables.py` and run it to write its two chest tables (`--check` compares only).
 
 ## Build rules the compiler checks
 

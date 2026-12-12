@@ -44,7 +44,16 @@ a won random rift sometimes (50% by default, Ben 2026-12-12) holds open into a s
 loot and no story beats: lesser shards of Vael the Hollow has drifted near. So far: **The Mossbound Shrine**
 (overgrown pilgrim shrine; two-plate kneeling puzzle, vine lever, the Mossback), **The Drowned Cistern**
 (reservoir; three sluice wheels on islands, the Tide Captain), **The Cinder Vault** (tier 1+, smithy;
-slag-pit climb, light three blast furnaces, two Rift Locks, the Cinder Smith). Target: 8 in the pool. A failed dungeon run leaves a dark portal that
+slag-pit climb, light three blast furnaces, two Rift Locks, the Cinder Smith), **The Frostbound Barrow**
+(ice barrow; slippery hall, trapdoor shutters under clear ice, the Rime Thane), **The Sandswept Tomb** (desert
+tomb; pull the lever under the gold in two crypts, the Sand-Wrapped King), **The Amethyst Hollow** (tier 1+,
+geode; three targets raise a crystal bridge, spider garden, the Hollow Chorister, a witch), **The Webbed
+Archive** (spider library; ladder galleries, red and green levers, the Broodmother), **The Fungal Deep**
+(mushroom grotto; fence-gate pens under red caps, dripleaf hop, the Sporecap, a bogged). Large ones, both
+tier 1+: **The Shattered Observatory** (two floors, three keys and locks, star levers, a clockwork gauntlet,
+bookcase climb, the Stargazer, an evoker) and **The Sunken Necropolis** (four crypts, four keys and locks,
+gravestone hop, targets, head levers, the Drowned Abbot who rises again in the Sanctum). Ten in the pool
+(Ben asked for 8, then 7 more on 2026-12-12: 5 regular, 2 large). A failed dungeon run leaves a dark portal that
 corrupts the ground and reopens with stronger waves at the next scheduled rift.
 
 **The Gearwright's Hold** (Dec 2026; chapter 4 "The Vanguard's Hold": after beating a Host Vanguard, Ilsa traces the vanguard to its muster hall and a quest opens the one-time story rift **The Muster Breach** (`gearwrights_muster`), which leads into the Hold): a Maker workshop-fortress shard.

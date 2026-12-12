@@ -225,6 +225,7 @@ def build(kit):
     ], seal=p.cells(d_choir), required=True, boss=True,
         title="The Hollow Chorister", cleared_message="The last note fades. The heart lies open.")
 
+    lootkit.clear_scatter(d)
     d.skin("minecraft:calcite")
 
     d.view("overview", (105, 110, 112), (CX + 3, 8, 50), ortho=34, clip_y=F + 6, caption="The whole hollow from above, roofs cut away")

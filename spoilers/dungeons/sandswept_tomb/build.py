@@ -187,6 +187,7 @@ def build(kit):
     ], seal=p.cells(d_king), required=True, boss=True,
         title="The Sand-Wrapped King", cleared_message="The king crumbles into sand. The heart lies open.")
 
+    lootkit.clear_scatter(d)
     d.skin("minecraft:sandstone")
 
     d.view("overview", (100, 105, 110), (CX, 5, 48), ortho=32, clip_y=F + 6, caption="The whole tomb from above, roofs cut away")

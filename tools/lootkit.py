@@ -104,6 +104,7 @@ class Plan:
                     for z in range(r.z0 + 1, r.z1):
                         if x in (r.x0 + 1, r.x1 - 1) or z in (r.z0 + 1, r.z1 - 1):
                             d.set((x, r.y0, z), st.border)
+        self._mend_shared_walls()
         for a, b, why, reserve in self.extra_openings:
             d.opening(a, b, why, reserve=reserve)
         for dd in self.doors:
@@ -123,6 +124,28 @@ class Plan:
                 r.cols = d.wall_columns((r.x0, r.y0, r.z0), (r.x1, r.y0, r.z1), r.y0 + 1, r.top, self.pillar,
                                         step=r.step, walls=r.columns)
         return self
+
+    def _mend_shared_walls(self):
+        """Where two rooms share a wall but differ in height (or floor level), the lower room's
+        ceiling and floor rows would show as a stripe across the other room's wall. Make them wall."""
+        st = self.st
+        for a in self.rooms:
+            for b in self.rooms:
+                if a is b:
+                    continue
+                for y in (a.y0, a.top):
+                    if not (b.y0 < y < b.top):
+                        continue
+                    block = st.base if (st.base and y == b.y0 + 1) else st.trim if (st.trim and y == b.top - 1) else st.wall
+                    for x in range(max(a.x0, b.x0), min(a.x1, b.x1) + 1):
+                        for z in (b.z0, b.z1):
+                            if a.z0 <= z <= a.z1 and (z in (a.z0, a.z1) or a.x0 <= x <= a.x1):
+                                if z in (a.z0, a.z1) or x in (a.x0, a.x1):
+                                    self.d.set((x, y, z), block)
+                    for z in range(max(a.z0, b.z0), min(a.z1, b.z1) + 1):
+                        for x in (b.x0, b.x1):
+                            if a.x0 <= x <= a.x1 and (x in (a.x0, a.x1) or z in (a.z0, a.z1)):
+                                self.d.set((x, y, z), block)
 
     def pillar(self, x, z, y0, y1):
         d, st = self.d, self.st
@@ -241,6 +264,13 @@ def side_room(d, st, wall_side, r, width, depth, height=5, at=None):
     else:
         box = (r.x1, c - hw, r.x1 + depth, c + hw)
     d.room((box[0], y0, box[1]), (box[2], y0 + height, box[3]), st.wall, floor=st.floor, ceiling=st.ceil)
+    # The closet's ceiling row runs through the big room's wall: keep that part wall.
+    if wall_side in "ns":
+        for x in range(box[0], box[2] + 1):
+            d.set((x, y0 + height, r.z0 if wall_side == "n" else r.z1), st.wall)
+    else:
+        for z in range(box[1], box[3] + 1):
+            d.set((r.x0 if wall_side == "w" else r.x1, y0 + height, z), st.wall)
     S = y0 + 1
     lo = c - width // 2
     if wall_side in "ns":
@@ -250,3 +280,18 @@ def side_room(d, st, wall_side, r, width, depth, height=5, at=None):
         x = r.x0 if wall_side == "w" else r.x1
         cells = [(x, y, z) for z in range(lo, lo + width) for y in range(S, S + 3)]
     return box, cells
+
+
+SCATTER = ("minecraft:red_mushroom", "minecraft:brown_mushroom", "minecraft:short_grass", "minecraft:fern",
+           "minecraft:dead_bush", "minecraft:snow[", "minecraft:amethyst_cluster", "minecraft:large_amethyst_bud",
+           "minecraft:medium_amethyst_bud", "minecraft:cobweb")
+
+
+def clear_scatter(d):
+    """Random scatter (plants, snow, clusters, webs) never blocks a doorway or other reserved space.
+    Call it at the end of a build (cells are structure positions, so use it with no offset set)."""
+    for cells, _why in d.reserved:
+        for c in cells:
+            b = d.blocks.get(c, "minecraft:air")
+            if b.split("[")[0] in {k.rstrip("[") for k in SCATTER}:
+                d.blocks[c] = "minecraft:air"
