@@ -157,10 +157,17 @@ public final class IncursionScheduler {
         ServerLevel where = level;
         BlockPos pos = at;
         if (where == null || pos == null) {
-            ServerPlayer target = pickTarget(server, random);
-            if (target == null) return Fired.fail("nobody is in the Overworld outside a dungeon");
-            where = target.serverLevel();
-            pos = IncursionManager.nearPlayer(target);
+            List<ServerPlayer> targets = targets(server);
+            if (targets.isEmpty()) return Fired.fail("nobody is in the Overworld outside a dungeon");
+            java.util.Collections.shuffle(targets, new java.util.Random(random.nextLong()));
+            for (ServerPlayer target : targets) {
+                pos = IncursionManager.nearPlayer(target);
+                if (pos != null) {
+                    where = target.serverLevel();
+                    break;
+                }
+            }
+            if (pos == null) return Fired.fail("no clear spot for a rift near anyone (it never replaces blocks); trying again soon");
         }
 
         Incursion inc = IncursionManager.start(where, raid, pos, true);
@@ -171,16 +178,15 @@ public final class IncursionScheduler {
         return new Fired(inc, null);
     }
 
-    /** A random living, non-spectator player in the Overworld who isn't in a dungeon run. */
-    @Nullable
-    static ServerPlayer pickTarget(MinecraftServer server, RandomSource random) {
+    /** Living, non-spectator players in the Overworld who aren't in a dungeon run. */
+    static List<ServerPlayer> targets(MinecraftServer server) {
         List<ServerPlayer> candidates = new ArrayList<>();
         for (ServerPlayer p : server.getPlayerList().getPlayers()) {
             if (p.isAlive() && !p.isSpectator() && p.level().dimension().equals(Level.OVERWORLD) && !IncursionManager.isInRun(p)) {
                 candidates.add(p);
             }
         }
-        return candidates.isEmpty() ? null : candidates.get(random.nextInt(candidates.size()));
+        return candidates;
     }
 
     /** Weighted pick among raids with {@code schedule_weight > 0} whose tier range includes {@code tier}. */

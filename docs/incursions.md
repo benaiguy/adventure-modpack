@@ -11,8 +11,14 @@ schedule (off until the story turns it on), and a difficulty tier rises as the g
 ## How a rift plays out
 
 1. **Warning.** A dark frame appears near a player and a boss bar counts down (90 seconds for the
-   first raid). Everyone online gets a chat message with the location.
+   first raid). Everyone online gets a chat message with the location. The frame only goes where it
+   replaces nothing: every block of it and the doorway on both sides must be air (or wild grass), it
+   stands on solid ground, and no tree hangs over it. Spots away from trees and at least 24 blocks
+   from other rifts are preferred. If no clear spot exists within 88 blocks, the rift waits and tries
+   again (`/incursion start` with an explicit position still places it exactly there).
 2. **Raid.** The frame lights up and waves pour out. Waves get bigger with more players online.
+   Raid mobs glow (outlined through walls) and only spawn where they have room to stand, never inside
+   fences, walls or trees.
    The raid is won by clearing every wave, or early by breaking both glowing **Rift Anchors** at the
    frame's bottom corners (iron pickaxe or better, they're tough).
 3. **Lost raid.** If the timer (15 minutes) runs out, the mobs retreat, the rift stays, and it surges
@@ -77,6 +83,7 @@ The numbers live in the server config, `<world>/serverconfig/incursions-server.t
 | `schedule.nightlyChanceStep` | 25 | How much the nightly chance grows, in percent |
 | `schedule.minPlayers` | 3 | Players needed online for a night to count and a rift to open |
 | `raids.raidBlockDamage` | true | Raid mobs can break blocks (Sable contraptions always protected) |
+| `raids.glowingRaidMobs` | true | Raid mobs glow so they show through walls (dungeon guardians never do) |
 | `dungeons.wipeWindowSeconds` | 20 | Everyone inside dying within this window fails the run |
 | `dungeons.failedRunWaveBoost` | 1 | Tiers added to a portal's waves per failed run |
 | `dungeons.corruptionMaxBlocks` | 200 | Most ground blocks a closed portal corrupts; 0 turns it off |
