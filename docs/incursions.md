@@ -11,8 +11,14 @@ schedule (off until the story turns it on), and a difficulty tier rises as the g
 ## How a rift plays out
 
 1. **Warning.** A dark frame appears near a player and a boss bar counts down (90 seconds for the
-   first raid). Everyone online gets a chat message with the location.
+   first raid). Everyone online gets a chat message with the location. The frame only goes where it
+   replaces nothing: every block of it and the doorway on both sides must be air (or wild grass), it
+   stands on solid ground, and no tree hangs over it. Spots away from trees and at least 24 blocks
+   from other rifts are preferred. If no clear spot exists within 88 blocks, the rift waits and tries
+   again (`/incursion start` with an explicit position still places it exactly there).
 2. **Raid.** The frame lights up and waves pour out. Waves get bigger with more players online.
+   Raid mobs glow (outlined through walls) and only spawn where they have room to stand, never inside
+   fences, walls or trees.
    The raid is won by clearing every wave, or early by breaking both glowing **Rift Anchors** at the
    frame's bottom corners (iron pickaxe or better, they're tough).
 3. **Lost raid.** If the timer (15 minutes) runs out, the mobs retreat, the rift stays, and it surges
@@ -77,9 +83,11 @@ The numbers live in the server config, `<world>/serverconfig/incursions-server.t
 | `schedule.nightlyChanceStep` | 25 | How much the nightly chance grows, in percent |
 | `schedule.minPlayers` | 3 | Players needed online for a night to count and a rift to open |
 | `raids.raidBlockDamage` | true | Raid mobs can break blocks (Sable contraptions always protected) |
+| `raids.glowingRaidMobs` | true | Raid mobs glow so they show through walls (dungeon guardians never do) |
 | `dungeons.wipeWindowSeconds` | 20 | Everyone inside dying within this window fails the run |
 | `dungeons.failedRunWaveBoost` | 1 | Tiers added to a portal's waves per failed run |
 | `dungeons.corruptionMaxBlocks` | 200 | Most ground blocks a closed portal corrupts; 0 turns it off |
+| `dungeons.lootDungeonChance` | 50 | Percent of won random rifts that hold open into a loot dungeon; 0 turns them off |
 | `story.omenChance` | 4 | Percent chance of a small story omen in chat for some everyday actions; 0 turns omens off |
 
 | Command | What it does |
@@ -90,21 +98,31 @@ The numbers live in the server config, `<world>/serverconfig/incursions-server.t
 | `/incursion schedule players 3` | Sets `minPlayers` in the config |
 | `/incursion schedule cooldown 2` | Sets `cooldownNights` in the config |
 | `/incursion schedule chance 25` | Sets `nightlyChanceStep` in the config |
+| `/incursion schedule loot 50` | Sets `lootDungeonChance` in the config |
 | `/incursion damage on` / `off` | Sets `raidBlockDamage` in the config |
 | `/incursion next` | Opens the next scheduled rift right now, skipping every rule |
 | `/incursion queue add <raid>` | Puts a raid next in line. `/incursion queue` lists it, `/incursion queue clear` empties it |
 | `/incursion tier` | Shows the difficulty tier |
 | `/incursion tier set <0-10>` | Sets the tier (new rifts use it) |
-| `/incursion tier auto <n>` / `off` | The tier rises after every n sealed rifts (3 by default), or never |
+| `/incursion tier auto <n>` / `off` | The tier rises after every n sealed story rifts (1 by default), or never |
 
 **Difficulty tier.** Tier 0 is every raid and dungeon exactly as written. Each tier adds about a
 quarter more mobs and 15% more mob health, for raid waves and dungeon guardians. A rift keeps the
-tier it opened at. A rift counts as sealed when its dungeon is cleared (or a raid with no dungeon is
-won).
+tier it opened at. The tier follows the story: it rises by one each time a story rift (a raid outside
+the random pool, opened by a quest) is sealed, meaning its dungeon is cleared, or the raid is won if
+it has none. Random nightly rifts and loot dungeons never raise it. Worlds saved under the old rule
+(every 3 sealed rifts of any kind) keep their tier; set it with `/incursion tier set`.
 
 **Raid JSON fields for the schedule.** `"schedule_weight": 1` puts a raid in the random pool (higher
 is more likely; 0, the default, keeps it out). `"min_tier"` and `"max_tier"` limit which tiers it
 can be picked at.
+
+**Loot dungeons.** When a random rift's raid is won, it holds open into a loot dungeon
+`lootDungeonChance` percent of the time (50% by default) instead of collapsing. Loot dungeons are
+short, standalone side dungeons with general loot; they carry no story. A dungeon joins that pool
+with `"random_weight"` above 0 (`random_weight` in a build.py's `d.spec`), and `"min_tier"` keeps it
+out below a difficulty tier. Story dungeons keep weight 0. The pick is remembered on the rift, so a
+failed run reopens into the same dungeon. `/incursion dungeon open <id>` still opens any dungeon by hand.
 
 **Hooks for quests and scripts.** The commands above work from quest command rewards. The mod also
 posts NeoForge events that KubeJS can listen to: `IncursionEvent$Started`, `$RaidWon`, `$RaidLost`,

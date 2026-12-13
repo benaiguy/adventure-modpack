@@ -14,9 +14,11 @@ public final class IncursionsConfig {
     public static final ModConfigSpec.IntValue NIGHTLY_CHANCE_STEP;
     public static final ModConfigSpec.IntValue MIN_PLAYERS;
     public static final ModConfigSpec.BooleanValue RAID_BLOCK_DAMAGE;
+    public static final ModConfigSpec.BooleanValue GLOWING_RAID_MOBS;
     public static final ModConfigSpec.IntValue WIPE_WINDOW_SECONDS;
     public static final ModConfigSpec.IntValue FAILED_RUN_WAVE_BOOST;
     public static final ModConfigSpec.IntValue CORRUPTION_MAX_BLOCKS;
+    public static final ModConfigSpec.IntValue LOOT_DUNGEON_CHANCE;
     public static final ModConfigSpec.IntValue OMEN_CHANCE;
 
     static {
@@ -40,6 +42,9 @@ public final class IncursionsConfig {
                         "(airships and other physics builds) are always protected.")
                 .translation("incursions.configuration.raidBlockDamage")
                 .define("raidBlockDamage", true);
+        GLOWING_RAID_MOBS = b.comment("Raid mobs glow (outlined through walls) so they're easy to find. Dungeon guardians never glow.")
+                .translation("incursions.configuration.glowingRaidMobs")
+                .define("glowingRaidMobs", true);
         b.pop();
 
         b.push("dungeons");
@@ -54,6 +59,10 @@ public final class IncursionsConfig {
                         "Everything it changed goes back when the rift is finally sealed.")
                 .translation("incursions.configuration.corruptionMaxBlocks")
                 .defineInRange("corruptionMaxBlocks", 200, 0, 2000);
+        LOOT_DUNGEON_CHANCE = b.comment("Chance, in percent, that a won random rift (a raid from the nightly pool, not a story raid)",
+                        "holds open into a loot dungeon instead of collapsing. 0 turns loot dungeons off. Story dungeons are never picked.")
+                .translation("incursions.configuration.lootDungeonChance")
+                .defineInRange("lootDungeonChance", 50, 0, 100);
         b.pop();
 
         b.push("story");
@@ -94,6 +103,10 @@ public final class IncursionsConfig {
         return SPEC.isLoaded() ? CORRUPTION_MAX_BLOCKS.getAsInt() : CORRUPTION_MAX_BLOCKS.getDefault();
     }
 
+    public static int lootDungeonChance() {
+        return SPEC.isLoaded() ? LOOT_DUNGEON_CHANCE.getAsInt() : LOOT_DUNGEON_CHANCE.getDefault();
+    }
+
     public static int omenChance() {
         return SPEC.isLoaded() ? OMEN_CHANCE.getAsInt() : OMEN_CHANCE.getDefault();
     }
@@ -111,5 +124,9 @@ public final class IncursionsConfig {
         value.set(v);
         SPEC.save();
         return true;
+    }
+
+    public static boolean glowingRaidMobs() {
+        return SPEC.isLoaded() ? GLOWING_RAID_MOBS.getAsBoolean() : GLOWING_RAID_MOBS.getDefault();
     }
 }

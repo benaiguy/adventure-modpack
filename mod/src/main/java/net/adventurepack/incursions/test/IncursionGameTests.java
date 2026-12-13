@@ -73,9 +73,45 @@ public final class IncursionGameTests {
         helper.assertTrue(IncursionContent.raid(Incursions.id("first_breach")).orElseThrow().scheduleWeight() == 0,
                 "the story raid must stay out of the random pool");
         helper.assertTrue(!IncursionScheduler.poolFor(IncursionContent.raids(), 0).isEmpty(), "no raid in the schedule pool at tier 0");
-        // Ben's rule: random (scheduled) raids never open dungeons; dungeons come from story rifts.
+        // Random (scheduled) raids never name a fixed dungeon: fixed dungeons are story dungeons. Won random
+        // rifts sometimes open a loot dungeon from the random pool instead (Ben, 2026-12-12).
         IncursionContent.raids().forEach((id, raid) -> helper.assertTrue(raid.scheduleWeight() == 0 || raid.dungeon().isEmpty(),
-                "scheduled raid " + id + " must not have a dungeon"));
+                "scheduled raid " + id + " must not have a fixed (story) dungeon"));
+        // Story dungeons stay out of the loot pool, and no raid's fixed dungeon is a loot dungeon.
+        for (ResourceLocation story : SelfTest.STORY_DUNGEONS) {
+            helper.assertTrue(IncursionContent.dungeon(story).orElseThrow().randomWeight() == 0, "story dungeon " + story + " is in the loot pool");
+        }
+        IncursionContent.raids().forEach((id, raid) -> raid.dungeon().ifPresent(dn -> helper.assertTrue(
+                IncursionContent.dungeon(dn).map(dd -> dd.randomWeight() == 0).orElse(true), "raid " + id + " opens loot dungeon " + dn)));
+        for (ResourceLocation id : SelfTest.LOOT_DUNGEONS) {
+            helper.assertTrue(IncursionContent.dungeon(id).map(dd -> dd.randomWeight() > 0).orElse(false), "missing loot dungeon " + id);
+        }
+        helper.assertTrue(!IncursionScheduler.lootDungeonPool(IncursionContent.dungeons(), 0).isEmpty(), "no loot dungeon at tier 0");
+        helper.succeed();
+    }
+
+    /** Won random rifts roll for a loot dungeon: never at 0%, always at 100%, only from the pool, tier-gated. */
+    @GameTest(template = PLATFORM)
+    public static void lootDungeonRoll(GameTestHelper helper) {
+        var dungeons = IncursionContent.dungeons();
+        var random = net.minecraft.util.RandomSource.create(1212);
+        java.util.Set<ResourceLocation> seen = new java.util.HashSet<>();
+        for (int i = 0; i < 400; i++) {
+            helper.assertTrue(IncursionScheduler.pickLootDungeon(dungeons, 0, 0, random).isEmpty(), "rolled a dungeon at 0%");
+            ResourceLocation id = IncursionScheduler.pickLootDungeon(dungeons, 10, 100, random).orElse(null);
+            helper.assertTrue(id != null, "no dungeon at 100%");
+            DungeonDefinition def = dungeons.get(id);
+            helper.assertTrue(def != null && def.randomWeight() > 0, "picked " + id + ", which is not a loot dungeon");
+            seen.add(id);
+            ResourceLocation low = IncursionScheduler.pickLootDungeon(dungeons, 0, 100, random).orElse(null);
+            helper.assertTrue(low != null && dungeons.get(low).minTier() == 0, "picked " + low + " below its min tier");
+        }
+        helper.assertTrue(seen.containsAll(SelfTest.LOOT_DUNGEONS), "not every loot dungeon came up in 400 rolls: " + seen);
+        int hits = 0;
+        for (int i = 0; i < 1000; i++) {
+            if (IncursionScheduler.pickLootDungeon(dungeons, 0, 35, random).isPresent()) hits++;
+        }
+        helper.assertTrue(hits > 270 && hits < 430, "35% chance came up " + hits + " times in 1000");
         helper.succeed();
     }
 
@@ -94,6 +130,7 @@ public final class IncursionGameTests {
         var head = net.minecraft.world.entity.EquipmentSlot.HEAD;
         var husk = spawn.apply(entry.apply(net.minecraft.world.entity.EntityType.HUSK, java.util.Map.of()));
         helper.assertTrue(husk.getItemBySlot(head).is(ModContent.HOST_MASK.get()), "husk has no Host mask");
+        helper.assertTrue(husk.hasEffect(net.minecraft.world.effect.MobEffects.GLOWING), "raid mob doesn't glow");
         var officer = spawn.apply(new net.adventurepack.incursions.content.SpawnEntry(net.minecraft.world.entity.EntityType.PILLAGER, 1, 0,
                 java.util.Map.of(), 1F, java.util.Optional.of("Host Bellwether")));
         helper.assertTrue(officer.getItemBySlot(head).is(ModContent.BELLWETHER_MASK.get()), "officer has no bellwether mask");
@@ -270,6 +307,45 @@ public final class IncursionGameTests {
                 .thenSucceed();
     }
 
+    /** A rift frame never goes where it would replace a block: fences, leaves overhead, or a blocked doorway. */
+    @GameTest(template = PLATFORM)
+    public static void riftsNeverReplaceBlocks(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        // The platform's floor sits at helper y=1 here, so the frame's feet go at y=2.
+        final BlockPos SITE = new BlockPos(6, 2, 8);
+        BlockPos origin = helper.absolutePos(SITE);
+        helper.assertTrue(IncursionManager.isClearSite(level, origin), "open flat ground not clear: " + IncursionManager.siteProblem(level, origin));
+        helper.setBlock(SITE.offset(0, 0, 0), Blocks.SHORT_GRASS);
+        helper.assertTrue(IncursionManager.isClearSite(level, origin), "short grass should not block a rift: " + IncursionManager.siteProblem(level, origin));
+        record Blocker(BlockPos rel, net.minecraft.world.level.block.Block block, String what) {}
+        for (Blocker b : List.of(
+                new Blocker(SITE.offset(3, 0, 0), Blocks.OAK_FENCE, "a fence in the frame"),
+                new Blocker(SITE.offset(1, 4, 0), Blocks.COBBLESTONE, "a block in the frame's top"),
+                new Blocker(SITE.offset(2, 6, 0), Blocks.OAK_LEAVES, "leaves overhead"),
+                new Blocker(SITE.offset(1, 1, 1), Blocks.OAK_FENCE, "a fence in the doorway"),
+                new Blocker(SITE.offset(2, 2, -1), Blocks.GLASS, "glass behind the doorway"))) {
+            helper.setBlock(b.rel(), b.block());
+            helper.assertTrue(!IncursionManager.isClearSite(level, origin), "rift would replace " + b.what());
+            helper.setBlock(b.rel(), Blocks.AIR);
+        }
+        // Standing on leaves (a tree top) isn't ground.
+        helper.setBlock(SITE.offset(1, -1, 0), Blocks.OAK_LEAVES);
+        helper.assertTrue(!IncursionManager.isClearSite(level, origin), "rift would stand on leaves");
+        helper.setBlock(SITE.offset(1, -1, 0), Blocks.SMOOTH_STONE);
+
+        // Fence off the west half: the search must land in the open east half.
+        for (int x = 0; x < 8; x++) {
+            for (int z = 0; z < 16; z++) helper.setBlock(new BlockPos(x, 2, z), Blocks.OAK_FENCE);
+        }
+        BlockPos site = IncursionManager.findRiftSite(level, helper.absolutePos(new BlockPos(6, 2, 8)), 0, 5);
+        helper.assertTrue(site != null, "no rift site found next to open ground");
+        helper.assertTrue(IncursionManager.isClearSite(level, site), "found site " + site + " is not clear: " + IncursionManager.siteProblem(level, site));
+        // Raid mobs need room to stand: not on top of or inside a fence.
+        helper.assertTrue(!IncursionManager.hasRoomToStand(level, helper.absolutePos(new BlockPos(2, 2, 2))), "mob placed in a fence");
+        helper.assertTrue(IncursionManager.hasRoomToStand(level, helper.absolutePos(new BlockPos(12, 2, 8))), "open ground has no room");
+        helper.succeed();
+    }
+
     @GameTest(template = PLATFORM)
     public static void sableFallbackIsSafeWithoutSable(GameTestHelper helper) {
         String impl = SableCompat.implementationName();
@@ -441,15 +517,29 @@ public final class IncursionGameTests {
         helper.succeed();
     }
 
-    /** Sealed rifts raise the tier; tiers add mobs and health; tier 0 changes nothing. */
+    /** Sealed story rifts raise the tier (random ones don't); tiers add mobs and health; tier 0 changes nothing. */
     @GameTest(template = PLATFORM)
     public static void tierRisesAndScales(GameTestHelper helper) {
         IncursionSchedule s = new IncursionSchedule();
-        s.tierEvery = 3;
-        helper.assertTrue(!s.onSealed() && !s.onSealed() && s.onSealed() && s.tier == 1 && s.sealedSinceTier == 0, "tier did not rise after 3");
+        helper.assertTrue(s.tierEvery == 1, "the tier should rise with every story rift by default");
+        for (int i = 0; i < 10; i++) helper.assertTrue(!s.onSealed(false), "a random rift raised the tier");
+        helper.assertTrue(s.tier == 0 && s.sealedSinceTier == 0, "random rifts counted toward the tier");
+        helper.assertTrue(s.onSealed(true) && s.tier == 1, "a story rift did not raise the tier");
+        s.tierEvery = 2;
+        helper.assertTrue(!s.onSealed(true) && s.onSealed(true) && s.tier == 2 && s.sealedSinceTier == 0, "tier did not rise after 2 story rifts");
+        // A world saved under the old rule (every 3 rifts of any kind) keeps its tier but switches rule.
+        net.minecraft.nbt.CompoundTag old = s.save();
+        old.remove("tierRule");
+        old.putInt("tierEvery", 3);
+        old.putInt("sealedSinceTier", 2);
+        IncursionSchedule migrated = IncursionSchedule.load(old);
+        helper.assertTrue(migrated.tier == 2 && migrated.tierEvery == 1 && migrated.sealedSinceTier == 0, "old world not migrated");
+        helper.assertTrue(IncursionScheduler.isStoryRift(new Incursion(0, Incursions.id("first_breach"), helper.getLevel().dimension(), helper.absolutePos(PORTAL)))
+                && !IncursionScheduler.isStoryRift(new Incursion(0, Incursions.id("host_vanguard"), helper.getLevel().dimension(), helper.absolutePos(PORTAL))),
+                "story/random rift check wrong");
         s.tierEvery = 0;
-        for (int i = 0; i < 10; i++) s.onSealed();
-        helper.assertTrue(s.tier == 1, "tier rose with auto off");
+        for (int i = 0; i < 10; i++) s.onSealed(true);
+        helper.assertTrue(s.tier == 2, "tier rose with auto off");
         s.setTier(99);
         helper.assertTrue(s.tier == Difficulty.MAX_TIER, "tier not capped");
         helper.assertTrue(Difficulty.count(4, 0) == 4 && Difficulty.health(0) == 1.0F, "tier 0 changed the raid");

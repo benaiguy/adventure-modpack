@@ -40,7 +40,7 @@ public final class IncursionScheduler {
     }
 
     public static void register(IEventBus bus) {
-        bus.addListener((IncursionEvent.Sealed e) -> onSealed(e.getServer()));
+        bus.addListener((IncursionEvent.Sealed e) -> onSealed(e.getServer(), e.getIncursion()));
         bus.addListener((IncursionEvent.Started e) -> {
             IncursionSavedData data = IncursionManager.data(e.getServer());
             data.schedule.onRiftStarted(e.getServer().overworld().getDayTime());
@@ -157,10 +157,17 @@ public final class IncursionScheduler {
         ServerLevel where = level;
         BlockPos pos = at;
         if (where == null || pos == null) {
-            ServerPlayer target = pickTarget(server, random);
-            if (target == null) return Fired.fail("nobody is in the Overworld outside a dungeon");
-            where = target.serverLevel();
-            pos = IncursionManager.nearPlayer(target);
+            List<ServerPlayer> targets = targets(server);
+            if (targets.isEmpty()) return Fired.fail("nobody is in the Overworld outside a dungeon");
+            java.util.Collections.shuffle(targets, new java.util.Random(random.nextLong()));
+            for (ServerPlayer target : targets) {
+                pos = IncursionManager.nearPlayer(target);
+                if (pos != null) {
+                    where = target.serverLevel();
+                    break;
+                }
+            }
+            if (pos == null) return Fired.fail("no clear spot for a rift near anyone (it never replaces blocks); trying again soon");
         }
 
         Incursion inc = IncursionManager.start(where, raid, pos, true);
@@ -171,16 +178,15 @@ public final class IncursionScheduler {
         return new Fired(inc, null);
     }
 
-    /** A random living, non-spectator player in the Overworld who isn't in a dungeon run. */
-    @Nullable
-    static ServerPlayer pickTarget(MinecraftServer server, RandomSource random) {
+    /** Living, non-spectator players in the Overworld who aren't in a dungeon run. */
+    static List<ServerPlayer> targets(MinecraftServer server) {
         List<ServerPlayer> candidates = new ArrayList<>();
         for (ServerPlayer p : server.getPlayerList().getPlayers()) {
             if (p.isAlive() && !p.isSpectator() && p.level().dimension().equals(Level.OVERWORLD) && !IncursionManager.isInRun(p)) {
                 candidates.add(p);
             }
         }
-        return candidates.isEmpty() ? null : candidates.get(random.nextInt(candidates.size()));
+        return candidates;
     }
 
     /** Weighted pick among raids with {@code schedule_weight > 0} whose tier range includes {@code tier}. */
@@ -191,6 +197,33 @@ public final class IncursionScheduler {
         int roll = random.nextInt(total);
         for (Map.Entry<ResourceLocation, RaidDefinition> e : pool) {
             roll -= e.getValue().scheduleWeight();
+            if (roll < 0) return Optional.of(e.getKey());
+        }
+        return Optional.of(pool.get(pool.size() - 1).getKey());
+    }
+
+    /** Loot dungeons a random rift can open at this tier: {@code random_weight} above 0 and {@code min_tier} reached. */
+    public static List<Map.Entry<ResourceLocation, net.adventurepack.incursions.content.DungeonDefinition>> lootDungeonPool(
+            Map<ResourceLocation, net.adventurepack.incursions.content.DungeonDefinition> dungeons, int tier) {
+        return dungeons.entrySet().stream()
+                .filter(e -> e.getValue().randomWeight() > 0 && e.getValue().minTier() <= tier)
+                .sorted(Comparator.comparing(e -> e.getKey().toString()))
+                .toList();
+    }
+
+    /**
+     * Rolls whether a won random rift holds open into a loot dungeon ({@code chancePercent}), and which one
+     * (weighted by {@code random_weight}). Empty: the rift collapses as usual.
+     */
+    public static Optional<ResourceLocation> pickLootDungeon(Map<ResourceLocation, net.adventurepack.incursions.content.DungeonDefinition> dungeons,
+                                                             int tier, int chancePercent, net.minecraft.util.RandomSource random) {
+        if (chancePercent <= 0 || random.nextInt(100) >= chancePercent) return Optional.empty();
+        var pool = lootDungeonPool(dungeons, tier);
+        int total = pool.stream().mapToInt(e -> e.getValue().randomWeight()).sum();
+        if (total <= 0) return Optional.empty();
+        int roll = random.nextInt(total);
+        for (var e : pool) {
+            roll -= e.getValue().randomWeight();
             if (roll < 0) return Optional.of(e.getKey());
         }
         return Optional.of(pool.get(pool.size() - 1).getKey());
@@ -212,10 +245,15 @@ public final class IncursionScheduler {
         if (data.schedule.tier != old) announceTier(server, old, data.schedule.tier);
     }
 
-    private static void onSealed(MinecraftServer server) {
+    /** Story rifts (raids outside the random pool) raise the tier; random rifts and loot dungeons don't. */
+    public static boolean isStoryRift(Incursion inc) {
+        return inc.raidId != null && IncursionContent.raid(inc.raidId).map(r -> r.scheduleWeight() == 0).orElse(false);
+    }
+
+    private static void onSealed(MinecraftServer server, Incursion inc) {
         IncursionSavedData data = IncursionManager.data(server);
         int old = data.schedule.tier;
-        boolean up = data.schedule.onSealed();
+        boolean up = data.schedule.onSealed(isStoryRift(inc));
         data.setDirty();
         if (up) announceTier(server, old, data.schedule.tier);
     }
