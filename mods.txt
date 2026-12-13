@@ -77,6 +77,8 @@ jade
 carry-on
 emi
 visual-workbench
+comforts
+rightclickharvest
 
 ## Performance and admin
 modernfix
