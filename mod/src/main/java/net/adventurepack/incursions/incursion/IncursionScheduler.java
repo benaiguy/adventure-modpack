@@ -55,7 +55,7 @@ public final class IncursionScheduler {
     /** The schedule's numbers from the server config. */
     public static IncursionSchedule.Rules rules() {
         return new IncursionSchedule.Rules(IncursionsConfig.minPlayers(), IncursionsConfig.cooldownNights(),
-                IncursionsConfig.nightlyChanceStep());
+                IncursionsConfig.nightlyChanceStep(), IncursionsConfig.riftWarningSeconds() * 20);
     }
 
     /** A rift that holds things up: anything active except a closed portal waiting for the next raid. */

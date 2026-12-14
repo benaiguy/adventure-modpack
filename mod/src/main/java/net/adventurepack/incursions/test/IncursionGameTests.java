@@ -449,6 +449,26 @@ public final class IncursionGameTests {
         return day * IncursionSchedule.DAY + time;
     }
 
+    /** The chat hint follows the configured warning time, and 0 turns it off. */
+    @GameTest(template = PLATFORM)
+    public static void scheduleHintFollowsWarningSetting(GameTestHelper helper) {
+        net.minecraft.util.RandomSource random = net.minecraft.util.RandomSource.create(7);
+        for (int hint : new int[] {600, 0}) {
+            IncursionSchedule.Rules rules = new IncursionSchedule.Rules(3, 2, 25, hint);
+            IncursionSchedule s = new IncursionSchedule();
+            s.enabled = true;
+            s.forceTonight(at(5, 6000), random);
+            s.advance(at(5, 12100), 3, false, false, rules, random);
+            helper.assertTrue(s.pending && s.pendingDay == 5 && !s.hinted, "forced rift not set for tonight (hint " + hint + ")");
+            helper.assertTrue(s.advance(at(5, s.pendingTime - 700), 3, false, false, rules, random) == IncursionSchedule.Step.COUNTING,
+                    "hinted too early (hint " + hint + ")");
+            IncursionSchedule.Step step = s.advance(at(5, s.pendingTime - 20), 3, false, false, rules, random);
+            helper.assertTrue(step == (hint > 0 ? IncursionSchedule.Step.HINT : IncursionSchedule.Step.COUNTING),
+                    "wrong step " + step + " near the rift (hint " + hint + ")");
+        }
+        helper.succeed();
+    }
+
     /** Nights only, 3+ players, nothing while off or with a rift open; 2 quiet nights, then 25%, 50%, 75%, 100%. */
     @GameTest(template = PLATFORM)
     public static void scheduleRunsOnlyAtNightWithEnoughPlayers(GameTestHelper helper) {
