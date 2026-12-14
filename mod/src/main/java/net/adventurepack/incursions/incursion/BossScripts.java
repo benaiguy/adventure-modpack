@@ -327,7 +327,7 @@ public final class BossScripts {
 
     private static void onIncomingDamage(LivingIncomingDamageEvent event) {
         LivingEntity entity = event.getEntity();
-        if (applyingHit || !(entity.level() instanceof ServerLevel rift) || rift.dimension() != IncursionManager.RIFT) return;
+        if (applyingHit || !(entity.level() instanceof ServerLevel rift) || rift != IncursionManager.riftLevel(rift.getServer())) return;
         if (!entity.getTags().contains(IncursionMobs.GUARDIAN_TAG)) return;
         Incursion inc = incursionOf(rift, entity);
         if (inc == null) return;
