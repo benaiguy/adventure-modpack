@@ -247,7 +247,9 @@ public final class DungeonScript {
                     rift.playSound(null, at, SoundEvents.NOTE_BLOCK_CHIME.value(), SoundSource.BLOCKS, 0.6F,
                             (float) Math.min(2.0, Math.pow(2, (progress - 1) / 6.0)));
                 }
-            } else if (rose.stream().anyMatch(i -> i > progress) || progress > 0) {
+            } else {
+                // Out of turn: a later step, or any other step once the attempt has begun. (At the start, a step
+                // turning true can only be out of turn too, since the expected one didn't.)
                 inc.live.seqProgress.remove(s.id());
                 rift.playSound(null, anchor(inc, s), SoundEvents.NOTE_BLOCK_BASS.value(), SoundSource.BLOCKS, 1.0F, 0.5F);
                 run(server, rift, inc, s.fail());
