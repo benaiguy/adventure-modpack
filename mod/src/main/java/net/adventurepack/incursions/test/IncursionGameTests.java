@@ -142,6 +142,75 @@ public final class IncursionGameTests {
         helper.succeed();
     }
 
+    private static net.minecraft.world.entity.Mob spawnHost(GameTestHelper helper, EntityType<?> type, String tag, BlockPos rel) {
+        BlockPos at = helper.absolutePos(rel);
+        Entity m = IncursionMobs.spawn(helper.getLevel(), new net.adventurepack.incursions.content.SpawnEntry(type, 1, 0, java.util.Map.of(), 1F,
+                java.util.Optional.empty()), at.getX() + 0.5, at.getY(), at.getZ() + 0.5, tag, -1);
+        helper.assertTrue(m instanceof net.minecraft.world.entity.Mob, "could not spawn " + type);
+        return (net.minecraft.world.entity.Mob) m;
+    }
+
+    /** A Host skeleton's arrow doesn't hurt a Host zombie, and Host mobs never turn on each other (Ben, 2026-12-14). */
+    @GameTest(template = PLATFORM, batch = "host_aggro")
+    public static void hostMobsDontInfight(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        var zombie = spawnHost(helper, EntityType.ZOMBIE, IncursionMobs.RAID_TAG, new BlockPos(4, 1, 4));
+        var skeleton = spawnHost(helper, EntityType.SKELETON, IncursionMobs.RAID_TAG, new BlockPos(10, 1, 4));
+        var guardian = spawnHost(helper, EntityType.HUSK, IncursionMobs.GUARDIAN_TAG, new BlockPos(4, 1, 10));
+        var outsider = (Zombie) EntityType.ZOMBIE.spawn(level, helper.absolutePos(new BlockPos(10, 1, 10)), net.minecraft.world.entity.MobSpawnType.COMMAND);
+        try {
+            float before = zombie.getHealth();
+            var arrow = new net.minecraft.world.entity.projectile.Arrow(level, skeleton, new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.ARROW), null);
+            helper.assertTrue(!zombie.hurt(level.damageSources().arrow(arrow, skeleton), 6F), "Host arrow hurt a Host zombie");
+            helper.assertTrue(!guardian.hurt(level.damageSources().mobAttack(zombie), 6F), "raid mob hurt a guardian");
+            helper.assertTrue(zombie.getHealth() == before, "zombie lost health to friendly fire");
+            helper.assertTrue(zombie.getLastHurtByMob() == null, "zombie remembers a Host attacker");
+            zombie.setTarget(skeleton);
+            helper.assertTrue(zombie.getTarget() != skeleton, "Host zombie turned on a Host skeleton");
+            guardian.setTarget(zombie);
+            helper.assertTrue(guardian.getTarget() != zombie, "guardian turned on a raid mob");
+            helper.assertTrue(outsider.hurt(level.damageSources().mobAttack(skeleton), 2F), "a wild zombie was shielded too");
+        } finally {
+            for (Entity e : List.of(zombie, skeleton, guardian, outsider)) e.discard();
+        }
+        helper.succeed();
+    }
+
+    /** Raid mobs lock on to a player well past vanilla follow range and don't let go when they lose sight. */
+    @GameTest(template = PLATFORM, batch = "host_aggro")
+    public static void raidMobsHuntPlayers(GameTestHelper helper) {
+        ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        try {
+            player.setGameMode(GameType.SURVIVAL);
+            BlockPos far = helper.absolutePos(new BlockPos(8, 1, 8)).east(90);
+            player.moveTo(far.getX() + 0.5, far.getY(), far.getZ() + 0.5);
+            var zombie = spawnHost(helper, EntityType.ZOMBIE, IncursionMobs.RAID_TAG, new BlockPos(8, 1, 8));
+            var wild = (Zombie) EntityType.ZOMBIE.spawn(helper.getLevel(), helper.absolutePos(new BlockPos(4, 1, 4)), net.minecraft.world.entity.MobSpawnType.COMMAND);
+            try {
+                helper.assertTrue(zombie.getTarget() == player, "raid zombie didn't lock on to a player 90 blocks away");
+                helper.assertTrue(zombie.getAttributeValue(net.minecraft.world.entity.ai.attributes.Attributes.FOLLOW_RANGE) >= 128,
+                        "follow range not raised");
+                zombie.setTarget(null);
+                helper.assertTrue(zombie.getTarget() == player, "raid zombie gave up the hunt");
+                zombie.setTarget(wild);
+                helper.assertTrue(zombie.getTarget() == wild, "raid zombie can't switch to a non-Host target");
+                wild.discard();
+                helper.assertTrue(net.adventurepack.incursions.incursion.HostAggro.hunt(zombie) == player,
+                        "raid zombie didn't go back to hunting the player");
+                player.setGameMode(GameType.CREATIVE);
+                zombie.setTarget(null);
+                helper.assertTrue(zombie.getTarget() == null, "raid zombie kept chasing a creative player");
+                helper.assertTrue(net.adventurepack.incursions.incursion.HostAggro.hunt(zombie) == null, "raid zombie hunts creative players");
+            } finally {
+                zombie.discard();
+                wild.discard();
+            }
+        } finally {
+            helper.getLevel().getServer().getPlayerList().remove(player);
+        }
+        helper.succeed();
+    }
+
     /** Every volume slider has a matching registered music event (and the reverse), including the defeat sting. */
     @GameTest(template = PLATFORM)
     public static void musicSlidersMatchSoundEvents(GameTestHelper helper) {

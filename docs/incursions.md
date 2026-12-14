@@ -19,6 +19,10 @@ schedule (off until the story turns it on), and a difficulty tier rises as the g
 2. **Raid.** The frame lights up and waves pour out. Waves get bigger with more players online.
    Raid mobs glow (outlined through walls) and only spawn where they have room to stand, never inside
    fences, walls or trees.
+   Raid mobs always know where players are: each one locks on to the nearest player in survival or
+   adventure within 128 blocks (`raids.huntRange`), seen or not, and keeps chasing instead of wandering
+   off. Host mobs never hurt or turn on each other, so a skeleton's stray arrow doesn't start a brawl
+   (this goes for dungeon guardians and anything Host mobs summon too).
    The raid is won by clearing every wave, or early by breaking both glowing **Rift Anchors** at the
    frame's bottom corners (iron pickaxe or better, they're tough).
 3. **Lost raid.** If the timer (15 minutes) runs out, the mobs retreat, the rift stays, and it surges
@@ -84,6 +88,7 @@ The numbers live in the server config, `<world>/serverconfig/incursions-server.t
 | `schedule.minPlayers` | 3 | Players needed online for a night to count and a rift to open |
 | `raids.raidBlockDamage` | true | Raid mobs can break blocks (Sable contraptions always protected) |
 | `raids.glowingRaidMobs` | true | Raid mobs glow so they show through walls (dungeon guardians never do) |
+| `raids.huntRange` | 128 | Raid mobs lock on to the nearest player within this many blocks, sight or no sight (16 to 256) |
 | `dungeons.wipeWindowSeconds` | 20 | Everyone inside dying within this window fails the run |
 | `dungeons.failedRunWaveBoost` | 1 | Tiers added to a portal's waves per failed run |
 | `dungeons.corruptionMaxBlocks` | 200 | Most ground blocks a closed portal corrupts; 0 turns it off |

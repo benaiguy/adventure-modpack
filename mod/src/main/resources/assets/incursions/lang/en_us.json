@@ -32,6 +32,7 @@
   "incursions.configuration.minPlayers": "Players needed online",
   "incursions.configuration.raidBlockDamage": "Raids damage blocks",
   "incursions.configuration.glowingRaidMobs": "Raid mobs glow",
+  "incursions.configuration.huntRange": "Raid mobs hunt players within (blocks)",
   "incursions.configuration.wipeWindowSeconds": "Wipe window (seconds)",
   "incursions.configuration.failedRunWaveBoost": "Stronger waves after a failed run (tiers)",
   "incursions.configuration.corruptionMaxBlocks": "Corruption limit (blocks)",
