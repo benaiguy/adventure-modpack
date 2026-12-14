@@ -218,7 +218,16 @@ public final class DungeonRuntime {
                         IncursionMobs.GUARDIAN_TAG, inc.id, Difficulty.health(inc.tier));
                 if (m == null) continue;
                 mobs.add(m.getUUID());
-                if (g.boss()) inc.encounterBoss.put(encounter, m.getUUID());
+                if (g.boss()) {
+                    // A boss is always the grown-up mob on its own feet: no baby zombie, no chicken jockey.
+                    if (m instanceof Mob mob && mob.isBaby()) mob.setBaby(false);
+                    Entity vehicle = m.getVehicle();
+                    if (vehicle != null) {
+                        m.stopRiding();
+                        vehicle.discard();
+                    }
+                    inc.encounterBoss.put(encounter, m.getUUID());
+                }
                 rift.sendParticles(ParticleTypes.REVERSE_PORTAL, m.getX(), m.getY() + 1, m.getZ(), 20, 0.3, 0.6, 0.3, 0.05);
                 rift.sendParticles(ParticleTypes.LARGE_SMOKE, m.getX(), m.getY() + 0.5, m.getZ(), 6, 0.3, 0.3, 0.3, 0.01);
                 if (m instanceof Mob mob && !in.isEmpty()) {
