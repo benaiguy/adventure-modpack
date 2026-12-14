@@ -2,6 +2,7 @@ package net.adventurepack.incursions.incursion;
 
 import javax.annotation.Nullable;
 import net.adventurepack.incursions.IncursionsConfig;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
@@ -87,7 +88,9 @@ public final class HostAggro {
 
     /** A player the Host will chase: alive, in survival or adventure, same dimension, within range. */
     static boolean isQuarry(Mob mob, Player player, double range) {
-        return player.isAlive() && !player.isCreative() && !player.isSpectator() && player.level() == mob.level()
+        // The server-side game mode, not isCreative(): GameTest mock players always claim creative.
+        boolean playing = player instanceof ServerPlayer sp ? sp.gameMode.isSurvival() : !player.isCreative() && !player.isSpectator();
+        return playing && player.isAlive() && player.level() == mob.level()
                 && player.distanceToSqr(mob) <= range * range;
     }
 
