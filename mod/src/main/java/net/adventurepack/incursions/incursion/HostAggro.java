@@ -134,7 +134,12 @@ public final class HostAggro {
     /** Vanilla mobs forget anyone past their follow range (16 to 35 blocks) and can't path that far either. */
     static void extendFollowRange(Mob mob, double range) {
         AttributeInstance follow = mob.getAttribute(Attributes.FOLLOW_RANGE);
-        if (follow != null && follow.getBaseValue() < range) follow.setBaseValue(range);
+        if (follow == null) return;
+        // Modifiers (a zombie's random spawn bonus can be negative) apply on top of the base, so nudge the
+        // base until the final value reaches the range.
+        for (int i = 0; i < 4 && follow.getValue() < range; i++) {
+            follow.setBaseValue(follow.getBaseValue() + Math.max(1.0, range - follow.getValue()));
+        }
     }
 
     /** Used at spawn, before the mob is in the world. */
