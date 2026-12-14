@@ -35,6 +35,29 @@ count as open and locks as passable for that check).
   see frostbound_barrow for a short example, shattered_observatory for two floors). Add the dungeon's theme
   to `tools/make_loot_tables.py` and run it to write its two chest tables (`--check` compares only).
 
+## Sizes
+
+Every dungeon sets `d.spec["size"]`. The labels mean these numbers (Ben, 2026-12-14):
+
+| Size | Rooms | Floors | Puzzles | Fights | Bosses | Play time (4 players) |
+| --- | --- | --- | --- | --- | --- | --- |
+| XS | 3 to 4 | 1 | 1 | 1 to 2 | 1 small | 10 min |
+| S | 5 to 8 | 1 | 2 | 2 to 3 | 1 | 15 to 20 min |
+| M | 10 to 15 | 2 | 3 to 4 | 4 to 5 | 1 + a mini-boss | 30 to 45 min |
+| L | 18 to 28 | 2 to 3 | 5 to 7 | 6 to 8 | 1 + 2 mini-bosses | 60 to 90 min |
+| XL | 30 to 45 | 3 to 4 wings | 8 to 12 | 10+ | 2 | 2 to 3 hours |
+| Huge | 50+ | a complex | an arc | many | 3+ | more than one session |
+
+## Content rules (Ben's playtest, 2026-12-14)
+
+- Hints are things people in the world wrote (journals, ledgers, songs, complaints). Never name a place and an
+  action together, never list where keys are. Every puzzle has two independent clues, at least one in the room.
+- No lever-pattern, archery-target or simple-parkour puzzles as a dungeon's main puzzles; no puzzle type twice
+  in one dungeon.
+- Bosses: a modded boss where one fits; a vanilla body only with a real mechanic (shield, hits, phases, abilities).
+- Rooms have a purpose and are furnished: with a size set, the build fails on any bare 5x5 floor patch outside
+  `d.open_area(a, b, why)` and boss arenas.
+
 ## Build rules the compiler checks
 
 `compile_content.py` calls `d.finish()` (stair corners get their inner/outer shape the way the game
@@ -72,6 +95,32 @@ would shape them; with `d.skin(block)` set, a block goes behind every see-throug
 - **Rift Locks**: place `incursions:rift_lock`; a Rift Key used on it removes the whole connected lock.
   Put keys in chests with `items=[{"slot": 13, "id": "incursions:rift_key"}]`. Keys are taken away
   when a player leaves the rift.
+- **Conditions** `d.when(encounter=, blocks=, power=, entities=, flags=, touched=, all=, any=, not_=)`: every part
+  given must hold. `power`: `(pos, min[, max])` redstone signal reaching a block (a weighted plate's item count).
+  `entities`: `d.in_box(a, b, entity=, item=, count=, boss=, players=)` (dropped items count their stack sizes;
+  `boss="<encounter>"` is that fight's boss). `flags`: names set by actions and solved sequences. `touched`: a
+  block a player struck (swing or arrow) or used (right-click: bells, buttons) in the last few ticks.
+- **Actions** `d.act_flag`, `act_clear_flag`, `act_place([(pos, block)])` (reset levers, flood, close a trap),
+  `act_drop([pos])` (those blocks fall), `act_spawn([(pos, mob)], encounter=)`, `act_message`, `act_title`,
+  `act_sound(sound, pos=)`, `act_reset_sequence`. Gates take `actions=`; `d.trigger(id, when, actions)` is a gate
+  with no cells that fires every time `when` turns true (`repeat`, `hold_ticks`, `cooldown_ticks` on both).
+- **Sequences** `d.sequence(id, steps, fail=, done=)`: steps (conditions) must turn true in order. A step out
+  of turn fails the attempt (a buzz, progress back to the start, `fail` actions: put the levers back). Solving
+  sets the flag `id`. Steps that turn true together (the same note twice) count as one input.
+- **Breakables** `d.breakable(id, cells, hits=3)`: a cracked wall; all cells go together after `hits` swings
+  (an arrow counts double) and set flag `broken:<id>`. **Spawners** `d.spawner(pos, entity)`: any spawner in a
+  dungeon shatters after 5 swings or 3 arrows. A fight made of spawners: `encounter(..., until=d.when(blocks=
+  [(spawner_pos, "minecraft:air", {})...]))` stays sealed until they're all broken.
+- **Secrets** `d.secret(id, a, b, message=)`: the first player in the box finds it ("Secret found! (2 of 4)");
+  the end of the run says how many were found. Hint them with the room (a draft, a mismatched block), never a book.
+- **Bosses** a wave mob with `"boss": True` is the fight's boss (the boss bar follows it). `boss_script=d.boss_script(...)`:
+  `shield=` condition (immune unless it holds; with `vulnerable_ticks` open for a window each time it turns true,
+  then `shield_reset` actions run), `hits=N` + `hazards=[conditions]` / `crush=True` (weapons do nothing; each
+  hazard turning true, or a dropped block landing on it, takes 1/N of its health, then `after_hit` runs and it goes
+  back to `return_to`), `phases=[(0.5, actions, message)]`, `abilities=[d.ability(kind, ...)]` with kinds
+  `blink` (points), `summon` (mobs, max), `shockwave` (radius, strength, amount), `perch` (held at a point while
+  shielded, `hide` makes it invisible), `regen`, `aggro`, `leap`; `when="shielded"|"exposed"|"always"`, `from_phase`.
+- The rift never takes block damage: explosions and mob griefing there break nothing (modded bosses included).
 - Mobs from other mods: add `"fallback": "minecraft:..."` so the mod's own tests (no other mods) load it.
 - Their music: while Incursions music plays (any raid, any dungeon), Mowzie's Mobs boss themes are
   muted on the client so they never play over ours. Add other mods to `RiftClientEvents.YIELDING_MUSIC_MODS`.

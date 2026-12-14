@@ -29,7 +29,8 @@ import org.jetbrains.annotations.Nullable;
 /**
  * Zelda-style pots: inside the rift, decorated pots shatter when a player swings at them (any item,
  * any game mode) or shoots them, and roll a small loot table. Pots there never take items, so a sword
- * can't vanish into one.
+ * can't vanish into one. Swings and shots at other blocks go to {@link DungeonScript#onStrike} (spawners,
+ * cracked walls, struck crystals), and right-clicks to {@link DungeonScript#onUse}.
  */
 public final class DungeonPots {
     public static final ResourceKey<LootTable> LOOT = ResourceKey.create(Registries.LOOT_TABLE, Incursions.id("pots/dungeon"));
@@ -49,27 +50,38 @@ public final class DungeonPots {
         return level.getBlockState(pos).is(Blocks.DECORATED_POT);
     }
 
-    /** No putting items into pots in the rift: right-clicking one does nothing (on both sides). */
+    /**
+     * No putting items into pots in the rift: right-clicking one does nothing (on both sides). Any other
+     * block used there counts as touched, for puzzles (ringing a bell, pressing a button).
+     */
     static void onRightClickBlock(PlayerInteractEvent.RightClickBlock event) {
-        if (appliesIn(event.getLevel()) && isPot(event.getLevel(), event.getPos())) {
+        if (!appliesIn(event.getLevel())) return;
+        if (isPot(event.getLevel(), event.getPos())) {
             event.setCanceled(true);
             event.setCancellationResult(InteractionResult.FAIL);
+        } else if (event.getLevel() instanceof ServerLevel level && event.getHand() == net.minecraft.world.InteractionHand.MAIN_HAND) {
+            DungeonScript.onUse(level, event.getPos());
         }
     }
 
     static void onProjectileImpact(ProjectileImpactEvent event) {
         if (!(event.getProjectile().level() instanceof ServerLevel level) || !appliesIn(level)) return;
-        if (event.getRayTraceResult() instanceof BlockHitResult hit && isPot(level, hit.getBlockPos())) {
+        if (event.getRayTraceResult() instanceof BlockHitResult hit) {
             Entity owner = event.getProjectile().getOwner();
-            smash(level, hit.getBlockPos(), owner instanceof Player p ? p : null);
+            if (isPot(level, hit.getBlockPos())) smash(level, hit.getBlockPos(), owner instanceof Player p ? p : null);
+            else if (owner instanceof Player p) DungeonScript.onStrike(level, hit.getBlockPos(), p, 2);
         }
     }
 
-    /** A client said its player swung at this pot. Checks the rift, the block and reach first. */
+    /**
+     * A client said its player swung at this block (a pot, or any block when not in creative). Checks the
+     * rift and reach first. Pots smash; other blocks count as struck (spawners and breakables chip).
+     */
     public static void onSwing(ServerPlayer player, BlockPos pos) {
         if (!(player.level() instanceof ServerLevel level) || !appliesIn(level) || player.isSpectator()) return;
-        if (!level.isLoaded(pos) || !isPot(level, pos) || !player.canInteractWithBlock(pos, 1.0)) return;
-        smash(level, pos, player);
+        if (!level.isLoaded(pos) || !player.canInteractWithBlock(pos, 1.0)) return;
+        if (isPot(level, pos)) smash(level, pos, player);
+        else DungeonScript.onStrike(level, pos, player, 1);
     }
 
     /** Shatters the pot and drops a roll of {@link #LOOT}. Returns false if there was no pot. */

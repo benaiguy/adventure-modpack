@@ -14,6 +14,7 @@ public final class IncursionEvents {
         IncursionScheduler.register(bus);
         HostQuirks.register(bus);
         DungeonPots.register(bus);
+        BossScripts.register(bus);
         bus.addListener((PlayerEvent.PlayerRespawnEvent e) -> {
             if (e.getEntity() instanceof ServerPlayer p) IncursionManager.onRespawn(p);
         });

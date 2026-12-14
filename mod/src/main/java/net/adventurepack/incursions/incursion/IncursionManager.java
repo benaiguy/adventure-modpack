@@ -418,8 +418,9 @@ public final class IncursionManager {
                 }
                 if (inc.phaseTicks % 10 == 0 && runWiped(level.getServer(), inc)) {
                     failRun(level.getServer(), inc);
-                } else if (inc.phaseTicks % DungeonRuntime.INTERVAL == 0) {
-                    DungeonRuntime.tick(level.getServer(), inc);
+                } else {
+                    DungeonRuntime.tickFast(level.getServer(), inc);
+                    if (inc.phaseTicks % DungeonRuntime.INTERVAL == 0) DungeonRuntime.tick(level.getServer(), inc);
                 }
             }
             case LINGERING -> {
@@ -887,6 +888,7 @@ public final class IncursionManager {
     /** The dungeon is beaten: rewards, everyone home, plot wiped, rift collapsed. */
     public static void completeDungeon(MinecraftServer server, Incursion inc, boolean rewards) {
         DungeonDefinition def = inc.dungeonId == null ? null : IncursionContent.dungeon(inc.dungeonId).orElse(null);
+        int secretsFound = inc.foundSecrets.size();
         List<ServerPlayer> home = evictPlayers(server, inc);
         if (rewards && def != null) {
             for (ServerPlayer p : home) giveRewards(p, def);
@@ -902,6 +904,11 @@ public final class IncursionManager {
             net.adventurepack.incursions.network.IncursionNetwork.cue(p, net.adventurepack.incursions.network.MusicCuePayload.VICTORY);
         }
         broadcast(server, Component.literal(name + " has been sealed.").withStyle(ChatFormatting.GOLD));
+        if (rewards && def != null && !def.secrets().isEmpty()) {
+            Component secrets = Component.literal("Secrets found: " + secretsFound + " of " + def.secrets().size()
+                    + (secretsFound == def.secrets().size() ? ". Every last one!" : ".")).withStyle(ChatFormatting.LIGHT_PURPLE);
+            for (ServerPlayer p : home) p.sendSystemMessage(secrets);
+        }
         if (level != null) collapse(level, inc);
         else inc.phase = Phase.CLOSED;
         if (rewards) IncursionEvent.post(new IncursionEvent.Sealed(server, inc));

@@ -1,0 +1,55 @@
+"""Test dungeon for the puzzle and boss GameTests (PuzzleMechanicsGameTests). One flat room, floor at y=0,
+air at y=1..3. Positions (x, y, z):
+
+  entry (1,1,1)                          heart (22,1,10)
+  lever sequence: levers (3,1,3) (5,1,3) (7,1,3), order 2nd, 3rd, 1st -> flag "levers", opens (9,1..2,3)
+  tithe: 3 gold ingots dropped in (2..4,1,6..8) -> glowstone at (3,3,9)
+  cracked wall (12,1..2,6), 2 hits -> secret "nook" (13..14,1..2,6..7)
+  spawner (10,1,10) (zombie)
+  "crusher": box (15..21,1..3,1..4), boss zombie (hits 2, crush), drop trigger: lever (16,1,4) drops gravel
+             (18,3,2); hazard: boss in pit box (20..21,1..2,1..2)
+  "warded": box (15..21,1..3,7..10), boss zombie shielded until the bell (17,1,10) is rung, open 40 ticks
+"""
+
+
+def build(kit):
+    d = kit.Dungeon("Puzzle Test", seed=1)
+    d.spec.update({"id": "test/puzzles", "rewards": ["incursions:test/reward"]})
+    d.room((0, 0, 0), (23, 4, 11), "minecraft:stone")
+    d.set_entry((1, 1, 1))
+    d.set_heart((22, 1, 10))
+
+    levers = [(3, 1, 3), (5, 1, 3), (7, 1, 3)]
+    off = "minecraft:lever[face=floor,facing=north,powered=false]"
+    for p in levers:
+        d.set(p, off)
+    d.fill((9, 1, 2), (9, 3, 4), "minecraft:stone")
+    on = lambda p: d.when(blocks=[(p, "minecraft:lever", {"powered": "true"})])
+    d.sequence("levers", [on(levers[1]), on(levers[2]), on(levers[0])],
+               fail=[d.act_place([(p, off) for p in levers])])
+    d.gate("lever_door", [((9, 1, 3), "minecraft:air"), ((9, 2, 3), "minecraft:air")], d.when(flags=["levers"]),
+           message="Levers solved")
+
+    d.gate("tithe", [((3, 3, 9), "minecraft:glowstone")],
+           d.when(entities=[d.in_box((2, 1, 6), (4, 1, 8), item="minecraft:gold_ingot", count=3)]))
+
+    d.fill((12, 1, 5), (12, 3, 8), "minecraft:stone")
+    d.set((12, 1, 6), "minecraft:cracked_stone_bricks")
+    d.set((12, 2, 6), "minecraft:cracked_stone_bricks")
+    d.breakable("crack", [(12, 1, 6), (12, 2, 6)], hits=2)
+    d.secret("nook", (13, 1, 6), (14, 2, 7), message="A test nook")
+
+    d.spawner((10, 1, 10), "minecraft:zombie", player_range=2)
+
+    d.set((18, 3, 2), "minecraft:gravel")
+    d.set((16, 1, 4), off)
+    d.trigger("drop", d.when(blocks=[((16, 1, 4), "minecraft:lever", {"powered": "true"})]), [d.act_drop([(18, 3, 2)])])
+    crusher = d.boss_script(hits=2, crush=True, hazards=[d.when(entities=[d.in_box((20, 1, 1), (21, 2, 2), boss="crusher")])])
+    d.encounter("crusher", (15, 1, 1), (21, 3, 4), [[((18, 1, 2), {"entity": "minecraft:zombie", "boss": True})]],
+                boss=True, boss_script=crusher)
+
+    d.set((17, 1, 10), "minecraft:bell[attachment=floor,facing=north,powered=false]")
+    warded = d.boss_script(shield=d.when(touched=[(17, 1, 10)]), vulnerable_ticks=40)
+    d.encounter("warded", (15, 1, 7), (21, 3, 9), [[((18, 1, 8), {"entity": "minecraft:zombie", "boss": True})]],
+                boss=True, boss_script=warded)
+    return d
