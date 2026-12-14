@@ -86,7 +86,7 @@ public final class SelfTest {
         for (String ns : List.of("cataclysm", "mowziesmobs")) {
             List<String> ids = net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.keySet().stream()
                     .filter(k -> k.getNamespace().equals(ns)).map(ResourceLocation::getPath).sorted().toList();
-            Incursions.LOGGER.info("Incursions selftest: {} entities: {}", ns, ids);
+            Incursions.LOGGER.info("Incursions entity ids {}: {}", ns, ids);
         }
         for (ResourceLocation id : REQUIRED_RAIDS) {
             check("raid " + id + " loaded", IncursionContent.raids().containsKey(id), "");
