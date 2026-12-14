@@ -38,7 +38,7 @@ public final class SelfTest {
             "shattered_observatory", "sunken_necropolis").map(n -> Incursions.id("loot/" + n)).toList();
     public static final List<ResourceLocation> REQUIRED_DUNGEONS = java.util.stream.Stream.concat(
             java.util.stream.Stream.of(Incursions.id("shattered_vault"), Incursions.id("gearwrights_hold"),
-                    Incursions.id("test/mini_vault"), Incursions.id("test/mechanics")),
+                    Incursions.id("test/mini_vault"), Incursions.id("test/mechanics"), Incursions.id("test/puzzles")),
             LOOT_DUNGEONS.stream()).toList();
 
     public record Result(int passed, int failed, List<String> lines) {}
@@ -82,6 +82,12 @@ public final class SelfTest {
 
     private void content(MinecraftServer server) {
         check("all content files parse", IncursionContent.errors().isEmpty(), IncursionContent.errors().toString());
+        // Boss mods' entity ids, for the game master writing dungeons (listed in the CI log).
+        for (String ns : List.of("cataclysm", "mowziesmobs")) {
+            List<String> ids = net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.keySet().stream()
+                    .filter(k -> k.getNamespace().equals(ns)).map(ResourceLocation::getPath).sorted().toList();
+            Incursions.LOGGER.info("Incursions selftest: {} entities: {}", ns, ids);
+        }
         for (ResourceLocation id : REQUIRED_RAIDS) {
             check("raid " + id + " loaded", IncursionContent.raids().containsKey(id), "");
         }
