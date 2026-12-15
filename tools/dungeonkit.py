@@ -351,7 +351,8 @@ class Dungeon:
     def encounter(self, eid, a, b, waves, seal=(), seal_block="minecraft:iron_bars", required=False, boss=False, boss_bar=None,
                   title=None, cleared_message=None, until=None, boss_script=None):
         """waves: list of lists of (pos, mob). seal: cells that close while the fight runs.
-        A mob dict with "boss": True is the encounter's boss (one, never scaled in number).
+        A mob dict with "boss": True is the encounter's boss (one, never scaled in number); "attributes":
+        {"minecraft:generic.attack_damage": 0.4} multiplies its base attributes.
         until: a condition (see when()) that must also hold before the fight clears, e.g. every spawner
         broken. boss_script: see boss_script()."""
         T = self.T
@@ -359,7 +360,8 @@ class Dungeon:
         def entry(p, m):
             m = dict(m)
             is_boss = m.pop("boss", False)
-            return {"pos": list(T(p)), "mob": m, **({"boss": True} if is_boss else {})}
+            attrs = m.pop("attributes", None)
+            return {"pos": list(T(p)), "mob": m, **({"boss": True} if is_boss else {}), **({"attributes": attrs} if attrs else {})}
 
         self.encounters.append({
             "id": eid, "min": list(T(a)), "max": list(T(b)),
@@ -935,8 +937,14 @@ def density_problems(d, side=5):
     """5x5 (side x side) squares of floor with nothing on them and three blocks of air above."""
     blocks = d.blocks
 
+    flat = ("carpet", "short_grass", "fern", "dandelion", "poppy", "orchid", "allium", "bluet", "tulip", "daisy",
+            "cornflower", "lily_of_the_valley", "snow", "leaf_litter", "pink_petals", "moss_carpet", "lichen", "rail",
+            "pressure_plate", "torch", "dead_bush", "sculk_vein")
+
     def air(p):
-        return is_air(blocks.get(p, "minecraft:air"))
+        # Carpets and little plants don't furnish a room: they count as bare floor.
+        b = blocks.get(p, "minecraft:air")
+        return is_air(b) or (any(f in short_name(b) for f in flat) and "large_fern" not in b)
 
     exempt_boxes = [(a, b) for a, b, _ in d.open_areas]
     exempt_boxes += [(tuple(e["min"]), tuple(e["max"])) for e in d.encounters if e.get("boss")]
@@ -949,7 +957,8 @@ def density_problems(d, side=5):
         if not is_opaque(b):
             continue
         q = (p[0], p[1] + 1, p[2])
-        if air(q) and air((q[0], q[1] + 1, q[2])) and air((q[0], q[1] + 2, q[2])) and not exempt(q):
+        if air(q) and air((q[0], q[1] + 1, q[2])) and air((q[0], q[1] + 2, q[2])) and not exempt(q) \
+                and any(not air((q[0], q[1] + k, q[2])) for k in range(3, 24)):   # under a roof: inside the dungeon
             bare.add(q)
     found = []
     by_y = {}
@@ -966,5 +975,5 @@ def density_problems(d, side=5):
                 taken.update((x - i, z - j) for i in range(side) for j in range(side))
     if not found:
         return []
-    eg = ", ".join(f"{x}..{x + side - 1},{y},{z}..{z + side - 1}" for x, y, z in found[:4])
+    eg = ", ".join(f"{x}..{x + side - 1},{y},{z}..{z + side - 1}" for x, y, z in found[:12])
     return [f"{len(found)} bare {side}x{side} floor patch(es) (furnish them, or mark a walkway/arena with d.open_area): {eg}"]

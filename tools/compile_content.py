@@ -43,7 +43,7 @@ DEFAULT_PALETTE = {
 PASSABLE_BLOCKS = {"minecraft:air", "minecraft:cave_air", "minecraft:light", "minecraft:cobweb", "minecraft:water"}
 PASSABLE_SUFFIXES = ("_carpet", "_wall_sign", "_sign", "_button", "_pressure_plate", "torch", "_banner",
                      "lantern", "_rail", "rail", "candle", "_door", "ladder", "vine", "scaffolding", "chain", "lever",
-                     "skull", "end_rod")
+                     "skull", "end_rod", "sweet_berry_bush", "short_grass", "fern", "_sapling", "flower")
 
 
 class CompileError(Exception):

@@ -131,7 +131,7 @@ public final class DungeonScript {
                     BlockState state = rift.getBlockState(pos);
                     if (state.isAir()) continue;
                     FallingBlockEntity fall = FallingBlockEntity.fall(rift, pos, state);
-                    fall.setHurtsEntities(2.0F, 20);
+                    fall.setHurtsEntities(1.0F, 6); // a boulder bruises a player who stands under it; it never kills outright
                     fall.dropItem = false;
                     inc.live.falling.add(fall.getUUID());
                 }

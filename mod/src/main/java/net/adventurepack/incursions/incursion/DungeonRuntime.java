@@ -218,6 +218,7 @@ public final class DungeonRuntime {
                         IncursionMobs.GUARDIAN_TAG, inc.id, Difficulty.health(inc.tier));
                 if (m == null) continue;
                 mobs.add(m.getUUID());
+                scaleAttributes(m, g.attributes());
                 if (g.boss()) {
                     // A boss is always the grown-up mob on its own feet: no baby zombie, no chicken jockey.
                     if (m instanceof Mob mob && mob.isBaby()) mob.setBaby(false);
@@ -234,6 +235,21 @@ public final class DungeonRuntime {
                     mob.setTarget(nearest(mob, in));
                 }
             }
+        }
+    }
+
+    /** Multiplies the mob's base attributes (damage, speed, health...) as the dungeon asks. */
+    static void scaleAttributes(Entity m, Map<net.minecraft.resources.ResourceLocation, Float> scale) {
+        if (scale.isEmpty() || !(m instanceof LivingEntity le)) return;
+        for (Map.Entry<net.minecraft.resources.ResourceLocation, Float> e : scale.entrySet()) {
+            var holder = BuiltInRegistries.ATTRIBUTE.getHolder(e.getKey()).orElse(null);
+            var inst = holder == null ? null : le.getAttribute(holder);
+            if (inst == null) {
+                Incursions.LOGGER.warn("Incursions: {} has no attribute {}", m.getType(), e.getKey());
+                continue;
+            }
+            inst.setBaseValue(inst.getBaseValue() * e.getValue());
+            if (e.getKey().getPath().endsWith("max_health")) le.setHealth(le.getMaxHealth());
         }
     }
 

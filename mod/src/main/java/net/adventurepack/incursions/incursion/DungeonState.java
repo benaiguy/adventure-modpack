@@ -31,6 +31,8 @@ final class DungeonState {
     final Map<String, boolean[]> hazardWas = new HashMap<>();
     final Map<String, Integer> hitsTaken = new HashMap<>();
     final Map<String, Long> abilityNext = new HashMap<>();
+    /** Game time of a boss's last hit, so one boulder of many blocks counts once. */
+    final Map<String, Long> lastHitAt = new HashMap<>();
     final Map<String, Integer> perchPoint = new HashMap<>();
     /** Falling blocks dropped by actions, so a boss with "crush" can be hit by them. */
     final Set<UUID> falling = new HashSet<>();
@@ -51,6 +53,7 @@ final class DungeonState {
         hazardWas.clear();
         hitsTaken.clear();
         abilityNext.clear();
+        lastHitAt.clear();
         perchPoint.clear();
         falling.clear();
         shieldSoundAt = 0;
@@ -63,6 +66,7 @@ final class DungeonState {
         exposed.remove(encounter);
         hazardWas.remove(encounter);
         hitsTaken.remove(encounter);
+        lastHitAt.remove(encounter);
         perchPoint.remove(encounter);
         abilityNext.keySet().removeIf(k -> k.startsWith(encounter + "#"));
     }

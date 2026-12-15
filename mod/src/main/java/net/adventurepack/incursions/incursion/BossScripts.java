@@ -220,7 +220,12 @@ public final class BossScripts {
                     rift.levelEvent(2001, fall.blockPosition(), net.minecraft.world.level.block.Block.getId(fall.getBlockState()));
                     fall.discard();
                     landed.add(u);
-                    hit(server, rift, inc, e, e.script().get(), b);
+                    // A boulder is several falling blocks: the first to land on the boss is the hit.
+                    long now = rift.getGameTime();
+                    if (now - inc.live.lastHitAt.getOrDefault(e.id(), -1000L) > 20) {
+                        inc.live.lastHitAt.put(e.id(), now);
+                        hit(server, rift, inc, e, e.script().get(), b);
+                    }
                     break;
                 }
             }

@@ -344,12 +344,18 @@ public record DungeonDefinition(String name, ResourceLocation structure, BlockPo
         ).apply(i, BlockCheck::new));
     }
 
-    /** A mob placed at a fixed spot (when the dungeon opens, or in a wave). {@code boss}: the encounter's boss. */
-    public record Guardian(BlockPos pos, SpawnEntry mob, boolean boss) {
+    /**
+     * A mob placed at a fixed spot (when the dungeon opens, or in a wave). {@code boss}: the encounter's boss.
+     * {@code attributes}: multipliers on its base attributes, e.g. {@code {"minecraft:generic.attack_damage": 0.4}}
+     * (an iron golem boss that shouldn't one-shot early-game players).
+     */
+    public record Guardian(BlockPos pos, SpawnEntry mob, boolean boss, Map<ResourceLocation, Float> attributes) {
         public static final Codec<Guardian> CODEC = RecordCodecBuilder.create(i -> i.group(
                 BlockPos.CODEC.fieldOf("pos").forGetter(Guardian::pos),
                 SpawnEntry.CODEC.fieldOf("mob").forGetter(Guardian::mob),
-                Codec.BOOL.optionalFieldOf("boss", false).forGetter(Guardian::boss)
+                Codec.BOOL.optionalFieldOf("boss", false).forGetter(Guardian::boss),
+                Codec.unboundedMap(ResourceLocation.CODEC, Codec.floatRange(0.01F, 100F)).optionalFieldOf("attributes", Map.of())
+                        .forGetter(Guardian::attributes)
         ).apply(i, Guardian::new));
     }
 }
