@@ -78,8 +78,15 @@ public final class GriefGuard {
                 || IncursionMobs.isIncursionMob(explosion.getIndirectSourceEntity());
     }
 
+    /** Dungeons in the rift are never damaged by mobs or explosions (modded bosses included). */
+    private static boolean inRift(Level level) {
+        return level.dimension() == net.adventurepack.incursions.incursion.IncursionManager.RIFT;
+    }
+
     private static void onExplosion(ExplosionEvent.Detonate event) {
-        if (isCausedByIncursion(event.getExplosion())) {
+        if (inRift(event.getLevel())) {
+            event.getAffectedBlocks().clear();
+        } else if (isCausedByIncursion(event.getExplosion())) {
             Level level = event.getLevel();
             if (!IncursionsConfig.raidBlockDamage()) event.getAffectedBlocks().clear();
             else event.getAffectedBlocks().removeIf(pos -> isProtected(level, pos));
@@ -88,14 +95,16 @@ public final class GriefGuard {
 
     /** With block damage off, raid mobs also can't break doors, trample crops or pick up blocks. */
     private static void onMobGriefing(net.neoforged.neoforge.event.entity.EntityMobGriefingEvent event) {
-        if (!IncursionsConfig.raidBlockDamage() && IncursionMobs.isIncursionMob(event.getEntity())) {
+        if (event.getEntity() != null && inRift(event.getEntity().level())
+                || !IncursionsConfig.raidBlockDamage() && IncursionMobs.isIncursionMob(event.getEntity())) {
             event.setCanGrief(false);
         }
     }
 
     private static void onMobDestroyBlock(LivingDestroyBlockEvent event) {
         Entity entity = event.getEntity();
-        if (IncursionMobs.isIncursionMob(entity) && (!IncursionsConfig.raidBlockDamage() || isProtected(entity.level(), event.getPos()))) {
+        if (inRift(entity.level())
+                || IncursionMobs.isIncursionMob(entity) && (!IncursionsConfig.raidBlockDamage() || isProtected(entity.level(), event.getPos()))) {
             event.setCanceled(true);
         }
     }

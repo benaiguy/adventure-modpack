@@ -123,6 +123,7 @@ fi
 grep -E '\]: Done \(' server.log || true
 echo "=== Incursions self-test: $selftest"
 grep -E '\[Incursions selftest\]|Incursions selftest finished|Incursions selftest crashed|Incursions: ' server.log | cut -c1-400 || true
+grep -E "Incursions entity ids" server.log | cut -c1-4000 || true
 if [[ "$selftest" == "fail" || "$selftest" == "timeout" ]]; then
   echo "::error::Incursions self-test $selftest"; problems=1
 fi

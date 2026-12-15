@@ -19,22 +19,29 @@ import net.neoforged.neoforge.network.PacketDistributor;
 final class RiftClientEvents {
     private static final ResourceLocation RIFT = Incursions.id("rift");
     /** Mods whose boss music must yield while Incursions music plays (their mobs appear in our dungeons). */
-    static final Set<String> YIELDING_MUSIC_MODS = Set.of("mowziesmobs");
+    static final Set<String> YIELDING_MUSIC_MODS = Set.of("mowziesmobs", "cataclysm");
     private static final Set<ResourceLocation> LOGGED = new HashSet<>();
 
     private RiftClientEvents() {}
 
-    /** Swinging at a pot in the rift smashes it, in adventure mode and with a sword in creative too. */
+    /**
+     * Swinging at a pot in the rift smashes it, in adventure mode and with a sword in creative too. Outside
+     * creative, a swing at any other block is reported too (players are in adventure mode there and can't
+     * break anything): the server uses it for spawners, cracked walls and struck-block puzzles.
+     */
     static void onInteractionKey(InputEvent.InteractionKeyMappingTriggered event) {
         if (!event.isAttack()) return;
         Minecraft mc = Minecraft.getInstance();
         if (mc.level == null || mc.player == null || !mc.level.dimension().location().equals(RIFT)) return;
         if (!(mc.hitResult instanceof BlockHitResult hit) || hit.getType() != HitResult.Type.BLOCK) return;
-        if (!mc.level.getBlockState(hit.getBlockPos()).is(Blocks.DECORATED_POT)) return;
+        boolean pot = mc.level.getBlockState(hit.getBlockPos()).is(Blocks.DECORATED_POT);
+        if (!pot && mc.player.isCreative()) return;
         if (mc.getConnection() == null || !mc.getConnection().hasChannel(SmashPotPayload.TYPE)) return;
         PacketDistributor.sendToServer(new SmashPotPayload(hit.getBlockPos()));
-        event.setSwingHand(true);
-        event.setCanceled(true);
+        if (pot) {
+            event.setSwingHand(true);
+            event.setCanceled(true);
+        }
     }
 
     /**

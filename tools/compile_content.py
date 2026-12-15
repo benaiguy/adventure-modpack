@@ -43,7 +43,7 @@ DEFAULT_PALETTE = {
 PASSABLE_BLOCKS = {"minecraft:air", "minecraft:cave_air", "minecraft:light", "minecraft:cobweb", "minecraft:water"}
 PASSABLE_SUFFIXES = ("_carpet", "_wall_sign", "_sign", "_button", "_pressure_plate", "torch", "_banner",
                      "lantern", "_rail", "rail", "candle", "_door", "ladder", "vine", "scaffolding", "chain", "lever",
-                     "skull", "end_rod")
+                     "skull", "end_rod", "sweet_berry_bush", "short_grass", "fern", "_sapling", "flower")
 
 
 class CompileError(Exception):
@@ -331,9 +331,62 @@ def load_build(folder):
     return mod.build(dungeonkit)
 
 
+def json_nbt(v):
+    """Plain JSON to NBT (strings, ints, bools as bytes, lists of one kind, objects): enough for item
+    components such as {"minecraft:can_place_on": {"blocks": "minecraft:campfire"}}."""
+    if isinstance(v, bool):
+        return t_byte(1 if v else 0)
+    if isinstance(v, int):
+        return t_int(v)
+    if isinstance(v, str):
+        return t_str(v)
+    if isinstance(v, dict):
+        return t_comp({k: json_nbt(x) for k, x in v.items()})
+    if isinstance(v, list):
+        items = [json_nbt(x) for x in v]
+        return t_list(items[0].tid if items else 0, items)
+    raise CompileError(f"can't write {v!r} as NBT")
+
+
 def item_nbt(slot, item):
     tag = {"Slot": t_byte(slot), "id": t_str(item["id"]), "count": t_int(item.get("count", 1))}
+    if item.get("components"):
+        tag["components"] = json_nbt(item["components"])
     return t_comp(tag)
+
+
+def spawner_nbt(sp):
+    return {"id": t_str("minecraft:mob_spawner"),
+            "SpawnData": t_comp({"entity": t_comp({"id": t_str(sp["entity"])})}),
+            "Delay": t_int(40), "MinSpawnDelay": t_int(sp["min_delay"]), "MaxSpawnDelay": t_int(sp["max_delay"]),
+            "SpawnCount": t_int(sp["count"]), "MaxNearbyEntities": t_int(sp["max_nearby"]),
+            "RequiredPlayerRange": t_int(sp["range"]), "SpawnRange": t_int(3)}
+
+
+def fix_states(obj):
+    """Turns every {"pos", "open": "<block string>"} cell inside actions into the game's block state JSON."""
+    if isinstance(obj, dict):
+        out = {k: fix_states(v) for k, v in obj.items()}
+        if "pos" in out and isinstance(out.get("open"), str):
+            out["open"] = state_json(out["open"])
+        return out
+    if isinstance(obj, list):
+        return [fix_states(x) for x in obj]
+    return obj
+
+
+def action_cells(obj, found):
+    """Collects (pos, block) of every cell any action places, anywhere in a dungeon's mechanics."""
+    if isinstance(obj, dict):
+        if obj.get("type") == "place":
+            for c in obj.get("cells", []):
+                found.append((tuple(c["pos"]), c["open"]))
+        for v in obj.values():
+            action_cells(v, found)
+    elif isinstance(obj, list):
+        for v in obj:
+            action_cells(v, found)
+    return found
 
 
 def compile_built_dungeon(folder, out, d=None):
@@ -361,6 +414,13 @@ def compile_built_dungeon(folder, out, d=None):
     for g in d.gates:
         for c in g["cells"]:
             gate_open[tuple(c["pos"])] = c["open"]
+    # Cells an action can clear (a trap door, a drained pool) and breakable walls count as open too.
+    for pos, blk in action_cells([d.gates, d.sequences, d.encounters], []):
+        if is_passable(parse_block(blk)[0]) and pos not in gate_open:
+            gate_open[pos] = blk
+    for b in d.breakables:
+        for c in b["cells"]:
+            gate_open[tuple(c)] = "minecraft:air"
     seal_cells = {tuple(c) for e in d.encounters for c in e["seal"]}
     for x in range(w):
         for y in range(h):
@@ -376,6 +436,8 @@ def compile_built_dungeon(folder, out, d=None):
                     nbt = sign_nbt(extra[1], "minecraft:hanging_sign")
                 elif extra and extra[0] == "lectern":
                     nbt = lectern_nbt(extra[1])
+                elif extra and extra[0] == "spawner":
+                    nbt = spawner_nbt(extra[1])
                 elif extra and extra[0] == "chest":
                     nbt = {"id": t_str("minecraft:chest")}
                     if "loot_table" in extra[1]:
@@ -415,6 +477,10 @@ def compile_built_dungeon(folder, out, d=None):
         for b in g["when"].get("blocks", []):
             if b["block"].endswith(("lever", "_button")):
                 targets.append((f"gate {g['id']} {b['block'].split(':')[1]}", tuple(b["pos"])))
+    targets += [(f"spawner ({e})", p) for p, e in d.spawners]
+    for sc in d.secrets:
+        lo, hi = sc["min"], sc["max"]
+        targets.append((f"secret {sc['id']}", ((lo[0] + hi[0]) // 2, min(lo[1], hi[1]), (lo[2] + hi[2]) // 2)))
     check_reachable(folder, d.entry, targets, passable, w, h, dd)
 
     def mob_json(m):
@@ -427,10 +493,16 @@ def compile_built_dungeon(folder, out, d=None):
         "heart": list(d.heart),
         "guardians": [{"pos": list(p), "mob": mob_json(m)} for p, m in d.guardians],
         "rewards": d.spec.get("rewards", []),
-        "encounters": [{**e, "seal_block": state_json(e["seal_block"])} for e in d.encounters],
-        "gates": [{**g, "cells": [{"pos": c["pos"], "open": state_json(c["open"])} for c in g["cells"]]} for g in d.gates],
+        "encounters": fix_states([{**e, "seal_block": state_json(e["seal_block"])} for e in d.encounters]),
+        "gates": fix_states(d.gates),
     }
-    for key in ("intro_title", "intro_subtitle", "completion_title", "random_weight", "min_tier"):
+    if d.sequences:
+        out_spec["sequences"] = fix_states(d.sequences)
+    if d.breakables:
+        out_spec["breakables"] = d.breakables
+    if d.secrets:
+        out_spec["secrets"] = d.secrets
+    for key in ("intro_title", "intro_subtitle", "completion_title", "random_weight", "min_tier", "size"):
         if key in d.spec:
             out_spec[key] = d.spec[key]
     dst = out / "data" / ns / "incursions" / "dungeons" / f"{did}.json"
@@ -438,7 +510,9 @@ def compile_built_dungeon(folder, out, d=None):
     dst.write_text(json.dumps(out_spec, indent=2) + "\n", encoding="utf-8")
     n_spawns = sum(len(w_) for e in d.encounters for w_ in e["waves"])
     print(f"dungeon {ns}:{did}: {w}x{h}x{dd}, {len(d.encounters)} encounter(s) ({n_spawns} spawn point(s)), "
-          f"{len(d.gates)} gate(s), {len(chest_cells)} chest(s)")
+          f"{len(d.gates)} gate(s), {len(chest_cells)} chest(s)"
+          + (f", {len(d.sequences)} sequence(s), {len(d.spawners)} spawner(s), {len(d.secrets)} secret(s)"
+             if d.sequences or d.spawners or d.secrets else ""))
     return d
 
 

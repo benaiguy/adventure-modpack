@@ -64,6 +64,11 @@ class Dungeon:
         self.off = (0, 0, 0)    # see offset()
         self.openings = []     # doors and main openings: {"axis", "plane", "lo", "hi", "y0", "y1", "why"}
         self.columns = []      # wall columns placed by wall_columns(): {"axis", "plane", "at", "room"}
+        self.sequences = []    # ordered puzzles (see sequence())
+        self.breakables = []   # cracked walls etc. players break by hitting (see breakable())
+        self.secrets = []      # secret spots (see secret())
+        self.spawners = []     # (pos, entity) breakable mob spawners (see spawner())
+        self.open_areas = []   # (a, b, why): floor allowed to stay open (walkways, arenas); see the density lint
 
     # ---------------------------------------------------------------- local coordinates
     def T(self, p):
@@ -344,28 +349,195 @@ class Dungeon:
         self.guardians.append((self.T(p), mob))
 
     def encounter(self, eid, a, b, waves, seal=(), seal_block="minecraft:iron_bars", required=False, boss=False, boss_bar=None,
-                  title=None, cleared_message=None):
-        """waves: list of lists of (pos, mob). seal: cells that close while the fight runs."""
+                  title=None, cleared_message=None, until=None, boss_script=None):
+        """waves: list of lists of (pos, mob). seal: cells that close while the fight runs.
+        A mob dict with "boss": True is the encounter's boss (one, never scaled in number); "attributes":
+        {"minecraft:generic.attack_damage": 0.4} multiplies its base attributes.
+        until: a condition (see when()) that must also hold before the fight clears, e.g. every spawner
+        broken. boss_script: see boss_script()."""
         T = self.T
+
+        def entry(p, m):
+            m = dict(m)
+            is_boss = m.pop("boss", False)
+            attrs = m.pop("attributes", None)
+            return {"pos": list(T(p)), "mob": m, **({"boss": True} if is_boss else {}), **({"attributes": attrs} if attrs else {})}
+
         self.encounters.append({
             "id": eid, "min": list(T(a)), "max": list(T(b)),
-            "waves": [[{"pos": list(T(p)), "mob": m} for p, m in wave] for wave in waves],
+            "waves": [[entry(p, m) for p, m in wave] for wave in waves],
             "seal": [list(T(c)) for c in seal], "seal_block": seal_block, "required": required, "boss": boss,
             **({"boss_bar": boss_bar} if boss_bar else {}),
             **({"title": title} if title else {}),
             **({"cleared_message": cleared_message} if cleared_message else {}),
+            **({"until": until} if until else {}),
+            **({"boss_script": boss_script} if boss_script else {}),
         })
 
-    def gate(self, gid, cells, when, message=None):
+    def gate(self, gid, cells, when, message=None, actions=(), repeat=False, hold_ticks=0, cooldown_ticks=0):
         """cells: list of (pos, open_block). The structure keeps whatever is there now (the closed look).
-        when: {"encounter": id} and/or {"blocks": [(pos, block, {prop: value})]}."""
-        cond = {}
-        if "encounter" in when:
-            cond["encounter"] = when["encounter"]
-        if "blocks" in when:
-            cond["blocks"] = [{"pos": list(self.T(p)), "block": blk, "properties": props} for p, blk, props in when["blocks"]]
-        self.gates.append({"id": gid, "cells": [{"pos": list(self.T(p)), "open": o} for p, o in cells], "when": cond,
-                           **({"message": message} if message else {})})
+        when: a condition from when(), or the short form {"encounter": id} and/or
+        {"blocks": [(pos, block, {prop: value})]}.
+        actions: from the act_* helpers. repeat: fire again each time `when` turns true again (a trap, a
+        chime, a tide), at most every cooldown_ticks. hold_ticks: `when` must hold that long first."""
+        if "blocks" in when and when["blocks"] and isinstance(when["blocks"][0], (tuple, list)):
+            when = self.when(encounter=when.get("encounter"), blocks=when["blocks"])
+        self.gates.append({"id": gid, "cells": [{"pos": list(self.T(p)), "open": o} for p, o in cells], "when": when,
+                           **({"message": message} if message else {}),
+                           **({"actions": list(actions)} if actions else {}),
+                           **({"repeat": True} if repeat else {}),
+                           **({"hold_ticks": hold_ticks} if hold_ticks else {}),
+                           **({"cooldown_ticks": cooldown_ticks} if cooldown_ticks else {})})
+
+    def trigger(self, tid, when, actions, repeat=True, hold_ticks=0, cooldown_ticks=0, message=None):
+        """A gate with no cells: runs actions when `when` turns true (by default every time)."""
+        self.gate(tid, [], when, message=message, actions=actions, repeat=repeat, hold_ticks=hold_ticks,
+                  cooldown_ticks=cooldown_ticks)
+
+    # ---------------------------------------------------------------- conditions (all positions local)
+    def when(self, encounter=None, blocks=(), power=(), entities=(), flags=(), touched=(), all=(), any=(), not_=None):
+        """A condition: every part given must hold.
+        blocks: (pos, block, {prop: value}); power: (pos, min[, max]) redstone signal reaching pos;
+        entities: dicts from in_box(); flags: names; touched: pos or (pos, within_ticks), struck or used lately;
+        all/any: conditions from when(); not_: a condition that must be false."""
+        T = self.T
+        c = {}
+        if encounter:
+            c["encounter"] = encounter
+        if blocks:
+            c["blocks"] = [{"pos": list(T(p)), "block": blk, "properties": props} for p, blk, props in blocks]
+        if power:
+            c["power"] = [{"pos": list(T(x[0])), "min": x[1], "max": x[2] if len(x) > 2 else x[1]} for x in power]
+        if entities:
+            c["entities"] = list(entities)
+        if flags:
+            c["flags"] = list(flags)
+        if touched:
+            c["touched"] = [{"pos": list(T(t[0])), "within": t[1]} if isinstance(t[0], (tuple, list)) else {"pos": list(T(t))}
+                            for t in touched]
+        if all:
+            c["all"] = list(all)
+        if any:
+            c["any"] = list(any)
+        if not_:
+            c["not"] = not_
+        return c
+
+    def in_box(self, a, b, entity=None, item=None, count=1, boss=None, players=False):
+        """An entity check for when(entities=...): count of matching things inside the box a..b."""
+        e = {"min": list(self.T(a)), "max": list(self.T(b)), "count": count}
+        if entity:
+            e["entity"] = entity
+        if item:
+            e["item"] = item
+        if boss:
+            e["boss"] = boss
+        if players:
+            e["players"] = True
+        return e
+
+    # ---------------------------------------------------------------- actions
+    def act_flag(self, flag):
+        return {"type": "set_flag", "flag": flag}
+
+    def act_clear_flag(self, flag):
+        return {"type": "clear_flag", "flag": flag}
+
+    def act_place(self, cells):
+        """cells: (pos, block) pairs, placed as they are (reset a lever, flood a room, close a trap)."""
+        return {"type": "place", "cells": [{"pos": list(self.T(p)), "open": b} for p, b in cells]}
+
+    def act_drop(self, positions):
+        """Those blocks fall (a boulder off its chains). On a boss with crush they count as a hit."""
+        return {"type": "drop", "positions": [list(self.T(p)) for p in positions]}
+
+    def act_spawn(self, mobs, encounter=None):
+        """mobs: (pos, mob) pairs; joined to the encounter if it's being fought."""
+        return {"type": "spawn", "mobs": [{"pos": list(self.T(p)), "mob": m} for p, m in mobs],
+                **({"encounter": encounter} if encounter else {})}
+
+    def act_message(self, text):
+        return {"type": "message", "text": text}
+
+    def act_title(self, text):
+        return {"type": "title", "text": text}
+
+    def act_sound(self, sound, pos=None, volume=1.0, pitch=1.0):
+        return {"type": "sound", "sound": sound, "positions": [list(self.T(pos))] if pos else [], "volume": volume, "pitch": pitch}
+
+    def act_reset_sequence(self, sid):
+        return {"type": "reset_sequence", "sequence": sid}
+
+    # ---------------------------------------------------------------- puzzles, secrets, spawners
+    def sequence(self, sid, steps, flag=None, fail=(), done=()):
+        """An ordered puzzle: steps (conditions) must turn true in order; out of turn = fail (progress
+        resets and fail actions run). When done, sets flag (default sid) and runs done actions."""
+        self.sequences.append({"id": sid, "steps": list(steps), **({"flag": flag} if flag else {}),
+                               **({"fail": list(fail)} if fail else {}), **({"done": list(done)} if done else {})})
+
+    def breakable(self, bid, cells, hits=3):
+        """Blocks players break by hitting them (a cracked wall over a secret): all go together after
+        `hits` swings (an arrow counts double). Sets flag "broken:<bid>"."""
+        self.breakables.append({"id": bid, "cells": [list(self.T(c)) for c in cells], "hits": hits})
+
+    def secret(self, sid, a, b, message=None):
+        """A secret spot: the first player in the box finds it ("Secret found! (2 of 4)")."""
+        self.secrets.append({"id": sid, "min": list(self.T(a)), "max": list(self.T(b)), **({"message": message} if message else {})})
+
+    def spawner(self, p, entity, delay=(120, 260), count=2, max_nearby=5, player_range=14):
+        """A mob spawner players can smash (5 swings or 3 arrows). It runs while a player is in range."""
+        self.set(p, "minecraft:spawner")
+        self.nbt[self.T(p)] = ("spawner", {"entity": entity, "min_delay": delay[0], "max_delay": delay[1], "count": count,
+                                           "max_nearby": max_nearby, "range": player_range})
+        self.spawners.append((self.T(p), entity))
+
+    def open_area(self, a, b, why):
+        """Floor that may stay open (a walkway, an arena that needs room); the density lint skips it."""
+        self.open_areas.append((self.T(a), self.T(b), why))
+
+    def boss_script(self, shield=None, vulnerable_ticks=0, shield_reset=(), hits=0, hazards=(), crush=False, after_hit=(),
+                    return_to=None, phases=(), abilities=(), exposed_message=None):
+        """How a boss fights beyond its AI (see docs/dungeon-authoring.md). phases: (at, actions[, message]).
+        abilities: dicts from ability()."""
+        sc = {}
+        if shield:
+            sc["shield"] = shield
+        if vulnerable_ticks:
+            sc["vulnerable_ticks"] = vulnerable_ticks
+        if shield_reset:
+            sc["shield_reset"] = list(shield_reset)
+        if hits:
+            sc["hits"] = hits
+        if hazards:
+            sc["hazards"] = list(hazards)
+        if crush:
+            sc["crush"] = True
+        if after_hit:
+            sc["after_hit"] = list(after_hit)
+        if return_to:
+            sc["return_to"] = list(self.T(return_to))
+        if phases:
+            sc["phases"] = [{"at": ph[0], "actions": list(ph[1]), **({"message": ph[2]} if len(ph) > 2 else {})} for ph in phases]
+        if abilities:
+            sc["abilities"] = list(abilities)
+        if exposed_message:
+            sc["exposed_message"] = exposed_message
+        return sc
+
+    def ability(self, kind, every=100, points=(), mobs=(), max=4, radius=6.0, strength=1.0, amount=2.0, when="always",
+                from_phase=0, hide=False):
+        """kind: blink, summon, shockwave, perch, regen, aggro, leap (see BossScripts in the mod)."""
+        a = {"type": kind, "every": every, "when": when}
+        if points:
+            a["points"] = [list(self.T(p)) for p in points]
+        if mobs:
+            a["mobs"] = [{"pos": list(self.T(p)), "mob": m} for p, m in mobs]
+        a.update({"max": max, "radius": radius, "strength": strength, "amount": amount})
+        if from_phase:
+            a["from_phase"] = from_phase
+        if hide:
+            a["hide"] = True
+        return a
 
     def reserve(self, a, b, why):
         """Cells that must stay passable (no solid block), e.g. a walkway, the space in front of a lever,
@@ -744,6 +916,11 @@ def lint(d):
                 errs.append(f"{why}: the line from {eye} to {where(target)} is blocked by {short_name(b)} at {where(c)}")
                 break
 
+    # Rooms are furnished (Ben, 2026-12-14): no 5x5 patch of bare, open floor outside marked walkways and
+    # arenas. Applies to dungeons that declare a size (every dungeon since the overhaul).
+    if d.spec.get("size"):
+        errs += density_problems(d)
+
     # Nothing left that lets a player see out.
     if d.skin_block or True:
         try:
@@ -754,3 +931,49 @@ def lint(d):
         if leaks:
             errs.append(f"{len(leaks)} gap(s) to the void, e.g. {', '.join(where(p) for p in leaks[:5])}: call d.skin(block)")
     return errs
+
+
+def density_problems(d, side=5):
+    """5x5 (side x side) squares of floor with nothing on them and three blocks of air above."""
+    blocks = d.blocks
+
+    flat = ("carpet", "short_grass", "fern", "dandelion", "poppy", "orchid", "allium", "bluet", "tulip", "daisy",
+            "cornflower", "lily_of_the_valley", "snow", "leaf_litter", "pink_petals", "moss_carpet", "lichen", "rail",
+            "pressure_plate", "torch", "dead_bush", "sculk_vein")
+
+    def air(p):
+        # Carpets and little plants don't furnish a room: they count as bare floor.
+        b = blocks.get(p, "minecraft:air")
+        return is_air(b) or (any(f in short_name(b) for f in flat) and "large_fern" not in b)
+
+    exempt_boxes = [(a, b) for a, b, _ in d.open_areas]
+    exempt_boxes += [(tuple(e["min"]), tuple(e["max"])) for e in d.encounters if e.get("boss")]
+
+    def exempt(p):
+        return any(all(min(a[i], b[i]) <= p[i] <= max(a[i], b[i]) for i in range(3)) for a, b in exempt_boxes)
+
+    bare = set()
+    for p, b in blocks.items():
+        if not is_opaque(b):
+            continue
+        q = (p[0], p[1] + 1, p[2])
+        if air(q) and air((q[0], q[1] + 1, q[2])) and air((q[0], q[1] + 2, q[2])) and not exempt(q) \
+                and any(not air((q[0], q[1] + k, q[2])) for k in range(3, 24)):   # under a roof: inside the dungeon
+            bare.add(q)
+    found = []
+    by_y = {}
+    for x, y, z in bare:
+        by_y.setdefault(y, set()).add((x, z))
+    for y, cells in sorted(by_y.items()):
+        size = {}
+        for x, z in sorted(cells):
+            size[(x, z)] = 1 + min(size.get((x - 1, z), 0), size.get((x, z - 1), 0), size.get((x - 1, z - 1), 0))
+        taken = set()
+        for (x, z), n in sorted(size.items()):
+            if n >= side and not any((x - i, z - j) in taken for i in range(side) for j in range(side)):
+                found.append((x - side + 1, y, z - side + 1))
+                taken.update((x - i, z - j) for i in range(side) for j in range(side))
+    if not found:
+        return []
+    eg = ", ".join(f"{x}..{x + side - 1},{y},{z}..{z + side - 1}" for x, y, z in found[:12])
+    return [f"{len(found)} bare {side}x{side} floor patch(es) (furnish them, or mark a walkway/arena with d.open_area): {eg}"]
