@@ -92,6 +92,24 @@ public final class IncursionCommand {
                         .executes(IncursionCommand::damageStatus)
                         .then(Commands.literal("on").executes(ctx -> damageSet(ctx, true)))
                         .then(Commands.literal("off").executes(ctx -> damageSet(ctx, false))))
+                .then(Commands.literal("timing")
+                        .executes(IncursionCommand::timingStatus)
+                        .then(Commands.literal("countdown")
+                                .then(Commands.literal("default").executes(ctx -> scheduleConfig(ctx, IncursionsConfig.COUNTDOWN_SECONDS, -1,
+                                        "Raid countdowns now use each raid's own length.")))
+                                .then(Commands.argument("seconds", IntegerArgumentType.integer(0, 3600))
+                                        .executes(ctx -> scheduleConfig(ctx, IncursionsConfig.COUNTDOWN_SECONDS, IntegerArgumentType.getInteger(ctx, "seconds"),
+                                                "Every raid now counts down %d seconds before its first wave."))))
+                        .then(Commands.literal("waves")
+                                .then(Commands.literal("default").executes(ctx -> scheduleConfig(ctx, IncursionsConfig.WAVE_DELAY_SECONDS, -1,
+                                        "The pause between waves now comes from each raid's own file.")))
+                                .then(Commands.argument("seconds", IntegerArgumentType.integer(0, 3600))
+                                        .executes(ctx -> scheduleConfig(ctx, IncursionsConfig.WAVE_DELAY_SECONDS, IntegerArgumentType.getInteger(ctx, "seconds"),
+                                                "The next wave now comes %d seconds after the last one is wiped out."))))
+                        .then(Commands.literal("warning")
+                                .then(Commands.argument("seconds", IntegerArgumentType.integer(0, 600))
+                                        .executes(ctx -> scheduleConfig(ctx, IncursionsConfig.RIFT_WARNING_SECONDS, IntegerArgumentType.getInteger(ctx, "seconds"),
+                                                "The chat warning now goes out %d seconds before a scheduled rift (0 = no warning).")))))
                 .then(Commands.literal("next").executes(IncursionCommand::next))
                 .then(Commands.literal("queue")
                         .executes(IncursionCommand::queueList)
@@ -306,6 +324,32 @@ public final class IncursionCommand {
             return 0;
         }
         source.sendSuccess(() -> Component.literal(String.format(message, v) + " (saved in serverconfig/incursions-server.toml)"), true);
+        return 1;
+    }
+
+    private static int timingStatus(CommandContext<CommandSourceStack> ctx) {
+        CommandSourceStack source = ctx.getSource();
+        int countdown = IncursionsConfig.countdownSeconds();
+        int waves = IncursionsConfig.waveDelaySeconds();
+        int warning = IncursionsConfig.riftWarningSeconds();
+        source.sendSuccess(() -> Component.literal("Rift timing").withStyle(ChatFormatting.LIGHT_PURPLE), false);
+        source.sendSuccess(() -> Component.literal("Warning before a scheduled rift: "
+                + (warning == 0 ? "off" : warning + "s") + ". Change with /incursion timing warning <seconds>."), false);
+        source.sendSuccess(() -> Component.literal("Countdown before the first wave: "
+                + (countdown < 0 ? "each raid's own" : countdown + "s for every raid")
+                + ". Change with /incursion timing countdown <seconds|default>."), false);
+        source.sendSuccess(() -> Component.literal("Pause between waves: "
+                + (waves < 0 ? "each raid's own" : waves + "s for every raid")
+                + ". Change with /incursion timing waves <seconds|default>."), false);
+        List<String> own = new java.util.ArrayList<>();
+        IncursionContent.raids().forEach((id, def) -> {
+            StringBuilder line = new StringBuilder(id.getPath()).append(" ").append(def.warningSeconds()).append("s countdown, waves ");
+            for (int i = 0; i < def.waves().size(); i++) {
+                line.append(i == 0 ? "" : "/").append(def.waves().get(i).delaySeconds());
+            }
+            own.add(line.append("s").toString());
+        });
+        source.sendSuccess(() -> Component.literal("Raid files: " + String.join("; ", own)).withStyle(ChatFormatting.GRAY), false);
         return 1;
     }
 

@@ -67,8 +67,8 @@ has to run commands mid-session. It starts **off** on every world (the opening s
   left running overnight with nobody on doesn't use up nights.
 - After a rift starts, the next **2 counted nights are quiet**. Each counted night after that rolls a
   chance that grows **25% per night**: 25%, 50%, 75%, then 100%. The roll happens at sunset.
-- A rolled rift opens at a random time between nightfall and midnight, with a vague chat hint about
-  2 minutes before. If the group logs off first, it opens on the next counted night instead.
+- A rolled rift opens at a random time between nightfall and midnight, with a vague chat hint
+  2 minutes before (`riftWarningSeconds`). If the group logs off first, it opens on the next counted night instead.
 - The scheduled rift is a closed portal from a failed dungeon run if there is one, otherwise the first
   raid in the **queue**, otherwise a random pick from raids that opt in with `"schedule_weight"`.
   Story raids stay out of the pool: they only open by quest or command.
@@ -82,6 +82,9 @@ The numbers live in the server config, `<world>/serverconfig/incursions-server.t
 | `schedule.cooldownNights` | 2 | Quiet counted nights after a rift |
 | `schedule.nightlyChanceStep` | 25 | How much the nightly chance grows, in percent |
 | `schedule.minPlayers` | 3 | Players needed online for a night to count and a rift to open |
+| `schedule.riftWarningSeconds` | 120 | Seconds of game time between the "air grows heavy" chat hint and a scheduled rift; 0 turns the hint off |
+| `raids.countdownSeconds` | -1 | Countdown from a rift appearing to its raid starting, for every raid; -1 uses each raid's `warning_seconds` |
+| `raids.waveDelaySeconds` | -1 | Pause after a wave is wiped out before the next spawns, for every raid; -1 uses each wave's `delay_seconds`. The first wave's delay always comes from the raid file |
 | `raids.raidBlockDamage` | true | Raid mobs can break blocks (Sable contraptions always protected) |
 | `raids.glowingRaidMobs` | true | Raid mobs glow so they show through walls (dungeon guardians never do) |
 | `dungeons.wipeWindowSeconds` | 20 | Everyone inside dying within this window fails the run |
@@ -100,6 +103,10 @@ The numbers live in the server config, `<world>/serverconfig/incursions-server.t
 | `/incursion schedule chance 25` | Sets `nightlyChanceStep` in the config |
 | `/incursion schedule loot 50` | Sets `lootDungeonChance` in the config |
 | `/incursion damage on` / `off` | Sets `raidBlockDamage` in the config |
+| `/incursion timing` | Shows the three timings below and each raid file's own countdown and wave delays |
+| `/incursion timing warning 120` | Sets `riftWarningSeconds` in the config (0 = no hint) |
+| `/incursion timing countdown 90` / `default` | Sets `countdownSeconds` for every raid, or back to each raid's own |
+| `/incursion timing waves 15` / `default` | Sets `waveDelaySeconds` for every raid, or back to each raid's own |
 | `/incursion next` | Opens the next scheduled rift right now, skipping every rule |
 | `/incursion queue add <raid>` | Puts a raid next in line. `/incursion queue` lists it, `/incursion queue clear` empties it |
 | `/incursion tier` | Shows the difficulty tier |
