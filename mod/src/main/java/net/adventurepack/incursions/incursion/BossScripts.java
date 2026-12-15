@@ -28,6 +28,7 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.item.FallingBlockEntity;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
@@ -203,34 +204,58 @@ public final class BossScripts {
     // ------------------------------------------------------------------ falling blocks (every tick)
 
     static void tickFalling(MinecraftServer server, ServerLevel rift, Incursion inc, DungeonDefinition def) {
-        Iterator<UUID> it = inc.live.falling.iterator();
-        List<UUID> landed = new ArrayList<>();
+        Iterator<Map.Entry<UUID, DungeonState.Dropped>> it = inc.live.falling.entrySet().iterator();
         while (it.hasNext()) {
-            UUID u = it.next();
-            Entity f = rift.getEntity(u);
+            Map.Entry<UUID, DungeonState.Dropped> entry = it.next();
+            DungeonState.Dropped dropped = entry.getValue();
+            Entity f = rift.getEntity(entry.getKey());
             if (!(f instanceof FallingBlockEntity fall) || !fall.isAlive()) {
+                shatterLanded(rift, dropped);
                 it.remove();
                 continue;
             }
-            for (Map.Entry<String, UUID> boss : inc.encounterBoss.entrySet()) {
-                Encounter e = def.encounter(boss.getKey()).orElse(null);
-                if (e == null || e.script().isEmpty() || !e.script().get().crush() || e.script().get().hits() <= 0) continue;
-                if (!(rift.getEntity(boss.getValue()) instanceof LivingEntity b) || !b.isAlive()) continue;
-                if (fall.getBoundingBox().inflate(0.4).intersects(b.getBoundingBox())) {
-                    rift.levelEvent(2001, fall.blockPosition(), net.minecraft.world.level.block.Block.getId(fall.getBlockState()));
-                    fall.discard();
-                    landed.add(u);
-                    // A boulder is several falling blocks: the first to land on the boss is the hit.
-                    long now = rift.getGameTime();
-                    if (now - inc.live.lastHitAt.getOrDefault(e.id(), -1000L) > 20) {
-                        inc.live.lastHitAt.put(e.id(), now);
-                        hit(server, rift, inc, e, e.script().get(), b);
-                    }
-                    break;
-                }
+            dropped.last = fall.blockPosition();
+            if (crushes(server, rift, inc, def, fall)) {
+                rift.levelEvent(2001, fall.blockPosition(), net.minecraft.world.level.block.Block.getId(fall.getBlockState()));
+                fall.discard();
+                it.remove();
             }
         }
-        inc.live.falling.removeAll(landed);
+    }
+
+    /** True if the falling block is on a "crush" boss; the first block of a boulder to land on it is the hit. */
+    private static boolean crushes(MinecraftServer server, ServerLevel rift, Incursion inc, DungeonDefinition def, FallingBlockEntity fall) {
+        for (Map.Entry<String, UUID> boss : inc.encounterBoss.entrySet()) {
+            Encounter e = def.encounter(boss.getKey()).orElse(null);
+            if (e == null || e.script().isEmpty() || !e.script().get().crush() || e.script().get().hits() <= 0) continue;
+            if (!(rift.getEntity(boss.getValue()) instanceof LivingEntity b) || !b.isAlive()) continue;
+            if (!fall.getBoundingBox().inflate(0.4).intersects(b.getBoundingBox())) continue;
+            long now = rift.getGameTime();
+            if (now - inc.live.lastHitAt.getOrDefault(e.id(), -1000L) > 20) {
+                inc.live.lastHitAt.put(e.id(), now);
+                hit(server, rift, inc, e, e.script().get(), b);
+            }
+            return true;
+        }
+        return false;
+    }
+
+    /**
+     * A dropped block that missed has landed (vanilla placed it): shatter it, so boulders that hang again
+     * don't leave copies on the floor. It's the first block below where it was last seen; if that isn't
+     * the same block (it broke on a torch, say), there's nothing to clean up.
+     */
+    private static void shatterLanded(ServerLevel rift, DungeonState.Dropped dropped) {
+        BlockPos.MutableBlockPos p = dropped.last.mutable();
+        for (int i = 0; i < 5; i++, p.move(0, -1, 0)) {
+            BlockState here = rift.getBlockState(p);
+            if (here.isAir()) continue;
+            if (here.is(dropped.state.getBlock())) {
+                rift.levelEvent(2001, p, net.minecraft.world.level.block.Block.getId(here));
+                rift.setBlock(p, net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(), 3);
+            }
+            return;
+        }
     }
 
     // ------------------------------------------------------------------ abilities

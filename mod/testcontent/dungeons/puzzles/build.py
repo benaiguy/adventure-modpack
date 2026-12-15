@@ -8,6 +8,7 @@ air at y=1..3. Positions (x, y, z):
   spawner (10,1,10) (zombie)
   "crusher": box (15..21,1..3,1..4), boss zombie (hits 2, crush; short enough that the cobblestone at y=3 falls onto it, not into it), drop trigger: lever (16,1,4) drops it
              (18,3,2); hazard: boss in pit box (20..21,1..2,1..2)
+  missed drop: lever (6,1,10) drops the mossy cobblestone at (7,3,9) onto bare floor; it must shatter, not stay
   "warded": box (15..21,1..3,7..10), boss zombie shielded until the bell (17,1,10) is rung, open 40 ticks
 """
 
@@ -47,6 +48,10 @@ def build(kit):
     crusher = d.boss_script(hits=2, crush=True, hazards=[d.when(entities=[d.in_box((20, 1, 1), (21, 2, 2), boss="crusher")])])
     d.encounter("crusher", (15, 1, 1), (21, 3, 4), [[((18, 1, 2), {"entity": "minecraft:zombie", "boss": True})]],
                 boss=True, boss_script=crusher)
+
+    d.set((7, 3, 9), "minecraft:mossy_cobblestone")
+    d.set((6, 1, 10), off)
+    d.trigger("miss", d.when(blocks=[((6, 1, 10), "minecraft:lever", {"powered": "true"})]), [d.act_drop([(7, 3, 9)])])
 
     d.set((17, 1, 10), "minecraft:bell[attachment=floor,facing=north,powered=false]")
     warded = d.boss_script(shield=d.when(touched=[(17, 1, 10)]), vulnerable_ticks=40)

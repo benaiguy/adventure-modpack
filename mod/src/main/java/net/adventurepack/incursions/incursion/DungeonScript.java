@@ -136,7 +136,7 @@ public final class DungeonScript {
                     FallingBlockEntity fall = FallingBlockEntity.fall(rift, pos, state);
                     fall.setHurtsEntities(1.0F, 6); // a boulder bruises a player who stands under it; it never kills outright
                     fall.dropItem = false;
-                    inc.live.falling.add(fall.getUUID());
+                    inc.live.falling.put(fall.getUUID(), new DungeonState.Dropped(state, pos));
                 }
             }
             case "spawn" -> DungeonRuntime.spawnExtra(server, rift, inc, a.encounter().orElse(null), a.mobs());

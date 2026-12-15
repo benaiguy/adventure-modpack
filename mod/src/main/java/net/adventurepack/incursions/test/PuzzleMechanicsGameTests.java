@@ -204,6 +204,28 @@ public final class PuzzleMechanicsGameTests {
                 .thenSucceed();
     }
 
+    /** A dropped block that hits nothing shatters where it lands, so a boulder that hangs again leaves no twin behind. */
+    @GameTest(template = PLATFORM, timeoutTicks = 600)
+    public static void missedDropLeavesNoBlock(GameTestHelper helper) {
+        Incursion inc = start(helper);
+        AtomicReference<ServerPlayer> player = new AtomicReference<>();
+        open(helper, inc, player)
+                .thenExecute(() -> {
+                    helper.assertTrue(rift(helper).getBlockState(at(inc, 7, 3, 9)).is(Blocks.MOSSY_COBBLESTONE), "boulder not hung");
+                    setLever(rift(helper), at(inc, 6, 1, 10), true);
+                })
+                .thenWaitUntil(() -> helper.assertTrue(rift(helper).getBlockState(at(inc, 7, 3, 9)).isAir(), "block did not drop"))
+                .thenIdle(40)
+                .thenExecute(() -> {
+                    ServerLevel rift = rift(helper);
+                    helper.assertTrue(rift.getBlockState(at(inc, 7, 1, 9)).isAir(),
+                            "the dropped block stayed where it landed: " + rift.getBlockState(at(inc, 7, 1, 9)));
+                    helper.assertTrue(rift.getBlockState(at(inc, 7, 0, 9)).is(Blocks.STONE), "the floor under it was removed");
+                })
+                .thenExecute(() -> close(helper, inc, player.get()))
+                .thenSucceed();
+    }
+
     /** A shielded boss takes no damage until the bell rings, then only for its window. */
     @GameTest(template = PLATFORM, timeoutTicks = 900)
     public static void shieldedBossOpensOnBell(GameTestHelper helper) {

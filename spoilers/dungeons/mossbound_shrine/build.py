@@ -251,14 +251,16 @@ def build(kit):
         for z in (NZ + 2, NZ + 3):
             d.set((x, S, z), bs("minecraft:spruce_slab", type="bottom"))
         d.set((x, S, NZ + 4), "minecraft:rooted_dirt")
-    # Root shrines: two spawners grown into mossy altars, ringed by thorny berry bushes.
+    # Root shrines: two spawners grown into mossy altars, ringed by thorny berry bushes, with one gap on
+    # the nave side so a sword can reach the spawner (adventure mode can't clear the bushes).
     spawners = []
     for x in (CX - 9, CX + 9):
         z = nz0 + 5
+        gap = (1 if x < CX else -1, 0)
         for dx in (-1, 0, 1):
             for dz in (-1, 0, 1):
                 d.set((x + dx, S, z + dz), "minecraft:moss_block")
-                if dx or dz:
+                if (dx or dz) and (dx, dz) != gap:
                     d.set((x + dx, S + 1, z + dz), "minecraft:sweet_berry_bush[age=3]")
         d.spawner((x, S + 1, z), "minecraft:zombie", delay=(160, 320), count=1, max_nearby=3, player_range=12)
         d.set((x, S + 2, z), "minecraft:mangrove_roots")
@@ -606,7 +608,7 @@ def build(kit):
     d.view("reliquary", (CX, S + 3, nz0 - 1.5), (CX, S + 2, rz0), fov=80, caption="The Reliquary: the Mossback's hall, the heart on its dais")
     d.view("boulders", (CX, S + 1.6, rz1 - 2), (CX, BY, BZ - 2), fov=85, caption="The three moss boulders over the Mossback's hall")
     d.view("post", (CX - 2, S + 1.6, BZ + 3), (rx0 + 1, S + 2, BZ), fov=75, caption="The west post and its chain up the wall")
-    d.view("nave_shrines", (CX, S + 2, NZ), (CX - 9, S + 1, nz0 + 5), fov=80, caption="A root shrine: a spawner ringed by berry bushes")
+    d.view("nave_shrines", (CX - 4.5, S + 2.6, nz0 + 5.5), (CX - 8.5, S + 1, nz0 + 5.5), fov=80, caption="A root shrine: a spawner ringed by berry bushes, open on the nave side")
     d.view("loft", (CX - 4, S + 2, NZ + 12), (nx0, S + 4, NZ + 12), fov=80, caption="Secret: the glow-berry vine up to Aldo's loft")
     d.view("crack", (CX, S + 1.6, 79), (ex0, S + 1, 79), fov=75, caption="Secret: roots through a crack in the arrival hall")
     d.view("knots", (gx0 + 3, S + 2, NZ), (gx1, S + 2, NZ), fov=85, caption="The vine wall: five root knots, blossoms over three")
