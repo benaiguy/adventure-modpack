@@ -187,7 +187,12 @@ public final class PuzzleMechanicsGameTests {
                     helper.assertTrue(b.getHealth() == before, "a weapon hurt a hits-only boss");
                     setLever(rift, at(inc, 16, 1, 4), true);
                 })
-                .thenWaitUntil(() -> helper.assertTrue(BossScripts.hitsTaken(inc, "crusher") == 1, "falling block did not hit the boss"))
+                .thenWaitUntil(() -> helper.assertTrue(BossScripts.hitsTaken(inc, "crusher") == 1,
+                        "falling block did not hit the boss (hits " + BossScripts.hitsTaken(inc, "crusher")
+                                + ", boss " + (boss.get() == null ? "none" : boss.get().blockPosition().subtract(inc.dungeonOrigin) + " alive=" + boss.get().isAlive())
+                                + ", drop cell " + rift(helper).getBlockState(at(inc, 18, 3, 2))
+                                + ", lever " + rift(helper).getBlockState(at(inc, 16, 1, 4))
+                                + ", phase " + inc.phase + ")"))
                 .thenExecute(() -> {
                     LivingEntity b = boss.get();
                     helper.assertTrue(b.isAlive() && b.getHealth() <= b.getMaxHealth() / 2 + 0.01F, "hit did not take half its health");
