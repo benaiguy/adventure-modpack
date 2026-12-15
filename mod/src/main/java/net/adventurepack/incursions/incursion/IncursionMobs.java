@@ -92,10 +92,9 @@ public final class IncursionMobs {
                 mob.addEffect(new MobEffectInstance(MobEffects.GLOWING, MobEffectInstance.INFINITE_DURATION, 0, false, false));
             }
             if (tag.equals(RAID_TAG)) {
-                Player target = level.getNearestPlayer(mob, 64.0);
-                if (target != null && !target.isCreative() && !target.isSpectator()) {
-                    mob.setTarget(target);
-                }
+                // Raid mobs go straight for the nearest player, and keep hunting (see HostAggro).
+                Player target = HostAggro.initialQuarry(mob);
+                if (target != null) mob.setTarget(target);
             }
         }
         entry.name().ifPresent(name -> {
