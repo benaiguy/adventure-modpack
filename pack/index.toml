@@ -33,12 +33,20 @@ file = "config/ftbquests/quests/chapters/wings_of_brass.snbt"
 hash = "40405b00ba2c135201cab5d075a5c2df7faf0b74981443514cf98f2efb751db7"
 
 [[files]]
+file = "config/ftbquests/quests/chapters/workshop_andesite_age.snbt"
+hash = "2ed6b65b7c9da2b2147aae5a43258880bcf1b02f1cb766339ab56c6218a61071"
+
+[[files]]
+file = "config/ftbquests/quests/chapters/workshop_brass_age.snbt"
+hash = "96b2965149e8baa6bf279ff3d54f482b57642337b410b40781d877872026f21e"
+
+[[files]]
 file = "config/ftbquests/quests/data.snbt"
 hash = "54f8194b1fc9f39e694efc2568170a7ef0794b31af34a01213d32c0e8ab7bc3a"
 
 [[files]]
 file = "config/ftbquests/quests/lang/en_us.snbt"
-hash = "5f4204a59a3a2aeeca2c89ed2dce5978fbacb1ce44c7188446151668887ebdc0"
+hash = "773f05291209c77abb1b565df471edbeb4a960f710982bc7f5c7237ef6cd5074"
 
 [[files]]
 file = "config/inventoryprofilesnext/inventoryprofiles.json"

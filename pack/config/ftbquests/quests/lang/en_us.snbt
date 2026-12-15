@@ -7,10 +7,18 @@
 		"They march from somewhere."
 	]
 	chapter.081B8AF1ADE8FC28.title: "4. The Vanguard's Hold"
+	chapter.159C8A12D5A67BCA.chapter_subtitle: [
+		"Brass needs heat. Heat needs a blaze."
+	]
+	chapter.159C8A12D5A67BCA.title: "Workshop II: The Brass Age"
 	chapter.1B98E5DAF0CC4BAE.chapter_subtitle: [
 		"The sky splits open."
 	]
 	chapter.1B98E5DAF0CC4BAE.title: "2. The First Breach"
+	chapter.1C90FC8C06347AEE.chapter_subtitle: [
+		"A primer for apprentices of the old craft."
+	]
+	chapter.1C90FC8C06347AEE.title: "Workshop I: The Andesite Age"
 	chapter.3E4E8CB15CC4A400.chapter_subtitle: [
 		"A whole world, humming in its sleep."
 	]
@@ -65,11 +73,25 @@
 	]
 	quest.101AB6ED3D09F52D.quest_subtitle: "A new page"
 	quest.101AB6ED3D09F52D.title: "Tobin's Notes"
+	quest.11276CD73A06EF65.quest_desc: [
+		"A &6Mechanical Arm&r picks items up from one place and puts them down in others. Hold it and click the inputs and outputs before you place it."
+		""
+		"The classic first job: an arm that keeps your Blaze Burners fed with fuel, so your mixers never go cold."
+	]
+	quest.11276CD73A06EF65.quest_subtitle: "The mechanical arm"
+	quest.11276CD73A06EF65.title: "Busy Hands"
 	quest.13238F5F9FCFC504.quest_desc: [
 		"Raids and dungeons have their own music. To change the volume, open &bMods > Incursions > Config&r from the title screen or pause menu. There's a slider for all music and one for each track."
 	]
 	quest.13238F5F9FCFC504.quest_subtitle: "Turn it up or down"
 	quest.13238F5F9FCFC504.title: "Sound and Music"
+	quest.149D0EDC5A74A7EE.quest_desc: [
+		"A Mechanical Mixer over a Basin mixes andesite and iron nuggets into andesite alloy, the same as the crafting recipe, but without you."
+		""
+		"Feed the basin from your gravel line and a supply of andesite, pull the alloy out with a funnel, and you'll never hand-craft alloy again. You'll want hundreds of it before trains."
+	]
+	quest.149D0EDC5A74A7EE.quest_subtitle: "Create's most important resource, by machine"
+	quest.149D0EDC5A74A7EE.title: "The Alloy Line"
 	quest.15BF454021F8A88E.quest_desc: [
 		"Get all four of you aboard the same ship and fly it somewhere new, at least 500 blocks from home. Land it, and plant a flag (a banner will do)."
 		""
@@ -86,6 +108,37 @@
 	]
 	quest.18C60A52F74CBA2D.quest_subtitle: "What happens when one opens"
 	quest.18C60A52F74CBA2D.title: "Rifts"
+	quest.19596F78B8D69F62.quest_desc: [
+		"A Precision Mechanism is built by &esequenced assembly&r: put a golden sheet on a belt or depot, then use deployers to add a cogwheel, then a large cogwheel, then an iron nugget. That's one loop. It takes five."
+		""
+		"About four in five come out as mechanisms; the rest fall apart into scrap you can recycle. Use the recipe viewer (EMI) to check each step."
+		""
+		"Build the line properly once. Trains, arms, crafters and airship parts all need these, and you'll need dozens."
+	]
+	quest.19596F78B8D69F62.quest_subtitle: "A precision mechanism line"
+	quest.19596F78B8D69F62.title: "Complex Curiosities"
+	quest.1B2E0DE67D3ADFC2.quest_desc: [
+		"Tucked behind the letter is a thin booklet, &oA Primer for Apprentices of the Old Craft&r. The author's name has been scratched out. The margins are full of notes in a dry, impatient hand."
+		""
+		"&o\"Lesson one. A machine without a casing is a pile of parts with ambitions. Rub andesite alloy into a stripped log.\""
+		""
+		"&eHow the Workshop works:&r these chapters follow Create the way it actually unfolds, one tier at a time. Most quests tick themselves off when Create's own advancements fire, so anything you've already built counts."
+		""
+		"Quests that ask for a big pile of items only need them in someone's inventory at once. Nothing is taken. The piles are big on purpose: they're much easier with a machine than by hand."
+		""
+		"&6The next story chapter waits until you finish Workshop II.&r"
+	]
+	quest.1B2E0DE67D3ADFC2.quest_subtitle: "Lesson one: casings"
+	quest.1B2E0DE67D3ADFC2.title: "The Maker's Primer"
+	quest.1BB3C49B419D3CBD.quest_desc: [
+		"A Mechanical Belt is six dried kelp. A real workshop runs on dozens of belts and funnels, and funnels use dried kelp too."
+		""
+		"So before anything else, build a kelp farm: kelp growing in a column of water, cut by a mechanical saw or a deployer, carried to a smoker or a fan blowing through fire. Then connect two shafts with a belt."
+		""
+		"&o\"Lesson two. Never trust a belt you didn't grow yourself.\""
+	]
+	quest.1BB3C49B419D3CBD.quest_subtitle: "Belts are made of seaweed"
+	quest.1BB3C49B419D3CBD.title: "Kelp Drive"
 	quest.232084E3B4DCE3AF.quest_desc: [
 		"Among the loot is a sliver of glowing stone, a &dRift Shard&r. When you hold it, the letter in your pocket finally fills in, page after page:"
 		""
@@ -119,6 +172,11 @@
 	]
 	quest.247AC9177FFDAF94.quest_subtitle: "Your first rotational power"
 	quest.247AC9177FFDAF94.title: "Turning the Wheel"
+	quest.2549D816ADE37F7B.quest_desc: [
+		"A &6Deployer&r is a brass hand on an andesite casing with an electron tube. It uses whatever item it holds, exactly like a player right-clicking: placing blocks, applying items to things passing on a belt, even shearing sheep (please don't tell anyone)."
+	]
+	quest.2549D816ADE37F7B.quest_subtitle: "A hand that never gets tired"
+	quest.2549D816ADE37F7B.title: "Artificial Intelligence"
 	quest.2B9FE5E3C52E68B1.quest_desc: [
 		"The hum is a summons, and it won't wait forever."
 		""
@@ -131,7 +189,7 @@
 	quest.2B9FE5E3C52E68B1.quest_subtitle: "When you're ready, and not before"
 	quest.2B9FE5E3C52E68B1.title: "Answer the Call"
 	quest.2F3003585FE25EC9.quest_desc: [
-		"&6Precision Mechanisms&r are built in steps on a belt or by hand: gold sheet, then cogs, then buttons, then iron nuggets, repeated. Use the recipe viewer (EMI) to follow along."
+		"&6Precision Mechanisms&r are built in steps on a belt or depot with deployers: a golden sheet, then a cogwheel, a large cogwheel and an iron nugget, five times over. Use the recipe viewer (EMI) to follow along."
 	]
 	quest.2F3003585FE25EC9.quest_subtitle: "The heart of fine machines"
 	quest.2F3003585FE25EC9.title: "Precision Work"
@@ -144,6 +202,22 @@
 	]
 	quest.30662C145BCB586F.quest_subtitle: "Andesite alloy"
 	quest.30662C145BCB586F.title: "The Bones of Every Engine"
+	quest.34D38A12200D4BFC.quest_desc: [
+		"Build a Nether portal and go through as a group. Pack food, blocks to bridge with, a bucket of water won't work there (it boils), and gold armour so the piglins leave you alone."
+		""
+		"You're looking for a &cNether Fortress&r: long dark-brick bridges and halls. That's where the blazes live."
+		""
+		"&o\"Lesson six. Do not go alone. I went alone. Once.\""
+	]
+	quest.34D38A12200D4BFC.quest_subtitle: "The Nether, together"
+	quest.34D38A12200D4BFC.title: "We Need to Go Deeper"
+	quest.352CB3C7247C158C.quest_desc: [
+		"Rub a brass ingot into a stripped log for a &6Brass Casing&r, the shell of every clever machine from here on."
+		""
+		"&o\"Lesson seven. Andesite moves things. Brass decides things.\""
+	]
+	quest.352CB3C7247C158C.quest_subtitle: "Casings for clever machines"
+	quest.352CB3C7247C158C.title: "The Brass Age"
 	quest.37CB9FE9D57C323A.quest_desc: [
 		"Clear every wave, or shatter both anchors. Watch for the &cBreach Captain&r in the last wave. He takes a beating before he goes down."
 		""
@@ -190,6 +264,24 @@
 	]
 	quest.47CC573E16BB7BED.quest_subtitle: "Every engine starts with iron"
 	quest.47CC573E16BB7BED.title: "Iron Will"
+	quest.4AD03B91B46ABF2C.quest_desc: [
+		"The primer's last page on brass is mostly a sketch of a long iron road, with tiny carriages on it. One note in the margin:"
+		""
+		"&o\"Lesson eight. A workshop that only feeds itself is a very expensive fireplace. Build roads.\""
+		""
+		"Your shards have been humming louder while you worked. When you're ready, look at them again."
+		""
+		"&7(Workshop III and the next story chapter are still being written.)"
+	]
+	quest.4AD03B91B46ABF2C.quest_subtitle: "The Brass Age, done"
+	quest.4AD03B91B46ABF2C.title: "The Workshop Hums"
+	quest.4C30E09760C331F4.quest_desc: [
+		"Glue Mechanical Harvesters, Ploughs, Saws or Drills onto something that moves (a Mechanical Bearing, a Piston, a Gantry, a cart) and they work as they go."
+		""
+		"Two classics: a row of harvesters swept back and forth over a wheat field, and a saw on a bearing that fells a whole tree farm. Pick one, or build both."
+	]
+	quest.4C30E09760C331F4.quest_subtitle: "Machines that walk the field for you"
+	quest.4C30E09760C331F4.title: "Moving with Purpose"
 	quest.4CFCC9D78CE725DD.quest_desc: [
 		"Whatever is coming, you'll meet it together. Make sure the group has at least a shield and some iron armour between you. More is better: one shield each is ideal."
 		""
@@ -206,6 +298,21 @@
 	]
 	quest.505E06EBC2A3246A.quest_subtitle: "To be continued"
 	quest.505E06EBC2A3246A.title: "A Signal Beyond the Horizon"
+	quest.505F9C3B449735DE.quest_desc: [
+		"A Mechanical Press over a Basin squeezes many items into fewer: nine nuggets into an ingot, ingots into blocks, and later, things far stranger."
+	]
+	quest.505F9C3B449735DE.quest_subtitle: "Press and basin"
+	quest.505F9C3B449735DE.title: "Compactification"
+	quest.553693C07C98F64E.quest_desc: [
+		"A Crushing Wheel is crafted on 21 Mechanical Crafters (a 5 by 5 square without its corners) from andesite alloy, planks and stone, and the recipe makes two. Set them side by side, spinning toward each other, and drop things in from above."
+		""
+		"What they're for:"
+		"&7-&r &fRaw ore&r crushes into crushed ore plus a little experience. Wash crushed ore with a fan for nine nuggets, sometimes with a bonus (crushed iron can drop redstone)."
+		"&7-&r &fOre blocks&r mined with Silk Touch crush into almost two crushed ores each. That's the real ore doubling."
+		"&7-&r &fObsidian&r crushes into powdered obsidian. Remember that. Trains need it."
+	]
+	quest.553693C07C98F64E.quest_subtitle: "Crushing wheels"
+	quest.553693C07C98F64E.title: "Wheels of Destruction"
 	quest.56D190765EBE3965.quest_desc: [
 		"At night now, all four of you can hear it: a low hum under the soil, like a vast machine turning over. The cows and pigs don't seem bothered, but every sheep in sight has stopped grazing to stare at the same patch of ground. The letter in your pocket is warm."
 		""
@@ -217,6 +324,24 @@
 	]
 	quest.56D190765EBE3965.quest_subtitle: "Something is turning in its sleep"
 	quest.56D190765EBE3965.title: "The Ground Hums"
+	quest.57931187D38BD0EB.quest_desc: [
+		"Water wheels only work where water flows. A windmill works anywhere: a Windmill Bearing, sails glued to it, and a right-click to assemble. More sails, more power."
+		""
+		"Windmill Sails are made with wool. The sheep near your mill seem to watch it turn."
+		""
+		"&o\"Lesson three. Wind is free. Sails are not.\""
+	]
+	quest.57931187D38BD0EB.quest_subtitle: "Power that doesn't need a river"
+	quest.57931187D38BD0EB.title: "A Mild Breeze"
+	quest.57C6B73DEFBCA94B.quest_desc: [
+		"A Millstone grinds cobblestone into gravel. A fan through water washes gravel, and each piece has a 1 in 8 chance of dropping an iron nugget (and a 1 in 4 chance of flint)."
+		""
+		"Put a cobblestone generator, a millstone and a washing fan in a row and you have iron that never runs out. It's slow, so build it early and let it run."
+		""
+		"&o\"Lesson four. Patience is a machine that runs while you sleep.\""
+	]
+	quest.57C6B73DEFBCA94B.quest_subtitle: "Iron from cobblestone"
+	quest.57C6B73DEFBCA94B.title: "The Gravel Line"
 	quest.5885F0B3D39C81AB.quest_desc: [
 		"Raids have a time limit. If it runs out, the enemies retreat, but the rift stays, and it surges again a few minutes later. Use the break to heal, eat and re-arm."
 		""
@@ -237,6 +362,25 @@
 	]
 	quest.5FDE3CEAF09AB61A.quest_subtitle: "The Host knows you're here"
 	quest.5FDE3CEAF09AB61A.title: "They Will Return"
+	quest.5FE5374CEF0A253D.quest_desc: [
+		"&6Mechanical Crafters&r (brass casing, electron tube and a crafting table make three) pass ingredients along to each other and craft recipes too big for a crafting table. Lay them out in the recipe's shape, turn their arrows with the wrench so everything flows toward one crafter, and power them."
+		""
+		"You'll need a lot of them for the next quest: the crushing wheel recipe is 5 by 5."
+	]
+	quest.5FE5374CEF0A253D.quest_subtitle: "Mechanical crafters"
+	quest.5FE5374CEF0A253D.title: "Automated Assembly"
+	quest.607BF12BC89B3CD5.quest_desc: [
+		"An Encased Fan blowing through something processes every item that passes through its air:"
+		""
+		"&b Water&r washes items (gravel, sand, crushed ore)."
+		"&6 Lava&r smelts them."
+		"&c Fire&r smokes them, like a smoker."
+		"&3 Soul fire&r haunts them."
+		""
+		"Point one across a belt and everything on the belt gets processed as it rides by."
+	]
+	quest.607BF12BC89B3CD5.quest_subtitle: "A fan does the work of four furnaces"
+	quest.607BF12BC89B3CD5.title: "Processing by Particle"
 	quest.639D07AC4BC3C8C4.quest_desc: [
 		"Build any flying vehicle with Create: Aeronautics, however small and wobbly, and get it at least 30 blocks off the ground."
 		""
@@ -244,6 +388,15 @@
 	]
 	quest.639D07AC4BC3C8C4.quest_subtitle: "Your first flight"
 	quest.639D07AC4BC3C8C4.title: "Lift Off"
+	quest.63E1B1AD11732DEC.quest_desc: [
+		"Hold an &6Empty Blaze Burner&r and right-click a blaze. It goes in the cage and stays there, as a Blaze Burner you can carry home."
+		""
+		"Better: right-click the fortress's &cblaze spawner&r with an empty burner. The spawner isn't used up, so you can fill as many burners as you brought. Every heated mixer and every steam boiler needs its own burner, so bring a stack of empty ones."
+		""
+		"A Blaze Burner burns any furnace fuel. Feed it and it heats whatever sits on top."
+	]
+	quest.63E1B1AD11732DEC.quest_subtitle: "Catch a blaze"
+	quest.63E1B1AD11732DEC.title: "Sentient Fireplace"
 	quest.657A08C084B0FEC3.quest_desc: [
 		"The two glowing blocks at the bottom corners of a rift frame are its &bAnchors&r. Break both and the raid ends at once, as a win."
 		""
@@ -277,6 +430,13 @@
 	]
 	quest.6CAAFECD9623B55B.quest_subtitle: "Beat a nightly raid"
 	quest.6CAAFECD9623B55B.title: "Break the Vanguard"
+	quest.7161A9DC8653F06B.quest_desc: [
+		"Put a Blaze Burner under a Basin, a Mechanical Mixer above it, and feed it copper and zinc ingots. Each pair makes two brass ingots. The burner has to be lit, so keep it fed."
+		""
+		"Zinc ore is found anywhere underground from the deepest layers up to about y 70. Crushing &basurine&r, a blue stone that turns up in big layered blobs, gives zinc too."
+	]
+	quest.7161A9DC8653F06B.quest_subtitle: "Copper and zinc, mixed with heat"
+	quest.7161A9DC8653F06B.title: "Real Alloys"
 	quest.7297C8DA764E3774.quest_desc: [
 		"Every home needs beds, and every bed needs wool. Make a pair of &6Shears&r and give a sheep a haircut. It grows back. Nobody gets hurt."
 		""
@@ -284,6 +444,11 @@
 	]
 	quest.7297C8DA764E3774.quest_subtitle: "It grows back. Probably."
 	quest.7297C8DA764E3774.title: "A Fine Fleece"
+	quest.7553EC414162FD94.quest_desc: [
+		"A Mechanical Saw facing up cuts whatever rides past it on a belt: logs into stripped logs, stripped logs into planks. Every casing needs a stripped log, so a saw line pays for itself quickly."
+	]
+	quest.7553EC414162FD94.quest_subtitle: "Logs in, planks out"
+	quest.7553EC414162FD94.title: "The Lumber Mill"
 	quest.75B8D5CFAC983447.quest_desc: [
 		"&o\"Look at what they leave behind: scraps of Maker brass, gear teeth, tool marks. The vanguard isn't marching straight out of the Hollow. It musters somewhere first, somewhere the Makers built."
 		""
@@ -293,6 +458,15 @@
 	]
 	quest.75B8D5CFAC983447.quest_subtitle: "A new page"
 	quest.75B8D5CFAC983447.title: "Brass on Their Boots"
+	quest.75BA577BEAFE0C0A.quest_desc: [
+		"The last page of the first lesson shows a cage of iron sheets around a lump of netherrack, with a little flame doodled inside."
+		""
+		"&o\"Lesson five. Andesite will only take you so far. Brass needs heat, and heat needs a blaze. Go and fetch one. Bring a spare cage. Bring several.\""
+		""
+		"An &6Empty Blaze Burner&r is four iron sheets around a block of netherrack. You'll need to step into the Nether for the netherrack, so this is where Workshop II begins."
+	]
+	quest.75BA577BEAFE0C0A.quest_subtitle: "Get ready for the Nether"
+	quest.75BA577BEAFE0C0A.title: "A Fire with No One Home"
 	quest.76597FA72E9409F8.quest_desc: [
 		"&o\"The Makers did not walk between their cities. They flew, in great ships of brass and canvas."
 		""
@@ -307,33 +481,73 @@
 	]
 	quest.77A395557FD9B990.quest_subtitle: "Close the rift for good"
 	quest.77A395557FD9B990.title: "Silence the Heart"
+	quest.7AAD327198E24678.quest_desc: [
+		"While you're in the Nether, mine plenty of &fnether quartz&r."
+		""
+		"Rose Quartz is one nether quartz and eight redstone. Polish it by holding Sand Paper (paper and sand) and using it with the quartz in your other hand, or let a deployer do the sanding."
+		""
+		"Polished rose quartz on an iron sheet makes an &6Electron Tube&r. Deployers, crafters, signals and a lot more need them."
+		""
+		"&7(No fortress handy? Crushing diorite gives quartz sometimes, and washing soul sand gives it too.)"
+	]
+	quest.7AAD327198E24678.quest_subtitle: "Rose quartz and electron tubes"
+	quest.7AAD327198E24678.title: "Supercharged"
 	reward.0D4A59D4340DA03E.title: "Answer the call"
 	reward.13FC5292E9E206A6.title: "Follow the vanguard home"
 	reward.190B9CE1A153C488.title: "For the sheep. As an apology."
 	reward.222B61A6829EE72D.title: "The Host takes notice"
+	task.00B83B8AC8D4D0F5.title: "4 Blaze Burners"
+	task.01D20D4375345286.title: "Find a Nether Fortress"
+	task.02BDDC844158DB83.title: "Have an arm feed a Blaze Burner"
 	task.0537055DED8C8727.title: "Seal the Gearwright's Hold"
+	task.0BEE8CF12B9A4101.title: "Grind something in a Millstone"
+	task.0F9B52E7241C7053.title: "Assemble a Precision Mechanism"
+	task.1998BCE9155E5227.title: "32 Dried Kelp Blocks"
+	task.1A74FBBC59E12DD4.title: "64 Iron Nuggets"
+	task.1AEC734ECDD7777A.title: "Make an Andesite Casing"
 	task.1C90B18C7AEB7E6F.title: "Got it"
 	task.1CA7145A302E3A79.title: "We're one party"
+	task.1CB9E258F52E3EFF.title: "32 Precision Mechanisms"
+	task.23BCAA74B9A6C811.title: "64 Brass Ingots"
+	task.255DE81CC990D925.title: "Enter the Nether"
 	task.2AAAB26AC7F539CF.title: "Got it"
+	task.2B3AF1D34039CC66.title: "A contraption with drills, saws or harvesters"
 	task.3072747196E082A1.title: "We're ready. Find their hall."
+	task.352DF0357F264555.title: "Connect two shafts with a belt"
+	task.369EF686635A1437.title: "Make Brass"
+	task.3C7853D73352BA24.title: "Watch an arm move its first item"
 	task.3F2C588D0E4BF943.title: "We flew"
+	task.404D4F1E487AA7E0.title: "Place and power Mechanical Crafters"
 	task.43D06FD29595875C.title: "Hold a Rift Shard"
+	task.44D527FCFBEB66D5.title: "Assemble a windmill"
+	task.46181913323F9284.title: "Mix something in a Mechanical Mixer"
+	task.4708153081DE7881.title: "Polish some Rose Quartz"
+	task.4792AC509E5FB31E.title: "16 Electron Tubes"
 	task.48C1875AF7D55E91.title: "Enter the rift"
 	task.491E924E1D97B327.title: "We'll follow it"
 	task.4A35C6DC1ADB203E.title: "We hear it too"
 	task.4D035E17E8FFA216.title: "Got it"
 	task.4EB81D91EAC0DCDC.title: "Let them come"
+	task.512025B7D8D6C40E.title: "Make a Brass Casing"
 	task.535C3A8B0EFDA6EC.title: "Read the letter"
 	task.555015070656E77F.title: "Got it"
 	task.56E54FCDB95EDE18.title: "Then we'll fly"
+	task.588DB12DBE1F5774.title: "Process something with a fan"
+	task.5C8C69C50EE8F8CE.title: "The workshop runs on brass"
+	task.5E5C7557978EBD74.title: "Compact something in a Basin"
 	task.5F179566CBBFC614.title: "Beat a Host Vanguard raid"
 	task.5F8607D1C79C1A60.title: "See a rift open"
 	task.60387E45FF942D2B.title: "Seal the Shattered Vault"
+	task.603FC823A5568D73.title: "Place and power Crushing Wheels"
 	task.62122B3AE5C12CE4.title: "Got it"
+	task.698B8F205DF899E5.title: "Place and power a Deployer"
 	task.6B905C3C64853BFC.title: "We're ready"
 	task.6CAD7D22B2EF7201.title: "Win the First Breach"
+	task.6F41D3AD0D8FF301.title: "256 Andesite Alloy"
 	task.702682781349EE7E.title: "Gave a sheep a haircut"
 	task.70F7F4C5827BE059.title: "We made the voyage"
+	task.711F7FD58DBAFEA4.title: "An Empty Blaze Burner"
 	task.72009E07D00AB543.title: "We'll keep them close"
 	task.74DC600E40F6884E.title: "Got it"
+	task.7C7F25886DE0E22B.title: "Cut something with an upright saw"
 }

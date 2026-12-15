@@ -1,0 +1,384 @@
+{
+	default_hide_dependency_lines: false
+	default_quest_shape: ""
+	filename: "workshop_andesite_age"
+	group: ""
+	hide_quest_until_deps_complete: true
+	icon: {
+		count: 1
+		id: "create:andesite_casing"
+	}
+	id: "1C90FC8C06347AEE"
+	order_index: 10
+	quest_links: [ ]
+	quests: [
+		{
+			dependencies: [
+				"0E2B7E718295BF5B"
+			]
+			icon: {
+				count: 1
+				id: "create:andesite_casing"
+			}
+			id: "1B2E0DE67D3ADFC2"
+			rewards: [
+				{
+					id: "72D71ABC5369319A"
+					type: "xp"
+					xp: 100
+				}
+			]
+			shape: "gear"
+			size: 1.5d
+			tasks: [
+				{
+					advancement: "create:andesite_casing"
+					criterion: ""
+					id: "1AEC734ECDD7777A"
+					type: "advancement"
+				}
+			]
+			x: 0.0d
+			y: 0.0d
+		}
+		{
+			dependencies: [
+				"1B2E0DE67D3ADFC2"
+			]
+			icon: {
+				count: 1
+				id: "create:belt_connector"
+			}
+			id: "1BB3C49B419D3CBD"
+			rewards: [
+				{
+					count: 8
+					id: "33F1CCC65FB8E871"
+					item: {
+						count: 1
+						id: "create:belt_connector"
+					}
+					type: "item"
+				}
+				{
+					id: "78A4F6BDB2678BBD"
+					type: "xp"
+					xp: 100
+				}
+			]
+			tasks: [
+				{
+					advancement: "create:belt"
+					criterion: ""
+					id: "352DF0357F264555"
+					type: "advancement"
+				}
+				{
+					count: 32L
+					id: "1998BCE9155E5227"
+					item: {
+						count: 1
+						id: "minecraft:dried_kelp_block"
+					}
+					type: "item"
+				}
+			]
+			x: 2.0d
+			y: -1.5d
+		}
+		{
+			dependencies: [
+				"1B2E0DE67D3ADFC2"
+			]
+			icon: {
+				count: 1
+				id: "create:white_sail"
+			}
+			id: "57931187D38BD0EB"
+			rewards: [
+				{
+					count: 8
+					id: "731C7770B2951AB3"
+					item: {
+						count: 1
+						id: "create:white_sail"
+					}
+					type: "item"
+				}
+				{
+					id: "68E0F5D4DBCFC8D1"
+					type: "xp"
+					xp: 100
+				}
+			]
+			tasks: [
+				{
+					advancement: "create:windmill"
+					criterion: ""
+					id: "44D527FCFBEB66D5"
+					type: "advancement"
+				}
+			]
+			x: 2.0d
+			y: 1.5d
+		}
+		{
+			dependencies: [
+				"1BB3C49B419D3CBD"
+			]
+			icon: {
+				count: 1
+				id: "create:encased_fan"
+			}
+			id: "607BF12BC89B3CD5"
+			rewards: [
+				{
+					count: 2
+					id: "574B0897B14F28D2"
+					item: {
+						count: 1
+						id: "create:encased_fan"
+					}
+					type: "item"
+				}
+				{
+					id: "56863F036729DD16"
+					type: "xp"
+					xp: 100
+				}
+			]
+			tasks: [
+				{
+					advancement: "create:fan_processing"
+					criterion: ""
+					id: "588DB12DBE1F5774"
+					type: "advancement"
+				}
+			]
+			x: 4.0d
+			y: -1.5d
+		}
+		{
+			dependencies: [
+				"607BF12BC89B3CD5"
+			]
+			icon: {
+				count: 1
+				id: "minecraft:gravel"
+			}
+			id: "57C6B73DEFBCA94B"
+			rewards: [
+				{
+					count: 1
+					id: "5514ABF658CB5E87"
+					item: {
+						count: 1
+						id: "create:millstone"
+					}
+					type: "item"
+				}
+				{
+					id: "3A004D7078F8F925"
+					type: "xp"
+					xp: 150
+				}
+			]
+			tasks: [
+				{
+					advancement: "create:millstone"
+					criterion: ""
+					id: "0BEE8CF12B9A4101"
+					type: "advancement"
+				}
+				{
+					count: 64L
+					id: "1A74FBBC59E12DD4"
+					item: {
+						count: 1
+						id: "minecraft:iron_nugget"
+					}
+					type: "item"
+				}
+			]
+			x: 6.0d
+			y: -1.5d
+		}
+		{
+			dependencies: [
+				"57C6B73DEFBCA94B"
+			]
+			icon: {
+				count: 1
+				id: "create:andesite_alloy"
+			}
+			id: "149D0EDC5A74A7EE"
+			rewards: [
+				{
+					count: 2
+					id: "18A8D7BC3F23141B"
+					item: {
+						count: 1
+						id: "create:basin"
+					}
+					type: "item"
+				}
+				{
+					id: "7D3B0C4211F52EF7"
+					type: "xp"
+					xp: 300
+				}
+			]
+			tasks: [
+				{
+					advancement: "create:mechanical_mixer"
+					criterion: ""
+					id: "46181913323F9284"
+					type: "advancement"
+				}
+				{
+					count: 256L
+					id: "6F41D3AD0D8FF301"
+					item: {
+						count: 1
+						id: "create:andesite_alloy"
+					}
+					type: "item"
+				}
+			]
+			x: 8.0d
+			y: -1.5d
+		}
+		{
+			dependencies: [
+				"57931187D38BD0EB"
+			]
+			icon: {
+				count: 1
+				id: "create:mechanical_harvester"
+			}
+			id: "4C30E09760C331F4"
+			rewards: [
+				{
+					count: 1
+					id: "33D174EDBDE703CA"
+					item: {
+						count: 1
+						id: "create:super_glue"
+					}
+					type: "item"
+				}
+				{
+					id: "093398429F0F854D"
+					type: "xp"
+					xp: 150
+				}
+			]
+			tasks: [
+				{
+					advancement: "create:contraption_actors"
+					criterion: ""
+					id: "2B3AF1D34039CC66"
+					type: "advancement"
+				}
+			]
+			x: 4.0d
+			y: 1.5d
+		}
+		{
+			dependencies: [
+				"4C30E09760C331F4"
+			]
+			icon: {
+				count: 1
+				id: "create:mechanical_saw"
+			}
+			id: "7553EC414162FD94"
+			rewards: [
+				{
+					count: 1
+					id: "2F4B03399340C667"
+					item: {
+						count: 1
+						id: "create:mechanical_saw"
+					}
+					type: "item"
+				}
+				{
+					id: "5941AADFA7EFBF45"
+					type: "xp"
+					xp: 100
+				}
+			]
+			tasks: [
+				{
+					advancement: "create:saw_processing"
+					criterion: ""
+					id: "7C7F25886DE0E22B"
+					type: "advancement"
+				}
+			]
+			x: 6.0d
+			y: 1.5d
+		}
+		{
+			dependencies: [
+				"7553EC414162FD94"
+			]
+			icon: {
+				count: 1
+				id: "create:mechanical_press"
+			}
+			id: "505F9C3B449735DE"
+			rewards: [
+				{
+					id: "24113310C7F1E840"
+					type: "xp"
+					xp: 100
+				}
+			]
+			tasks: [
+				{
+					advancement: "create:compacting"
+					criterion: ""
+					id: "5E5C7557978EBD74"
+					type: "advancement"
+				}
+			]
+			x: 8.0d
+			y: 1.5d
+		}
+		{
+			dependencies: [
+				"149D0EDC5A74A7EE"
+				"505F9C3B449735DE"
+			]
+			icon: {
+				count: 1
+				id: "create:empty_blaze_burner"
+			}
+			id: "75BA577BEAFE0C0A"
+			rewards: [
+				{
+					id: "4D388480CEE7DF0A"
+					type: "xp"
+					xp: 200
+				}
+			]
+			shape: "gear"
+			size: 1.5d
+			tasks: [
+				{
+					count: 1L
+					id: "711F7FD58DBAFEA4"
+					item: {
+						count: 1
+						id: "create:empty_blaze_burner"
+					}
+					type: "item"
+				}
+			]
+			x: 10.0d
+			y: 0.0d
+		}
+	]
+}

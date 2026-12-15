@@ -1,0 +1,251 @@
+# Workshop I: The Andesite Age. The progression track through Create (plan: Workshop questline plan doc).
+# Most tasks are real Create advancements, so they complete themselves (and count anything already done).
+# Bulk item tasks only need the items in someone's inventory at once; nothing is taken.
+# Ends with an Empty Blaze Burner, which needs netherrack, leading into Workshop II (the Nether).
+
+[chapter]
+id = "workshop_andesite_age"
+title = "Workshop I: The Andesite Age"
+subtitle = ["A primer for apprentices of the old craft."]
+icon = "create:andesite_casing"
+order = 10
+hide_until_deps_complete = true
+
+[[quest]]
+id = "ws1_the_primer"
+title = "The Maker's Primer"
+subtitle = "Lesson one: casings"
+icon = "create:andesite_casing"
+x = 0.0
+y = 0.0
+shape = "gear"
+size = 1.5
+deps = ["band_together"]
+desc = '''
+Tucked behind the letter is a thin booklet, &oA Primer for Apprentices of the Old Craft&r. The author's name has been scratched out. The margins are full of notes in a dry, impatient hand.
+
+&o"Lesson one. A machine without a casing is a pile of parts with ambitions. Rub andesite alloy into a stripped log."
+
+&eHow the Workshop works:&r these chapters follow Create the way it actually unfolds, one tier at a time. Most quests tick themselves off when Create's own advancements fire, so anything you've already built counts.
+
+Quests that ask for a big pile of items only need them in someone's inventory at once. Nothing is taken. The piles are big on purpose: they're much easier with a machine than by hand.
+
+&6The next story chapter waits until you finish Workshop II.&r
+'''
+[[quest.task]]
+advancement = "create:andesite_casing"
+title = "Make an Andesite Casing"
+[[quest.reward]]
+xp = 100
+
+[[quest]]
+id = "ws1_kelp_drive"
+title = "Kelp Drive"
+subtitle = "Belts are made of seaweed"
+icon = "create:belt_connector"
+x = 2.0
+y = -1.5
+deps = ["ws1_the_primer"]
+desc = '''
+A Mechanical Belt is six dried kelp. A real workshop runs on dozens of belts and funnels, and funnels use dried kelp too.
+
+So before anything else, build a kelp farm: kelp growing in a column of water, cut by a mechanical saw or a deployer, carried to a smoker or a fan blowing through fire. Then connect two shafts with a belt.
+
+&o"Lesson two. Never trust a belt you didn't grow yourself."
+'''
+[[quest.task]]
+advancement = "create:belt"
+title = "Connect two shafts with a belt"
+[[quest.task]]
+item = "minecraft:dried_kelp_block"
+count = 32
+title = "32 Dried Kelp Blocks"
+[[quest.reward]]
+item = "create:belt_connector"
+count = 8
+[[quest.reward]]
+xp = 100
+
+[[quest]]
+id = "ws1_a_mild_breeze"
+title = "A Mild Breeze"
+subtitle = "Power that doesn't need a river"
+icon = "create:white_sail"
+x = 2.0
+y = 1.5
+deps = ["ws1_the_primer"]
+desc = '''
+Water wheels only work where water flows. A windmill works anywhere: a Windmill Bearing, sails glued to it, and a right-click to assemble. More sails, more power.
+
+Windmill Sails are made with wool. The sheep near your mill seem to watch it turn.
+
+&o"Lesson three. Wind is free. Sails are not."
+'''
+[[quest.task]]
+advancement = "create:windmill"
+title = "Assemble a windmill"
+[[quest.reward]]
+item = "create:white_sail"
+count = 8
+[[quest.reward]]
+xp = 100
+
+[[quest]]
+id = "ws1_processing_by_particle"
+title = "Processing by Particle"
+subtitle = "A fan does the work of four furnaces"
+icon = "create:encased_fan"
+x = 4.0
+y = -1.5
+deps = ["ws1_kelp_drive"]
+desc = '''
+An Encased Fan blowing through something processes every item that passes through its air:
+
+&b Water&r washes items (gravel, sand, crushed ore).
+&6 Lava&r smelts them.
+&c Fire&r smokes them, like a smoker.
+&3 Soul fire&r haunts them.
+
+Point one across a belt and everything on the belt gets processed as it rides by.
+'''
+[[quest.task]]
+advancement = "create:fan_processing"
+title = "Process something with a fan"
+[[quest.reward]]
+item = "create:encased_fan"
+count = 2
+[[quest.reward]]
+xp = 100
+
+[[quest]]
+id = "ws1_the_gravel_line"
+title = "The Gravel Line"
+subtitle = "Iron from cobblestone"
+icon = "minecraft:gravel"
+x = 6.0
+y = -1.5
+deps = ["ws1_processing_by_particle"]
+desc = '''
+A Millstone grinds cobblestone into gravel. A fan through water washes gravel, and each piece has a 1 in 8 chance of dropping an iron nugget (and a 1 in 4 chance of flint).
+
+Put a cobblestone generator, a millstone and a washing fan in a row and you have iron that never runs out. It's slow, so build it early and let it run.
+
+&o"Lesson four. Patience is a machine that runs while you sleep."
+'''
+[[quest.task]]
+advancement = "create:millstone"
+title = "Grind something in a Millstone"
+[[quest.task]]
+item = "minecraft:iron_nugget"
+count = 64
+title = "64 Iron Nuggets"
+[[quest.reward]]
+item = "create:millstone"
+[[quest.reward]]
+xp = 150
+
+[[quest]]
+id = "ws1_the_alloy_line"
+title = "The Alloy Line"
+subtitle = "Create's most important resource, by machine"
+icon = "create:andesite_alloy"
+x = 8.0
+y = -1.5
+deps = ["ws1_the_gravel_line"]
+desc = '''
+A Mechanical Mixer over a Basin mixes andesite and iron nuggets into andesite alloy, the same as the crafting recipe, but without you.
+
+Feed the basin from your gravel line and a supply of andesite, pull the alloy out with a funnel, and you'll never hand-craft alloy again. You'll want hundreds of it before trains.
+'''
+[[quest.task]]
+advancement = "create:mechanical_mixer"
+title = "Mix something in a Mechanical Mixer"
+[[quest.task]]
+item = "create:andesite_alloy"
+count = 256
+title = "256 Andesite Alloy"
+[[quest.reward]]
+item = "create:basin"
+count = 2
+[[quest.reward]]
+xp = 300
+
+[[quest]]
+id = "ws1_moving_with_purpose"
+title = "Moving with Purpose"
+subtitle = "Machines that walk the field for you"
+icon = "create:mechanical_harvester"
+x = 4.0
+y = 1.5
+deps = ["ws1_a_mild_breeze"]
+desc = '''
+Glue Mechanical Harvesters, Ploughs, Saws or Drills onto something that moves (a Mechanical Bearing, a Piston, a Gantry, a cart) and they work as they go.
+
+Two classics: a row of harvesters swept back and forth over a wheat field, and a saw on a bearing that fells a whole tree farm. Pick one, or build both.
+'''
+[[quest.task]]
+advancement = "create:contraption_actors"
+title = "A contraption with drills, saws or harvesters"
+[[quest.reward]]
+item = "create:super_glue"
+[[quest.reward]]
+xp = 150
+
+[[quest]]
+id = "ws1_the_lumber_mill"
+title = "The Lumber Mill"
+subtitle = "Logs in, planks out"
+icon = "create:mechanical_saw"
+x = 6.0
+y = 1.5
+deps = ["ws1_moving_with_purpose"]
+desc = '''
+A Mechanical Saw facing up cuts whatever rides past it on a belt: logs into stripped logs, stripped logs into planks. Every casing needs a stripped log, so a saw line pays for itself quickly.
+'''
+[[quest.task]]
+advancement = "create:saw_processing"
+title = "Cut something with an upright saw"
+[[quest.reward]]
+item = "create:mechanical_saw"
+[[quest.reward]]
+xp = 100
+
+[[quest]]
+id = "ws1_compactification"
+title = "Compactification"
+subtitle = "Press and basin"
+icon = "create:mechanical_press"
+x = 8.0
+y = 1.5
+deps = ["ws1_the_lumber_mill"]
+desc = '''
+A Mechanical Press over a Basin squeezes many items into fewer: nine nuggets into an ingot, ingots into blocks, and later, things far stranger.
+'''
+[[quest.task]]
+advancement = "create:compacting"
+title = "Compact something in a Basin"
+[[quest.reward]]
+xp = 100
+
+[[quest]]
+id = "ws1_a_fire_with_no_one_home"
+title = "A Fire with No One Home"
+subtitle = "Get ready for the Nether"
+icon = "create:empty_blaze_burner"
+x = 10.0
+y = 0.0
+shape = "gear"
+size = 1.5
+deps = ["ws1_the_alloy_line", "ws1_compactification"]
+desc = '''
+The last page of the first lesson shows a cage of iron sheets around a lump of netherrack, with a little flame doodled inside.
+
+&o"Lesson five. Andesite will only take you so far. Brass needs heat, and heat needs a blaze. Go and fetch one. Bring a spare cage. Bring several."
+
+An &6Empty Blaze Burner&r is four iron sheets around a block of netherrack. You'll need to step into the Nether for the netherrack, so this is where Workshop II begins.
+'''
+[[quest.task]]
+item = "create:empty_blaze_burner"
+title = "An Empty Blaze Burner"
+[[quest.reward]]
+xp = 200
