@@ -136,7 +136,28 @@ public final class DungeonScript {
                     FallingBlockEntity fall = FallingBlockEntity.fall(rift, pos, state);
                     fall.setHurtsEntities(1.0F, 6); // a boulder bruises a player who stands under it; it never kills outright
                     fall.dropItem = false;
-                    inc.live.falling.add(fall.getUUID());
+                    inc.live.falling.put(fall.getUUID(), new DungeonState.Dropped(state, pos));
+                }
+            }
+            case "take" -> {
+                if (a.positions().size() < 2 || a.item().isEmpty()) return;
+                net.minecraft.world.item.Item item = BuiltInRegistries.ITEM.get(a.item().get());
+                net.minecraft.world.phys.AABB box = new net.minecraft.world.phys.AABB(
+                        net.minecraft.world.phys.Vec3.atLowerCornerOf(inc.dungeonOrigin.offset(a.positions().get(0))),
+                        net.minecraft.world.phys.Vec3.atLowerCornerOf(inc.dungeonOrigin.offset(a.positions().get(1)).offset(1, 1, 1)));
+                for (ItemEntity loose : rift.getEntitiesOfClass(ItemEntity.class, box, e -> e.isAlive() && e.getItem().is(item))) {
+                    loose.getItem().shrink(1);
+                    if (loose.getItem().isEmpty()) loose.discard();
+                    return;
+                }
+                for (ServerPlayer p : rift.getEntitiesOfClass(ServerPlayer.class, box)) {
+                    var inv = p.getInventory();
+                    for (int slot = 0; slot < inv.getContainerSize(); slot++) {
+                        if (inv.getItem(slot).is(item)) {
+                            inv.removeItem(slot, 1);
+                            return;
+                        }
+                    }
                 }
             }
             case "spawn" -> DungeonRuntime.spawnExtra(server, rift, inc, a.encounter().orElse(null), a.mobs());

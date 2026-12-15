@@ -145,6 +145,13 @@ public final class PuzzleMechanicsGameTests {
                 })
                 .thenWaitUntil(() -> helper.assertTrue(rift(helper).getBlockState(at(inc, 3, 3, 9)).is(Blocks.GLOWSTONE), "tithe gate did not fire"))
                 .thenExecute(() -> {
+                    BlockPos lo = at(inc, 2, 1, 6);
+                    int gold = rift(helper).getEntitiesOfClass(ItemEntity.class, new net.minecraft.world.phys.AABB(lo.getX(), lo.getY(), lo.getZ(),
+                            lo.getX() + 3, lo.getY() + 1, lo.getZ() + 3), e -> e.getItem().is(Items.GOLD_INGOT))
+                            .stream().mapToInt(e -> e.getItem().getCount()).sum();
+                    helper.assertTrue(gold == 2, "the take action should leave 2 of the 3 ingots, found " + gold);
+                })
+                .thenExecute(() -> {
                     ServerLevel rift = rift(helper);
                     ServerPlayer p = player.get();
                     DungeonScript.onStrike(rift, at(inc, 12, 2, 6), p, 1);
@@ -200,6 +207,28 @@ public final class PuzzleMechanicsGameTests {
                     b.teleportTo(pit.getX() + 0.5, pit.getY(), pit.getZ() + 0.5);
                 })
                 .thenWaitUntil(() -> helper.assertTrue(inc.clearedEncounters.contains("crusher"), "second hit did not finish the boss"))
+                .thenExecute(() -> close(helper, inc, player.get()))
+                .thenSucceed();
+    }
+
+    /** A dropped block that hits nothing shatters where it lands, so a boulder that hangs again leaves no twin behind. */
+    @GameTest(template = PLATFORM, timeoutTicks = 600)
+    public static void missedDropLeavesNoBlock(GameTestHelper helper) {
+        Incursion inc = start(helper);
+        AtomicReference<ServerPlayer> player = new AtomicReference<>();
+        open(helper, inc, player)
+                .thenExecute(() -> {
+                    helper.assertTrue(rift(helper).getBlockState(at(inc, 7, 3, 9)).is(Blocks.MOSSY_COBBLESTONE), "boulder not hung");
+                    setLever(rift(helper), at(inc, 6, 1, 10), true);
+                })
+                .thenWaitUntil(() -> helper.assertTrue(rift(helper).getBlockState(at(inc, 7, 3, 9)).isAir(), "block did not drop"))
+                .thenIdle(40)
+                .thenExecute(() -> {
+                    ServerLevel rift = rift(helper);
+                    helper.assertTrue(rift.getBlockState(at(inc, 7, 1, 9)).isAir(),
+                            "the dropped block stayed where it landed: " + rift.getBlockState(at(inc, 7, 1, 9)));
+                    helper.assertTrue(rift.getBlockState(at(inc, 7, 0, 9)).is(Blocks.STONE), "the floor under it was removed");
+                })
                 .thenExecute(() -> close(helper, inc, player.get()))
                 .thenSucceed();
     }

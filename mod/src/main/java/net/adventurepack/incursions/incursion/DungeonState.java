@@ -34,8 +34,22 @@ final class DungeonState {
     /** Game time of a boss's last hit, so one boulder of many blocks counts once. */
     final Map<String, Long> lastHitAt = new HashMap<>();
     final Map<String, Integer> perchPoint = new HashMap<>();
-    /** Falling blocks dropped by actions, so a boss with "crush" can be hit by them. */
-    final Set<UUID> falling = new HashSet<>();
+    /**
+     * Falling blocks dropped by actions, so a boss with "crush" can be hit by them, and so a block that
+     * misses shatters where it lands instead of piling up (a boulder that hangs again would leave a twin).
+     */
+    final Map<UUID, Dropped> falling = new HashMap<>();
+
+    /** A dropped block: what it is and the last cell it was seen in. */
+    static final class Dropped {
+        final net.minecraft.world.level.block.state.BlockState state;
+        BlockPos last;
+
+        Dropped(net.minecraft.world.level.block.state.BlockState state, BlockPos last) {
+            this.state = state;
+            this.last = last;
+        }
+    }
     /** Last time a shielded boss made its "clang", so it doesn't spam. */
     long shieldSoundAt;
 

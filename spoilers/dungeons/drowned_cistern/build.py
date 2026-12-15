@@ -195,6 +195,8 @@ def build(kit):
                     d.set((x, y, z), BASE if y < F else BORDER)
                 elif y == F - 5:
                     d.set((x, y, z), "minecraft:sea_lantern" if (x - CX) % 5 == 0 and (z - cz0) % 5 == 2 else BED)
+                    if (x, y - 1, z) not in tunnel:
+                        d.set((x, y - 1, z), BASE)   # under the bed: its sand and gravel would fall out of the floor
                 else:
                     d.set((x, y, z), WATER)
     # Three islands (the old sluice wheels, long seized) and stepping stones out to them from both towpaths.
