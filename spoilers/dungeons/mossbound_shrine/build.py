@@ -198,6 +198,7 @@ def build(kit):
     d.clear((nx0, S + 6, LZ - 1), (nx0, S + 8, LZ + 1))
     for z in range(LZ - 1, LZ + 2):
         d.set((nx0 + 1, S + 5, z), bs("minecraft:mossy_stone_brick_slab", type="top"))   # the loft's lip
+    d.set((nx0 + 1, S + 5, LZ), "minecraft:mossy_stone_bricks")   # the vine needs a full block to hang from
     for y in range(S, S + 5):
         d.set((nx0 + 1, y, LZ), "minecraft:cave_vines_plant[berries=" + ("true" if y % 2 else "false") + "]")
     d.set((nx0 + 1, S, LZ), "minecraft:cave_vines[age=25,berries=true]")

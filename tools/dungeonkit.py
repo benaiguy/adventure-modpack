@@ -848,6 +848,20 @@ def lint(d):
         if support is not None and all(is_air(get(s)) for s in support):
             errs.append(f"{path} at {where(p)} hangs on nothing")
 
+        # Hanging plants pop off unless they hang from their own kind or a full block face (a top slab is not one).
+        hang = {"cave_vines": "cave_vines", "cave_vines_plant": "cave_vines", "weeping_vines": "weeping_vines",
+                "weeping_vines_plant": "weeping_vines"}
+        if path in hang:
+            above = get(add(p, FACE3["up"]))
+            ap = short_name(above).split(":", 1)[-1]
+            if hang.get(ap) != hang[path] and not is_opaque(above):
+                errs.append(f"{path} at {where(p)} hangs from {short_name(above)}, which can't hold it (it breaks on placement)")
+        elif path == "vine":
+            faces = [f for f in ("north", "south", "east", "west", "up") if pr.get(f) == "true"]
+            held = [f for f in faces if is_opaque(get(add(p, FACE3[f])))]
+            if faces and not held and not (short_name(get(add(p, FACE3["up"]))) == "minecraft:vine" and "up" not in faces):
+                errs.append(f"vine at {where(p)} clings to nothing on its {', '.join(faces)} side(s) (it breaks on placement)")
+
         # Chests need room above to open.
         if path in ("chest", "trapped_chest", "ender_chest") and is_opaque(get(add(p, FACE3["up"]))):
             errs.append(f"chest at {where(p)} can't open: a solid block sits on top of it")
