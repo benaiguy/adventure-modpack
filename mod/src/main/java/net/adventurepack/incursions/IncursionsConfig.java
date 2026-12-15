@@ -13,8 +13,12 @@ public final class IncursionsConfig {
     public static final ModConfigSpec.IntValue COOLDOWN_NIGHTS;
     public static final ModConfigSpec.IntValue NIGHTLY_CHANCE_STEP;
     public static final ModConfigSpec.IntValue MIN_PLAYERS;
+    public static final ModConfigSpec.IntValue RIFT_WARNING_SECONDS;
+    public static final ModConfigSpec.IntValue COUNTDOWN_SECONDS;
+    public static final ModConfigSpec.IntValue WAVE_DELAY_SECONDS;
     public static final ModConfigSpec.BooleanValue RAID_BLOCK_DAMAGE;
     public static final ModConfigSpec.BooleanValue GLOWING_RAID_MOBS;
+    public static final ModConfigSpec.IntValue HUNT_RANGE;
     public static final ModConfigSpec.IntValue WIPE_WINDOW_SECONDS;
     public static final ModConfigSpec.IntValue FAILED_RUN_WAVE_BOOST;
     public static final ModConfigSpec.IntValue CORRUPTION_MAX_BLOCKS;
@@ -35,9 +39,22 @@ public final class IncursionsConfig {
         MIN_PLAYERS = b.comment("Players that must be online for a night to count and for an automatic rift to open.")
                 .translation("incursions.configuration.minPlayers")
                 .defineInRange("minPlayers", 3, 1, 100);
+        RIFT_WARNING_SECONDS = b.comment("How long before a scheduled rift opens the \"air grows heavy\" warning goes out in chat. 0 turns it off.",
+                        "Counted in game time, so sleeping or /time set skips it like any other part of the night.")
+                .translation("incursions.configuration.riftWarningSeconds")
+                .defineInRange("riftWarningSeconds", 120, 0, 600);
         b.pop();
 
         b.push("raids");
+        COUNTDOWN_SECONDS = b.comment("Countdown, in seconds, between a rift appearing and its first wave (the portal stays dark meanwhile).",
+                        "-1 uses each raid's own warning_seconds (90 for the current raids). 0 starts the raid at once.")
+                .translation("incursions.configuration.countdownSeconds")
+                .defineInRange("countdownSeconds", -1, -1, 3600);
+        WAVE_DELAY_SECONDS = b.comment("Pause, in seconds, after a wave is wiped out before the next one spawns.",
+                        "-1 uses each wave's own delay_seconds from the raid file. The first wave's short delay after the",
+                        "portal lights always comes from the raid file; use countdownSeconds for the wait before that.")
+                .translation("incursions.configuration.waveDelaySeconds")
+                .defineInRange("waveDelaySeconds", -1, -1, 3600);
         RAID_BLOCK_DAMAGE = b.comment("Raid mobs can break blocks (creeper blasts, breaching mobs). Blocks in Sable contraptions",
                         "(airships and other physics builds) are always protected.")
                 .translation("incursions.configuration.raidBlockDamage")
@@ -45,6 +62,10 @@ public final class IncursionsConfig {
         GLOWING_RAID_MOBS = b.comment("Raid mobs glow (outlined through walls) so they're easy to find. Dungeon guardians never glow.")
                 .translation("incursions.configuration.glowingRaidMobs")
                 .define("glowingRaidMobs", true);
+        HUNT_RANGE = b.comment("Raid mobs always know where players are within this many blocks: they lock on to the nearest",
+                        "player in survival or adventure, see them or not, and keep chasing. Higher costs more pathfinding.")
+                .translation("incursions.configuration.huntRange")
+                .defineInRange("huntRange", 128, 16, 256);
         b.pop();
 
         b.push("dungeons");
@@ -91,6 +112,20 @@ public final class IncursionsConfig {
         return SPEC.isLoaded() ? RAID_BLOCK_DAMAGE.getAsBoolean() : RAID_BLOCK_DAMAGE.getDefault();
     }
 
+    public static int riftWarningSeconds() {
+        return SPEC.isLoaded() ? RIFT_WARNING_SECONDS.getAsInt() : RIFT_WARNING_SECONDS.getDefault();
+    }
+
+    /** The countdown override in seconds, or -1 to use the raid's own. */
+    public static int countdownSeconds() {
+        return SPEC.isLoaded() ? COUNTDOWN_SECONDS.getAsInt() : COUNTDOWN_SECONDS.getDefault();
+    }
+
+    /** The between-waves override in seconds, or -1 to use each wave's own. */
+    public static int waveDelaySeconds() {
+        return SPEC.isLoaded() ? WAVE_DELAY_SECONDS.getAsInt() : WAVE_DELAY_SECONDS.getDefault();
+    }
+
     public static int wipeWindowTicks() {
         return 20 * (SPEC.isLoaded() ? WIPE_WINDOW_SECONDS.getAsInt() : WIPE_WINDOW_SECONDS.getDefault());
     }
@@ -124,6 +159,10 @@ public final class IncursionsConfig {
         value.set(v);
         SPEC.save();
         return true;
+    }
+
+    public static int huntRange() {
+        return SPEC.isLoaded() ? HUNT_RANGE.getAsInt() : HUNT_RANGE.getDefault();
     }
 
     public static boolean glowingRaidMobs() {

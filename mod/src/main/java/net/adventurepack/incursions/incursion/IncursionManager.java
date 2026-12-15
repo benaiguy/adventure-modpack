@@ -335,7 +335,7 @@ public final class IncursionManager {
         broadcast(level.getServer(), Component.literal("A rift is tearing open near " + origin.getX() + ", " + origin.getY() + ", " + origin.getZ() + ".")
                 .withStyle(ChatFormatting.LIGHT_PURPLE));
         IncursionEvent.post(new IncursionEvent.Started(level.getServer(), inc));
-        if (def.warningSeconds() == 0) {
+        if (countdownSeconds(def) == 0) {
             startRaid(level, inc, def);
         }
         return inc;
@@ -371,7 +371,7 @@ public final class IncursionManager {
         switch (inc.phase) {
             case WARNING -> {
                 if (def == null) return; // content missing (bad reload?): pause rather than lose state
-                int total = Math.max(1, def.warningSeconds() * 20);
+                int total = Math.max(1, countdownSeconds(def) * 20);
                 int left = Math.max(0, total - inc.phaseTicks);
                 syncBar(level, inc, Component.literal(def.name() + ": rift opening in " + (left + 19) / 20 + "s"),
                         1.0F - (float) inc.phaseTicks / total, BossEvent.BossBarColor.PURPLE);
@@ -408,7 +408,7 @@ public final class IncursionManager {
                         title(p, Component.literal("The rift surges again").withStyle(ChatFormatting.DARK_PURPLE),
                                 Component.literal(def.name()).withStyle(ChatFormatting.LIGHT_PURPLE));
                     }
-                    if (def.warningSeconds() == 0) startRaid(level, inc, def);
+                    if (countdownSeconds(def) == 0) startRaid(level, inc, def);
                 }
             }
             case DUNGEON_OPEN -> {
@@ -436,6 +436,18 @@ public final class IncursionManager {
             case CLOSED -> {
             }
         }
+    }
+
+    /** Seconds from a rift appearing to its raid starting: the config override, or the raid's own. */
+    public static int countdownSeconds(RaidDefinition def) {
+        int override = IncursionsConfig.countdownSeconds();
+        return override >= 0 ? override : def.warningSeconds();
+    }
+
+    /** Seconds before wave {@code index} spawns. The config override covers every wave after the first. */
+    public static int waveDelaySeconds(RaidDefinition def, int index) {
+        int override = IncursionsConfig.waveDelaySeconds();
+        return index > 0 && override >= 0 ? override : def.waves().get(index).delaySeconds();
     }
 
     private static void startRaid(ServerLevel level, Incursion inc, RaidDefinition def) {
@@ -487,7 +499,7 @@ public final class IncursionManager {
                     win(level, inc, def);
                     return;
                 }
-                inc.waveDelay = Math.max(1, def.waves().get(inc.waveIndex).delaySeconds() * 20);
+                inc.waveDelay = Math.max(1, waveDelaySeconds(def, inc.waveIndex) * 20);
                 Component msg = Component.literal("Wave cleared. The rift stirs...").withStyle(ChatFormatting.GOLD);
                 for (ServerPlayer p : playersNear(level, inc.origin)) {
                     p.connection.send(new ClientboundSetActionBarTextPacket(msg));
@@ -1085,7 +1097,7 @@ public final class IncursionManager {
                 + inc.origin.getZ() + " is opening again.").withStyle(ChatFormatting.LIGHT_PURPLE));
         Incursions.LOGGER.info("Incursions: #{} {} reopening at {} (surge {})", inc.id, inc.raidId, inc.origin, inc.surge);
         IncursionEvent.post(new IncursionEvent.Started(level.getServer(), inc));
-        if (def.warningSeconds() == 0) startRaid(level, inc, def);
+        if (countdownSeconds(def) == 0) startRaid(level, inc, def);
     }
 
     /** Natural ground corruption may take over: soil, sand, gravel and plain stone. */

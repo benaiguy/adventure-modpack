@@ -17,7 +17,7 @@ import net.minecraft.util.RandomSource;
  * <p>Rifts open at night only. A night <em>counts</em> once enough players are online during it and no
  * rift is active. After a rift starts, the next {@code cooldownNights} counted nights are safe; each
  * counted night after that rolls a chance that grows by {@code chanceStep} percent per night until a
- * rift is rolled. A rolled rift opens at a random time that night, with a chat hint 2 minutes before.
+ * rift is rolled. A rolled rift opens at a random time that night, with a chat hint shortly before (2 minutes by default).
  * If the group leaves first, it stays pending and opens on the next counted night instead.
  */
 public final class IncursionSchedule {
@@ -29,13 +29,18 @@ public final class IncursionSchedule {
     /** Rolled rifts open between these times of day (hostile mobs spawn from about 13000). */
     public static final int FIRE_EARLIEST = 13000;
     public static final int FIRE_LATEST = 18000;
-    /** A vague chat hint goes out this long before a rolled rift. */
+    /** By default a vague chat hint goes out this long before a rolled rift (config riftWarningSeconds). */
     public static final int HINT_TICKS = 2 * 1200;
     /** A rift rolled late in the night still gives everyone at least this long. */
     public static final int MIN_NOTICE = 600;
 
     /** Config values the schedule needs. */
-    public record Rules(int minPlayers, int cooldownNights, int chanceStep) {}
+    /** {@code hintTicks}: how long before the rift the chat hint goes out; 0 for no hint. */
+    public record Rules(int minPlayers, int cooldownNights, int chanceStep, int hintTicks) {
+        public Rules(int minPlayers, int cooldownNights, int chanceStep) {
+            this(minPlayers, cooldownNights, chanceStep, HINT_TICKS);
+        }
+    }
 
     /** Off on a fresh world: the story (or Ben) turns it on with {@code /incursion schedule on}. */
     public boolean enabled = false;
@@ -146,7 +151,7 @@ public final class IncursionSchedule {
         if (!pending) return Step.WAITING;
         if (pendingDay != today) pickTime(today, now, random); // carried over from an earlier night
         if (now >= pendingTime) return Step.DUE;
-        if (!hinted && pendingTime - now <= HINT_TICKS) {
+        if (!hinted && rules.hintTicks() > 0 && pendingTime - now <= rules.hintTicks()) {
             hinted = true;
             return result == null ? Step.HINT : result;
         }

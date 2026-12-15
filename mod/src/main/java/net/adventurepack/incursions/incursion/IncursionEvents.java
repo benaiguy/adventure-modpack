@@ -13,6 +13,7 @@ public final class IncursionEvents {
         bus.addListener((ServerTickEvent.Post e) -> IncursionManager.tick(e.getServer()));
         IncursionScheduler.register(bus);
         HostQuirks.register(bus);
+        HostAggro.register(bus);
         DungeonPots.register(bus);
         BossScripts.register(bus);
         bus.addListener((PlayerEvent.PlayerRespawnEvent e) -> {
