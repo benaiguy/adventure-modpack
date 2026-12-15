@@ -4,11 +4,25 @@ A Maker workshop-fortress, a shard of Vael. Tobin Hale, its gearwright, kept the
 and built an automaton, the Iron Warden, to guard it. The Sundered Host has taken the Hold as a muster
 hall for its vanguard and twisted the seal-core into a Rift Heart; the Hollow's taint woke the Warden.
 
-Route: Entry Hall -> Muster Hall (fight, locks shut) -> Gear Court (hub) with three wings:
-  west  Tobin's Study: lever riddle (clue in the Gear Court) -> bow + arrows
-  east  Target Range: shoot three targets to light three bulbs -> bridge -> Rift Key + ambush
-  south-east  Dark corridor (spider jump scare) -> Gear Pit parkour -> lever (bridge for everyone) -> Rift Key
-  north Warden's Gate (two Rift Locks) -> Engine Hall: the Iron Warden (boss) -> the heart.
+Size S. Route: Entry Hall -> Muster Hall (fight, locks shut) -> Gear Court (hub) with three wings:
+  east  Counterweight Yard: the drawbridge over the chasm stands on end; its counterweight cage (a pit by
+        the edge) is empty. Anything alive and not a player in the cage brings it down: lure a husk out of
+        the old kennel (a fresh one wanders in whenever the near side is empty) and let it fall in, or knock
+        it in -> bridge -> Rift Key + ambush.
+  south-east  Dark corridor (spider jump scare) -> the Gear Pit: down the ladder into the spiders' nest,
+        two breakable spawners, and Tobin's stolen toolbox with a cogwheel in it. The old pillar route
+        across the pit (optional) reaches Tobin's catwalk (a secret).
+  west  Tobin's Study: the winch that lifts the bars over the alcove is missing one small cog (the gear train
+        on the wall has a bare axle). Use the axle while carrying a cogwheel (or toss one in front of it):
+        the cog goes on, the bars wind up -> Rift Key + bow + arrows.
+  north Warden's Gate (two Rift Locks) -> Engine Hall: the Iron Warden (Ferrous Wroughtnaut, hit it from
+        behind). At half health the Great Engine runs hot: the slag gantry over the hall loads (warning
+        clank) and drops copper slag in two staggered lines every 10 s or so; it hits the Warden too.
+Secrets: the shrine cog in the Entry Hall (strike it: the panel behind slides open); Tobin's catwalk.
+Hints: Tobin's journal (give the cog a turn), the Gear Court journal (something carries off small parts,
+skittering under the floor), the study note (the winch skips a tooth, replace the small cog), Yard Notes
+(the counterweight's been light since the Host made off with the ballast; whatever wanders in), Pit
+Maintenance (it took my toolbox), On the Warden (strike his back; watch the gantry when the engine runs hot).
 """
 
 F = 10          # floor level of the main storey (blocks at y=F, players stand at y=F+1)
@@ -26,7 +40,9 @@ def build(kit):
         "intro_subtitle": "A Maker's workshop. The Host has moved in.",
         "completion_title": "The Hold's engine stills",
         "rewards": ["incursions:dungeon/gearwrights_hold", "incursions:dungeon/gearwrights_hold_create"],
+        "size": "S",
     })
+    LOOT = "incursions:chests/gearwrights_hold"
 
     WALL = Mix(("minecraft:tuff_bricks", 12), ("minecraft:polished_tuff", 2), ("minecraft:tuff", 1.5),
                ("minecraft:chiseled_tuff_bricks", 0.5))
@@ -126,6 +142,7 @@ def build(kit):
     # A copper runner leading to the door.
     for z in range(ez0 + 1, ez1):
         d.set((43, F, z), COPPER_OLD)
+    d.open_area((42, S, ez0 + 1), (44, S, ez1 - 3), "the copper runner from the arrival to the door")
     d.arch(42, S, ez0, 3, 4, "x", STAIR)
     d.opening((41, S, ez1), (45, S + 4, ez1), "shrine", reserve=False)   # columns frame the shrine too
     wall_pillars(ex0, ez0, ex1, ez1, S, ey1, step=6, lanterns=False)
@@ -137,8 +154,18 @@ def build(kit):
     for x in range(41, 46):
         for y in range(S, S + 4):
             d.set((x, y, ez1 - 1), "create:brass_casing" if x in (41, 45) or y == S + 3 else "create:andesite_casing")
-    d.set((43, S + 1, ez1 - 2), "create:large_cogwheel[axis=z]")
+    d.set((43, S + 2, ez1 - 2), "create:large_cogwheel[axis=z]")
     d.set((43, S + 4, ez1 - 1), "create:brass_casing")
+    # Secret: give the shrine cog a turn (strike it) and the panel under it slides away: Tobin's cubby.
+    d.room((41, F, ez1), (45, S + 3, ez1 + 2), WALL, floor=FLOOR, ceiling=CEIL)
+    for y in (S, S + 1):
+        d.set((43, y, ez1), "minecraft:air")
+    d.chest((43, S, ez1 + 1), "south", loot_table=LOOT)
+    d.set((42, S, ez1 + 1), "minecraft:candle[candles=2,lit=true]")
+    d.gate("shrine_cubby", [((43, y, ez1 - 1), "minecraft:air") for y in (S, S + 1)],
+           d.when(touched=[((43, S + 2, ez1 - 2), 10)]),
+           message="The cog clicks round a tooth. Something behind the shrine slides aside.")
+    d.secret("shrine_cubby", (43, S, ez1), (43, S + 1, ez1 + 1), message="Tobin's cubby. Even Makers keep a stash.")
     # Benches and crates.
     for z in (90, 91, 92):
         d.set((ex0 + 2, S, z), bs("minecraft:spruce_stairs", facing="west"))
@@ -151,7 +178,7 @@ def build(kit):
     d.hanging_sign((43, ey1 - 1, ez1 - 2), ["GEARWRIGHT'S", "HOLD", "T. Hale, Maker", "Wipe your boots"], rotation=8)
     d.lectern((41, S, 93), "east", "Tobin's Journal", [
         "Day 412.\n\nThe Hollow took the east wing last night. I sealed the doors behind me.\n\n"
-        "The seal-core still holds. While it holds, the Hold stands.",
+        "The seal-core still holds. While it holds, the Hold stands.\n\nGave the shrine cog a turn for luck.",
         "If you are reading this, I am gone, and you came in through a rift.\n\n"
         "The Warden will not know you. Bring a bow. Bring friends.\n\n- T. Hale, Maker",
     ])
@@ -200,6 +227,24 @@ def build(kit):
     d.hanging_sign((mx1 - 1, S + 2, 84), ["STANDING ORDERS", "1. No shears.", "2. No wool. EVER.", "3. Grass: 2/day."], wood="crimson", facing="south")
     d.pots([(mx0 + 1, S, 63), (mx0 + 2, S, 63), (mx0 + 1, S, 64), (mx1 - 1, S, 63), (mx1 - 1, S, 64), (mx1 - 2, S, 63)])
     d.pots([(37, S, 66), (37, S, 78), (49, S, 74)])
+    d.open_area((41, S, mz0 + 1), (45, S, mz1 - 1), "the muster aisle")
+    # Bunks (hay and planks: never wool, by order of the Crown), grass rations in troughs, weapon racks.
+    for x in (39, 47):
+        for z in (65, 69, 78, 82):
+            d.set((x, S, z), "minecraft:hay_block")
+            d.set((x, S + 1, z), bs("minecraft:spruce_slab", type="bottom"))
+            d.set((x, S, z + 1), bs("minecraft:spruce_slab", type="bottom"))
+    for x in (39, 47):
+        for z in (73, 75):
+            d.set((x, S, z), "minecraft:grass_block")
+            d.set((x, S + 1, z), "minecraft:short_grass")
+        d.set((x, S, 74), "minecraft:water_cauldron[level=2]")
+    for z in (67, 80):
+        for x in (33, 53):
+            d.set((x, S, z), "minecraft:spruce_fence")
+            d.set((x, S + 1, z), "minecraft:lightning_rod[facing=up]")
+            d.set((x, S, z + 1), "minecraft:spruce_fence")
+            d.set((x, S + 1, z + 1), "minecraft:lightning_rod[facing=up]")
     d.scatter((mx0 + 1, S, mz0 + 1), (mx1 - 1, S, mz1 - 1), "minecraft:cobweb", 0.01)
     cobweb_corners(mx0, mz0, mx1, mz1, my1 - 1, 0.7)
     seal = doorway_cells(42, S, ez0, 44, S + 3, ez0) + doorway_cells(41, S, mz0, 45, S + 4, mz0)
@@ -280,10 +325,11 @@ def build(kit):
             if x in (hx0 + 1, hx1 - 1) or z in (hz0 + 1, hz1 - 1):
                 d.set((x, S + 6, z), bs("minecraft:polished_tuff_slab", type="top"))
     # Doorways: west (study), east (range), north (warden's gate), south-east (dark corridor).
-    # Tobin's journal by the west door: the clue for the study's lever lock.
+    # Tobin's journal by the west door.
     d.lectern((hx0 + 2, S, 41), "east", "Tobin's Journal", [
-        "I keyed the study lock to the morning.\n\nSun and sea wake first.\n\nForest and night sleep on.",
-        "The Gear Pit lamps are out, and something skitters down there.\n\nThe spare key can stay where it is.\n\n- T.H.",
+        "Something has been carrying off my small parts. Cogs, nuts, two lanterns, most of a spool of chain.\n\n"
+        "Not the Host. They only take what shines, and they leave boot prints.",
+        "Whatever it is, I hear it skittering under the floor at night.\n\nThe Gear Pit lamps are out again too.\n\n- T.H.",
     ])
     # Benches, pots, a dead Host camp in one corner.
     for x in (33, 34, 35, 53, 54, 55):
@@ -295,6 +341,23 @@ def build(kit):
     for x in (36, 52):
         banner_wall(x, S + 4, hz0 + 1, "south", "black")
     cobweb_corners(hx0, hz0, hx1, hz1, hy1 - 1, 0.8)
+    d.open_area((cx - 10, S, cz - 10), (cx + 10, S, cz + 10), "the great gear in the floor")
+    d.open_area((hx0 + 1, S, 44), (hx1 - 1, S, 48), "the way across the court, west door to east")
+    d.open_area((42, S, hz0 + 1), (46, S, hz1 - 1), "the way across the court, gate to barracks")
+    # Workbenches round the walls: Tobin's half-built machines under dust sheets of cobweb.
+    for z in (hz0 + 4, hz0 + 9, hz1 - 9, hz1 - 4):
+        for x, inward in ((hx0 + 2, 1), (hx1 - 2, -1)):
+            d.set((x, S, z), "create:andesite_casing")
+            d.set((x + inward, S, z), bs("minecraft:spruce_slab", type="top"))
+            d.set((x, S + 1, z), "create:shaft[axis=y]" if z % 2 else "minecraft:lantern")
+            if z % 2:
+                d.set((x, S + 2, z), "create:andesite_casing")
+            d.set((x, S, z + 1), "minecraft:barrel[facing=up]")
+    for x in (cx - 6, cx + 6):
+        for z in (hz0 + 2, hz1 - 2):
+            d.set((x, S, z), "create:brass_casing")
+            d.set((x, S + 1, z), "create:cogwheel[axis=y]")
+            d.set((x + 1, S, z), "minecraft:barrel[facing=up]")
 
     # ================================================================== 4. Tobin's Study (west, lever riddle)
     # Written one block north of where it stands, so the study's centre line meets the Gear Court's (z=46).
@@ -306,7 +369,7 @@ def build(kit):
             d.set((x, F, z), "minecraft:spruce_planks" if (x + z) % 7 else "minecraft:stripped_spruce_log[axis=x]")
     d.arch(hx0, S, 44, 3, 4, "z", STAIR)
     d.opening((wx0, S, 44), (wx0, S + 2, 46), "barred alcove")
-    cols = wall_pillars(wx0, wz0, wx1, wz1, S, wy1, step=5, lanterns=False)
+    cols = wall_pillars(wx0, wz0, wx1, wz1, S, wy1, step=5, lanterns=False, walls="nse")   # the west wall carries the winch
     # Bookshelves along north and south walls, between the columns.
     for x in range(wx0 + 2, wx1 - 1):
         if x in cols["n"]:
@@ -321,29 +384,61 @@ def build(kit):
     d.set((20, S + 1, 41), "minecraft:candle[candles=3,lit=true]")
     d.set((18, S, 42), bs("minecraft:spruce_stairs", facing="south"))
     d.lectern((14, S, 49), "east", "Workshop Notes", [
-        "For the range: three marks. Light every lamp and the bridge comes out.\n\n"
-        "I left a bow behind the bars. I never could aim.\n\n- T.H.",
+        "The study winch skips a tooth again. Replace the small cog before the bars jam shut for good.\n\n"
+        "Spares are in my toolbox, wherever my toolbox has got to.",
+        "Left my bow behind the bars with the spare key. I never could aim.\n\n- T.H.",
     ])
     d.set((22, S, 49), "minecraft:cauldron")
     d.set((22, S + 1, 49), "create:fluid_pipe[up=true,down=true,north=false,south=false,east=false,west=false]")
     d.set((22, S + 2, 49), "create:fluid_pipe[up=true,down=true,north=false,south=false,east=false,west=false]")
     d.set((24, S, 40), "minecraft:anvil[facing=north]")
+    d.open_area((wx0 + 1, S, 42), (wx0 + 4, S, 48), "the floor in front of the winch")
+    d.open_area((wx0 + 5, S, 44), (wx1 - 1, S, 46), "the way in from the Gear Court")
+    # Reading stacks: free-standing shelves either side of the room, a drafting corner, a parts bench.
+    for x in (12, 24):
+        for z in (38, 39, 51, 52):
+            for y in (S, S + 1):
+                d.set((x, y, z), "minecraft:bookshelf")
+        d.set((x, S + 2, 38), "minecraft:candle[candles=2,lit=true]")
+        d.set((x, S + 2, 52), "minecraft:candle[candles=2,lit=true]")
+    for x in (16, 20):
+        d.set((x, S, 50), "minecraft:cartography_table" if x == 16 else "minecraft:fletching_table")
+        d.set((x, S, 51), bs("minecraft:spruce_stairs", facing="north"))
+    d.set((18, S, 50), bs("minecraft:dark_oak_slab", type="top"))
+    d.set((18, S + 1, 50), "minecraft:candle[candles=1,lit=true]")
+    d.set((26, S, 38), "minecraft:barrel[facing=up]")
+    d.set((26, S, 52), "minecraft:barrel[facing=up]")
+    d.set((26, S + 1, 52), "create:andesite_casing")
+    d.set((22, S, 39), "minecraft:crafting_table")
+    d.set((22, S, 51), "create:depot")
+    d.set((16, S, 39), "minecraft:barrel[facing=up]")
+    d.set((20, S, 39), "minecraft:smithing_table")
     d.hanging_lantern(14, wy1, 45, chain=2)
     d.hanging_lantern(22, wy1, 45, chain=2)
     d.set((18, S, 45), "minecraft:red_carpet")
     for x in range(16, 21):
         for z in range(43, 48):
             d.set((x, S, z), "minecraft:red_carpet")
-    # The lever lock on the west wall: four levers under four colours (sun, sea, forest, night).
-    lever_x = wx0 + 1
-    colors = [("yellow", 40), ("blue", 42), ("lime", 48), ("black", 50)]
-    levers = []
-    for color, z in colors:
-        d.set((wx0, S + 2, z), f"minecraft:{color}_glazed_terracotta")
-        d.set((wx0, S + 3, z), f"minecraft:{color}_wool")
-        d.set((lever_x, S + 1, z), "minecraft:lever[face=wall,facing=east,powered=false]")
-        levers.append((lever_x, S + 1, z))
-    # Behind iron bars in the west wall: the alcove with the bow.
+    # The winch over the barred alcove: a gear train on the west wall, mirrored about the alcove, driving the
+    # winch drum above the bars. One small cog on the south side is missing: a bare axle where it should be.
+    WZ = 45                                   # the alcove's centre line
+    train = {41: "large", 42: "cog", 43: "cog", 44: "gap", 46: "cog", 47: "cog", 48: "cog", 49: "large"}
+    gap = None
+    for z, kind in train.items():
+        y = S + 2 if kind == "large" else S + 3
+        if kind == "large":
+            d.set((wx0 + 1, y, z), "create:large_cogwheel[axis=x]")
+        elif kind == "cog":
+            d.set((wx0 + 1, y, z), "create:cogwheel[axis=x]")
+        else:
+            gap = (wx0 + 1, y, z)                  # left empty; the axle's mount shows in the wall behind it
+            d.set((wx0, y, z), "create:andesite_casing")
+    d.set((wx0 + 1, S + 3, WZ), "create:cogwheel[axis=x]")             # the drum's own cog, over the bars
+    for z in (WZ - 1, WZ, WZ + 1):
+        d.set((wx0 + 1, S + 4, z), "create:shaft[axis=z]" if z != WZ else "create:andesite_casing")
+    d.set((wx0 + 1, S + 4, WZ - 2), "create:andesite_casing")
+    d.set((wx0 + 1, S + 4, WZ + 2), "create:andesite_casing")
+    # Behind iron bars in the west wall: the alcove with the Rift Key and the bow.
     for z in range(44, 47):
         for y in range(S, S + 3):
             d.set((wx0, y, z), "minecraft:iron_bars")
@@ -352,25 +447,31 @@ def build(kit):
         for y in range(S, S + 3):
             d.set((wx0, y, z), "minecraft:iron_bars[east=false,west=false,north=true,south=true]")
     d.chest((wx0 - 4, S, 45), "east", items=[
+        {"slot": 13, "id": "incursions:rift_key"},
         {"slot": 11, "id": "minecraft:bow"},
-        {"slot": 13, "id": "minecraft:arrow", "count": 32},
-        {"slot": 15, "id": "minecraft:bread", "count": 4},
+        {"slot": 15, "id": "minecraft:arrow", "count": 32},
     ])
     d.set((wx0 - 4, S, 44), "minecraft:candle[candles=1,lit=true]")
     d.set((wx0 - 4, S, 46), "minecraft:candle[candles=1,lit=true]")
+    d.set((wx0 - 4, S + 1, 45), "minecraft:air")
     d.hanging_lantern(wx0 - 3, F + 5, 45, chain=1)
-    d.gate("study_lock", [((wx0, y, z), "minecraft:air") for z in range(44, 47) for y in range(S, S + 3)],
-           {"blocks": [(levers[0], "minecraft:lever", {"powered": "true"}),
-                       (levers[1], "minecraft:lever", {"powered": "true"}),
-                       (levers[2], "minecraft:lever", {"powered": "false"}),
-                       (levers[3], "minecraft:lever", {"powered": "false"})]},
-           message="Somewhere in the walls, gears turn. The bars slide away.")
+    front = ((wx0 + 1, S, WZ - 3), (wx0 + 4, S + 3, WZ + 3))           # the floor in front of the winch
+    mount = (wx0, gap[1], gap[2])
+    has_cog = d.when(touched=[(mount, 10)], entities=[d.in_box(*front, players=True, item="create:cogwheel")])
+    tossed = d.when(entities=[d.in_box(*front, item="create:cogwheel")])
+    d.gate("winch", [(gap, "create:cogwheel[axis=x]")] + [((wx0, y, z), "minecraft:air") for z in range(44, 47) for y in range(S, S + 3)],
+           d.when(any=[has_cog, tossed]),
+           actions=[d.act_sound("minecraft:block.chain.place", pos=(wx0 + 1, S + 4, WZ), volume=2.0, pitch=0.8)],
+           message="The cog bites. The winch turns, and the bars wind up into the ceiling.")
+    d.trigger("bare_axle", d.when(touched=[(mount, 10)], not_=d.when(any=[has_cog, tossed])), [
+        d.act_sound("minecraft:block.chain.hit", pos=mount),
+    ], message="A bare axle. The train is missing a tooth here.", cooldown_ticks=100)
     d.pots([(wx1 - 2, S, wz0 + 2), (wx1 - 2, S, wz1 - 2)])
     cobweb_corners(wx0, wz0, wx1, wz1, wy1 - 1, 0.5)
     d.set_offset()
 
-    # ================================================================== 5. Target Range (east)
-    # Written two blocks north of where it stands, so its centre line (bridge, middle target) meets the
+    # ================================================================== 5. Counterweight Yard (east)
+    # Written two blocks north of where it stands, so its centre line (the drawbridge) meets the
     # Gear Court's (z=46).
     d.set_offset(dz=2)
     rx0, rz0, rx1, rz1, ry1 = 60, 34, 94, 54, F + 12
@@ -397,55 +498,101 @@ def build(kit):
     # Ladder back up on the near side.
     for y in range(F - 3, F + 1):
         d.set((chasm_x0, y, 38), "minecraft:ladder[facing=east]")
-    # Balcony railing (copper bars) along the chasm edge, gap in the middle for the bridge.
+    # Railing (copper bars) along both chasm edges, open in the middle where the drawbridge lands.
     for z in range(rz0 + 1, rz1):
         if 43 <= z <= 45 or z == 38:
             continue
         d.set((chasm_x0 - 1, S, z), "create:copper_bars[north=true,south=true,east=false,west=false]")
         d.set((chasm_x1 + 1, S, z), "create:copper_bars[north=true,south=true,east=false,west=false]")
-    # Targets with copper bulbs above them, set into the far wall.
-    targets = [(rx1, S + 3, 38), (rx1, S + 7, 44), (rx1, S + 2, 50)]
-    bulbs = []
-    for (x, y, z) in targets:
-        d.set((x, y, z), "minecraft:target")
-        d.set((x, y + 1, z), "minecraft:waxed_copper_bulb[lit=false,powered=false]")
-        d.set((x, y - 1, z), "minecraft:waxed_copper_block")
-        bulbs.append((x, y + 1, z))
-        for dz in (-1, 1):
-            d.set((x, y, z + dz), "minecraft:waxed_cut_copper")
-    # Every target must be hittable from the near balcony: three standing spots, all three targets.
-    for (x, y, z) in targets:
-        for ez in (40.5, 44.5, 48.5):
-            d.sightline((chasm_x0 - 1.5, S + 1.62, ez), (x, y, z), f"range target {x},{y},{z} seen from z={ez}")
-    d.lectern((rx0 + 2, S, 47), "east", "Range Rules", [
-        "1. Three marks.\n2. Light every lamp.\n3. The bridge comes out for those who hit.\n\n"
-        "Hit a mark twice and its lamp goes out again. Count your shots.",
-    ])
-    # The bridge appears across the chasm.
+    # The drawbridge: two leaves standing on end, one at each edge. Chains run from the near leaf's top over
+    # the ceiling to the counterweight hook, which hangs over an empty cage (a pit by the near edge).
+    leaves = []
+    for lx, height in ((chasm_x0 - 2, 9), (chasm_x1 + 2, 10)):
+        for y in range(S, S + height):
+            for z in (43, 44, 45):
+                c = (lx, y, z)
+                d.set(c, "minecraft:spruce_planks" if z == 44 else bs("minecraft:stripped_dark_oak_log", axis="y"))
+                leaves.append(c)
     bridge = []
     for x in range(chasm_x0, chasm_x1 + 1):
         bridge.append(((x, F, 43), bs("minecraft:stripped_dark_oak_log", axis="x")))
         bridge.append(((x, F, 44), "minecraft:spruce_planks"))
         bridge.append(((x, F, 45), bs("minecraft:stripped_dark_oak_log", axis="x")))
-    d.gate("range_bridge", bridge, {"blocks": [(b, "minecraft:waxed_copper_bulb", {"lit": "true"}) for b in bulbs]},
-           message="Three lights! A bridge rumbles out across the chasm.")
+    # The cage: a pit two deep, three across, against the near edge south of the bridge.
+    CZ = 50
+    cage_x = chasm_x0 - 4                     # 63: the cage's centre
+    for x in range(cage_x - 2, cage_x + 3):
+        for z in range(CZ - 2, CZ + 3):
+            for y in range(F - 3, F + 1):
+                d.set((x, y, z), BASE if y < F else BORDER)
+    for x in range(cage_x - 1, cage_x + 2):
+        for z in range(CZ - 1, CZ + 2):
+            d.set((x, F - 2, z), "minecraft:iron_block" if (x, z) == (cage_x, CZ) else "minecraft:polished_deepslate")
+            d.set((x, F - 1, z), "minecraft:air")
+            d.set((x, F, z), "minecraft:air")
+    for y in (F - 1, F):                                  # a ladder out, for players who fall in
+        d.set((cage_x - 1, y, CZ + 1), "minecraft:ladder[facing=north]")
+    for y in range(S + 2, ry1):
+        d.set((cage_x, y, CZ), "minecraft:chain[axis=y]")
+    d.set((cage_x, S + 1, CZ), "minecraft:lightning_rod[facing=down]")   # the empty hook
+    for z in range(44, CZ):
+        d.set((cage_x, ry1 - 1, z), "minecraft:chain[axis=z]")
+    for x in range(cage_x, chasm_x0 - 2):
+        d.set((x, ry1 - 1, 44), "minecraft:chain[axis=x]")
+    for y in range(S + 9, ry1):
+        d.set((chasm_x0 - 2, y, 44), "minecraft:chain[axis=y]")
+    d.open_area((cage_x - 1, S, CZ - 1), (cage_x + 1, S, CZ + 1), "the counterweight cage (a pit)")
+    near = ((rx0 + 1, F - 1, rz0 + 1), (chasm_x0 - 1, S + 3, rz1 - 1))
+    cage = ((cage_x - 1, F - 1, CZ - 1), (cage_x + 1, F, CZ + 1))
+    d.gate("drawbridge", bridge + [(c, "minecraft:air") for c in leaves], d.when(entities=[d.in_box(*cage)]),
+           actions=[d.act_flag("bridge_down"),
+                    d.act_sound("minecraft:block.chain.break", pos=(cage_x, S + 3, CZ), volume=2.0, pitch=0.6),
+                    d.act_sound("minecraft:entity.zombie.break_wooden_door", pos=(76, S, 44), volume=2.0, pitch=0.5)],
+           message="The cage sinks under the weight. The drawbridge thunders down across the chasm.")
+    # The old kennel in the north-west corner: whenever the near side has nobody in it but players, something
+    # shambles in from the dark within a few seconds.
+    kennel = (rx0 + 3, S, rz0 + 2)
+    for x in range(rx0 + 1, rx0 + 6):
+        d.set((x, S, rz0 + 1), "minecraft:hay_block" if x % 2 else "minecraft:iron_bars[east=true,west=true]")
+    d.set((rx0 + 1, S, rz0 + 3), "minecraft:bone_block[axis=y]")
+    d.set((rx0 + 5, S, rz0 + 3), "minecraft:composter[level=3]")
+    d.sign((rx0 + 3, S + 2, rz0 + 1), "south", ["KENNEL", "", "(do not feed)"], wood="spruce")
+    shambler = {"entity": "minecraft:husk", "count": 1}
+    nobody_else = d.when(not_=d.when(any=[d.when(flags=["bridge_down"]), d.when(entities=[d.in_box(*near)])]))
+    d.trigger("kennel", d.when(entities=[d.in_box(*near, players=True)], all=[nobody_else]), [
+        d.act_spawn([(kennel, shambler)]),
+        d.act_sound("minecraft:entity.husk.ambient", pos=kennel, volume=1.5),
+    ], hold_ticks=100, cooldown_ticks=60)
+    d.trigger("kennel_first", d.when(entities=[d.in_box(*near, players=True)], all=[nobody_else]), [],
+              repeat=False, hold_ticks=100, message="Something stirs in the old kennel.")
+    d.lectern((rx0 + 2, S, 47), "east", "Yard Notes", [
+        "The drawbridge counterweight has been light since the Host made off with the ballast.\n\n"
+        "Iron's iron. They melt it down for those dreadful masks.",
+        "Until I can cast a new one I've been weighting it with whatever wanders into the yard.\n\n"
+        "It doesn't have to be clever. It only has to be heavy.\n\n- T.H.",
+    ])
     # Far ledge: key chest and an ambush.
     d.chest((rx1 - 2, S, 44), "west", items=[{"slot": 13, "id": "incursions:rift_key"}])
-    d.chest((rx1 - 2, S, 40), "west", loot_table="incursions:chests/gearwrights_hold")
+    d.chest((rx1 - 2, S, 40), "west", loot_table=LOOT)
     d.set((rx1 - 2, S, 48), "minecraft:barrel[facing=up]")
     d.set((rx1 - 3, S, 48), "minecraft:hay_block")
     d.encounter("range_ambush", (chasm_x1 + 1, S, rz0 + 1), (rx1 - 1, ry1 - 1, rz1 - 1), [
         [((rx1 - 3, S, 37), {"entity": "minecraft:skeleton", "count": 1}),
          ((rx1 - 3, S, 51), {"entity": "minecraft:skeleton", "count": 1, "per_extra_player": 1})],
     ], title="Ambush!")
-    wall_pillars(rx0, rz0, rx1, rz1, S, ry1, step=7, beams=True, lanterns=False, walls="nsw")
-    for z in (41, 47):   # far wall: pillars between the targets, never in front of them
-        wall_pillar(rx1 - 1, z, S, ry1)
+    wall_pillars(rx0, rz0, rx1, rz1, S, ry1, step=7, beams=True, lanterns=False)
+    # Yard clutter on the near side: crates, a cart of scrap, coils of chain.
+    for z in (rz0 + 6, rz1 - 6):
+        d.set((rx0 + 1, S, z), "minecraft:barrel[facing=up]")
+        d.set((rx0 + 1, S + 1, z), "minecraft:barrel[facing=up]")
+        d.set((rx0 + 2, S, z), "create:andesite_casing")
+    for z in (rz0 + 9, rz1 - 9):
+        d.set((rx0 + 2, S, z), "minecraft:iron_bars[east=true,west=true]")
+        d.set((rx0 + 1, S, z), "minecraft:anvil[facing=north]")
     d.pots([(rx1 - 1, S, rz0 + 1), (rx1 - 2, S, rz0 + 1), (rx1 - 1, S, rz1 - 1), (rx1 - 1, S, rz1 - 2)])
     for x in (70, 77, 84):
         for z in (38, 50):
             d.hanging_lantern(x, ry1, z, chain=3)
-    d.hanging_lantern(77, ry1, 44, chain=2)
     cobweb_corners(rx0, rz0, rx1, rz1, ry1 - 1, 0.6)
     d.set_offset()
 
@@ -490,6 +637,10 @@ def build(kit):
     d.scatter((px0 + 1, PIT + 1, pz0 + 5), (px1 - 1, PIT + 1, pz1 - 5), "minecraft:cobweb", 0.10)
     d.scatter((px0 + 1, PIT + 1, pz0 + 5), (px1 - 1, PIT + 1, pz1 - 5), "minecraft:hay_block", 0.05)
     d.scatter((px0 + 1, PIT + 1, pz0 + 5), (px1 - 1, PIT + 1, pz1 - 5), "minecraft:bone_block", 0.02)
+    for x in range(px0 + 2, px1 - 1, 4):            # web drifts and the nest's hoard: nowhere stays bare for long
+        for z in range(pz0 + 6, pz1 - 4, 4):
+            if d.is_air((x, PIT + 1, z)):
+                d.set((x, PIT + 1, z), "minecraft:cobweb" if (x + z) % 3 else "minecraft:hay_block")
     # Parkour: pillars rising from the pit with capped platforms.
     path = [(66, F, 71), (66, F, 74), (69, F + 1, 76), (72, F + 1, 78), (75, F + 2, 78), (77, F + 1, 81),
             (80, F + 2, 83), (83, F + 2, 85), (86, F + 1, 87), (88, F, 89)]
@@ -508,33 +659,41 @@ def build(kit):
         d.set((px1 - 1, F - 2, z), "create:large_cogwheel[axis=x]")
     for x in (70, 80, 90):
         d.set((x, F + 4, pz1 - 1), "create:large_cogwheel[axis=z]")
-    # End ledge: lever and chest.
+    # End ledge: Tobin's catwalk, a secret. Only the old pillar route reaches it now.
     d.set((88, S, pz1 - 2), "minecraft:waxed_copper_block")
-    d.set((87, S, pz1 - 2), "minecraft:lever[face=floor,facing=north,powered=false]")
-    lever_pit = (87, S, pz1 - 2)
-    d.chest((90, S, pz1 - 2), "north", items=[{"slot": 13, "id": "incursions:rift_key"}])
-    d.chest((92, S, pz1 - 2), "north", loot_table="incursions:chests/gearwrights_hold")
+    d.set((88, S + 1, pz1 - 2), "minecraft:lantern")
+    d.chest((90, S, pz1 - 2), "north", loot_table=LOOT)
+    d.set((91, S, pz1 - 2), "minecraft:barrel[facing=up]")
+    d.set((89, S, pz1 - 1), bs("minecraft:spruce_stairs", facing="south"))
+    d.secret("catwalk", (86, S, pz1 - 3), (94, S + 1, pz1 - 1), message="Tobin's catwalk. He never could resist a shortcut.")
     d.lectern((73, S, pz0 + 1), "west", "Pit Maintenance", [
-        "Mind the gap.\n\nWhoever crosses first: pull the lever on the far side and the walkway comes out "
-        "for everyone else.",
+        "The lamps are out again.\n\nWhatever lives down there now has taken my toolbox, two lanterns and most "
+        "of a spool of chain.\n\nDo NOT go down after it alone.\n\n- T.H.",
     ])
     d.pots([(px1 - 1, S, pz1 - 1), (px1 - 2, S, pz1 - 1), (px0 + 1, S, pz1 - 1), (px0 + 1, S, pz1 - 2)])
-    d.reserve((86, S, pz1 - 3), (88, S + 1, pz1 - 3), "standing room in front of the pit lever")
     d.hanging_lantern(90, py1, pz1 - 3, chain=4)
     d.hanging_lantern(70, py1, pz0 + 3, chain=4)
-    pit_bridge = []
-    # The walkway runs down the east side, clear of the parkour pillars (the compiler checks it).
-    for z in range(pz0 + 5, pz1 - 4):
-        pit_bridge.append(((92, F, z), bs("minecraft:stripped_dark_oak_log", axis="z")))
-        pit_bridge.append(((93, F, z), "minecraft:spruce_planks"))
-        pit_bridge.append(((94, F, z), bs("minecraft:stripped_dark_oak_log", axis="z")))
-    d.gate("pit_bridge", pit_bridge, {"blocks": [(lever_pit, "minecraft:lever", {"powered": "true"})]},
-           message="A walkway clanks out across the Gear Pit.")
+    # The nest on the pit floor: two spawners grown over with web, and Tobin's toolbox in the middle of it.
+    nest = [(70, PIT + 1, 88), (90, PIT + 1, 74)]
+    for (x, y, z) in nest:
+        d.spawner((x, y, z), "minecraft:spider", delay=(200, 360), count=1, max_nearby=3, player_range=10)
+        for dx, dz in ((-1, 0), (1, 0), (0, -1), (0, 1)):
+            if d.is_air((x + dx, y, z + dz)):
+                d.set((x + dx, y, z + dz), "minecraft:cobweb")
+        d.set((x, y + 1, z), "minecraft:cobweb")
+    d.chest((80, PIT + 1, 90), "north", items=[
+        {"slot": 13, "id": "create:cogwheel"},
+        {"slot": 11, "id": "minecraft:lantern", "count": 2},
+        {"slot": 15, "id": "minecraft:chain", "count": 9},
+        {"slot": 22, "id": "create:andesite_alloy", "count": 4},
+    ])
+    d.set((79, PIT + 1, 90), "minecraft:bone_block[axis=x]")
+    d.set((81, PIT + 1, 90), "minecraft:cobweb")
     d.encounter("spider_nest", (px0 + 1, PIT + 1, pz0 + 5), (px1 - 1, PIT + 4, pz1 - 5), [
         [((px0 + 3, PIT + 1, pz1 - 7), {"entity": "minecraft:spider", "count": 1}),
          ((px1 - 3, PIT + 1, pz0 + 8), {"entity": "minecraft:spider", "count": 1}),
-         ((80, PIT + 1, 80), {"entity": "minecraft:cave_spider", "count": 1})],
-    ])
+         ((80, PIT + 1, 80), {"entity": "minecraft:spider", "count": 1, "per_extra_player": 1})],
+    ], title="The nest wakes", cleared_message="The nest is quiet.", until=d.when(blocks=[(p, "minecraft:air", {}) for p in nest]))
 
     # ================================================================== 7. Warden's Gate (two locks)
     gx0, gz0, gx1, gz1, gy1 = 38, 22, 50, 30, F + 7
@@ -553,13 +712,21 @@ def build(kit):
     d.lectern((gx0 + 2, S, 26), "east", "On the Warden", [
         "Two keys for the Warden's hall: one past the range, one past the pit.\n\n"
         "I built him to guard the seal-core. He guards it still.",
-        "If he wakes against you, strike his back. He is slow to turn.\n\nI am sorry.\n\n- T.H.",
+        "If he wakes against you, strike his back. He is slow to turn.\n\nAnd if the engine runs hot, mind the "
+        "slag gantry. It was never meant to run with anyone underneath.\n\nI am sorry.\n\n- T.H.",
     ])
     d.pots([(gx1 - 1, S, gz0 + 1), (gx1 - 1, S, gz1 - 1), (gx1 - 2, S, gz1 - 1)])
     d.hanging_lantern(44, gy1, 26, chain=2, soul=True)
     for x in (40, 48):
         banner_wall(x, S + 3, gz1 - 1, "north", "black")
     d.set((gx0 + 1, S, gz0 + 1), "minecraft:skeleton_skull")
+    d.open_area((43, S, gz0 + 1), (45, S, gz1 - 1), "the way between the locks")
+    # Spare Warden parts laid out on benches: an iron arm, a helm, a crate of rivets.
+    for x in (gx0 + 2, gx1 - 2):
+        d.set((x, S, gz0 + 2), "minecraft:iron_block")
+        d.set((x, S, gz0 + 3), "minecraft:anvil[facing=east]")
+        d.set((x, S, gz1 - 2), "create:industrial_iron_block")
+        d.set((x, S + 1, gz1 - 2), "minecraft:chain[axis=y]")
     cobweb_corners(gx0, gz0, gx1, gz1, gy1 - 1, 0.7)
 
     # ================================================================== 8. Engine Hall (boss)
@@ -644,12 +811,41 @@ def build(kit):
     for x in range(bx0 + 1, bx1):
         d.set((x, by1 - 1, 11), bs(BEAM, axis="x"))
     d.scatter((bx0 + 1, S, bz0 + 1), (bx1 - 1, S, bz1 - 1), "minecraft:cobweb", 0.008)
+    # The slag gantry: two copper rails across the vault. When the engine runs hot (the Warden at half health)
+    # its hoppers load over the hall (a warning clank), drop copper slag in two staggered lines, and the slag
+    # is cleared away; again every ten seconds or so. It hits the Warden as readily as anyone.
+    GY = by1 - 2
+    lines = {8: range(30, 59, 2), 14: range(31, 58, 2)}
+    for z in lines:
+        for x in range(bx0 + 1, bx1):
+            d.set((x, by1 - 1, z), "minecraft:waxed_cut_copper")
+    slag = [(x, GY, z) for z, xs in lines.items() for x in xs if d.is_air((x, GY, z))]
+    landing = [(x, S, z) for (x, _, z) in slag]
+    d.trigger("gantry_load", d.when(flags=["engine_hot"], not_=d.when(flags=["gantry"])), [
+        d.act_place([(c, "minecraft:waxed_exposed_copper") for c in slag]),
+        d.act_flag("gantry"),
+        d.act_sound("minecraft:block.anvil.place", pos=(44, GY, 11), volume=2.5, pitch=0.6),
+    ], hold_ticks=140)
+    d.trigger("gantry_drop", d.when(flags=["gantry"]), [
+        d.act_drop(slag),
+        d.act_sound("minecraft:block.chain.break", pos=(44, GY, 11), volume=2.5, pitch=0.5),
+    ], hold_ticks=40)
+    d.trigger("gantry_clear", d.when(flags=["gantry"]), [
+        d.act_place([(c, "minecraft:air") for c in landing]),
+        d.act_clear_flag("gantry"),
+    ], hold_ticks=100)
+    d.open_area((bx0 + 1, S, bz0 + 6), (bx1 - 1, S, bz1 - 1), "the Warden's arena")
     warden = {"entity": "mowziesmobs:ferrous_wroughtnaut", "fallback": "minecraft:vindicator", "count": 1,
-              "name": "The Iron Warden"}
+              "name": "The Iron Warden", "boss": True}
     seal = [(x, y, gz0) for x in range(43, 46) for y in range(S, S + 4)]
+    script = d.boss_script(phases=[(0.5, [d.act_flag("engine_hot"),
+                                          d.act_sound("minecraft:block.fire.extinguish", pos=(44, S + 5, bz0 + 3), volume=3.0, pitch=0.5)],
+                                    "The Great Engine shudders and runs hot. Overhead, the slag gantry clanks into life.")])
     d.encounter("warden", (bx0 + 1, S, bz0 + 1), (bx1 - 1, by1 - 1, bz1 - 2), [
         [((44, S, 11), warden)],
-    ], seal=seal, required=True, boss=True, title="The Iron Warden", cleared_message="The Warden falls. The heart is exposed.")
+    ], seal=seal, required=True, boss=True, boss_bar="The Iron Warden", boss_script=script,
+        title="The Iron Warden", cleared_message="The Warden falls. The engine coughs and dies. The heart is exposed.")
+    d.trigger("engine_cools", d.when(encounter="warden"), [d.act_clear_flag("engine_hot")], repeat=False)
 
     # Close every gap a player could see the void through (behind grates, alcoves, stair backs).
     d.skin("minecraft:deepslate_tiles")
@@ -658,16 +854,21 @@ def build(kit):
     d.view("overview", (150, 120, 150), (50, 5, 48), ortho=62, clip_y=F + 5, caption="The whole Hold from above, roofs cut away")
     d.view("entry", (44, S + 1.6, 94), (44, S + 1, 80), fov=75, caption="Arrival in the Entry Hall")
     d.view("entry_back", (44, S + 1.6, 89), (44, S + 1.5, 98), fov=80, caption="Entry Hall back wall: columns frame the shrine")
-    d.view("muster", (44, S + 2.5, 84), (44, S, 64), fov=80, caption="The Muster Hall: columns pair up around each spawn alcove")
+    d.view("muster", (44, S + 2.5, 84), (44, S, 64), fov=80, caption="The Muster Hall: the Host barracks, bunks, grass rations, weapon racks")
     d.view("muster_side", (50, S + 2, 74), (31, S + 2, 74), fov=80, caption="Muster Hall west wall: alcoves framed evenly")
     d.view("hub", (44, S + 4, 60), (44, S + 1, 40), fov=80, caption="The Gear Court, the hub: every door on a centre line")
     d.view("hub_west", (52, S + 3, 46), (28, S + 2, 46), fov=85, caption="Gear Court west wall: the study door framed, a niche mirroring the corridor door")
-    d.view("study", (26, S + 1.6, 46), (9, S + 1, 46), fov=80, caption="Tobin's Study: the four levers either side of the barred alcove")
-    d.view("range", (62, S + 1.6, 46), (94, S + 4, 46), fov=75, caption="The Target Range: three targets, three bulbs, no bridge (yet)")
+    d.view("study", (26, S + 1.6, 46), (9, S + 1, 46), fov=80, caption="Tobin's Study: the winch over the barred alcove, one cog missing on the left")
+    d.view("winch", (13, S + 2, 46), (9, S + 3, 46), fov=80, caption="The winch's gear train: the bare axle mount, second from the bars")
+    d.view("study_room", (10, S + 3, 52), (26, S, 39), fov=85, caption="Tobin's Study from the winch: reading stacks, the desk, the drafting corner")
+    d.view("yard", (62, S + 3, 39), (94, S + 3, 47), fov=80, caption="The Counterweight Yard: the drawbridge stands on end, both leaves raised")
+    d.view("cage", (66.5, S + 3.5, 55.5), (63, F - 1, 51.5), fov=80, caption="The counterweight cage by the near edge, its empty hook hanging over it; the kennel is behind")
+    d.view("kennel", (66, S + 1.6, 44), (62, S, 36), fov=75, caption="The old kennel in the yard's north-west corner")
     d.view("corridor", (61.5, S + 1.6, 59.5), (71, S + 1, 60), fov=75, caption="The dark corridor to the Gear Pit")
-    d.view("pit", (70, S + 2, pz0 + 2), (82, F - 2, 88), fov=80, caption="The Gear Pit parkour")
-    d.view("gate", (44, S + 1.6, 29), (44, S + 1, 22), fov=80, caption="The Warden's Gate: two Rift Locks")
-    d.view("boss", (44, S + 3, 20.5), (44, S + 2, 2), fov=85, caption="The Engine Hall, where the Iron Warden stands guard over the heart")
-    d.view("gears", (44, S + 4, 12), (44, S + 4, 3), fov=75, caption="The engine's gear train")
-    d.view("pit_walkway", (93, S + 2, pz0 + 2), (93, F, 90), fov=75, caption="Where the pit walkway comes out: down the east side, clear of the parkour pillars")
+    d.view("pit", (70, S + 2, pz0 + 2), (82, F - 2, 88), fov=80, caption="The Gear Pit: the nest below, the old pillar route to Tobin's catwalk")
+    d.view("nest", (64, PIT + 3, 80), (71, PIT + 0.5, 88), fov=80, caption="The nest on the pit floor: web-grown spawners and Tobin's stolen toolbox")
+    d.view("gate", (44, S + 1.6, 29), (44, S + 1, 22), fov=80, caption="The Warden's Gate: two Rift Locks, spare Warden parts on the benches")
+    d.view("boss", (44, S + 3, 20.5), (44, S + 2, 2), fov=85, caption="The Engine Hall: the Iron Warden's arena under the slag gantry")
+    d.view("gantry", (44, S + 1.6, 19), (44, by1 - 1, 11), fov=90, caption="Looking up at the slag gantry's two copper rails")
+    d.view("cubby", (44, S + 1.6, 94), (44, S + 1.5, 98), fov=80, caption="Entry Hall shrine: strike the cog and the panel under it opens on Tobin's cubby")
     return d

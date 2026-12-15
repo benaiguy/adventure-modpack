@@ -93,7 +93,10 @@ public final class DungeonScript {
             return b != null && b.isAlive() && b.getBoundingBox().intersects(box) ? 1 : 0;
         }
         if (e.players()) {
-            return rift.getEntitiesOfClass(Player.class, box, p -> p.isAlive() && !p.isSpectator()).size();
+            // With an item: players carrying it anywhere in their inventory (a cog for an empty axle).
+            return rift.getEntitiesOfClass(Player.class, box, p -> p.isAlive() && !p.isSpectator()
+                    && (e.item().isEmpty() || p.getInventory().hasAnyMatching(
+                            s -> BuiltInRegistries.ITEM.getKey(s.getItem()).equals(e.item().get())))).size();
         }
         if (e.item().isPresent()) {
             int n = 0;

@@ -98,7 +98,8 @@ would shape them; with `d.skin(block)` set, a block goes behind every see-throug
 - **Conditions** `d.when(encounter=, blocks=, power=, entities=, flags=, touched=, all=, any=, not_=)`: every part
   given must hold. `power`: `(pos, min[, max])` redstone signal reaching a block (a weighted plate's item count).
   `entities`: `d.in_box(a, b, entity=, item=, count=, boss=, players=)` (dropped items count their stack sizes;
-  `boss="<encounter>"` is that fight's boss). `flags`: names set by actions and solved sequences. `touched`: a
+  `boss="<encounter>"` is that fight's boss; `players=True` with `item=` counts players carrying that item;
+  with no entity, item or players it counts any living mob). `flags`: names set by actions and solved sequences. `touched`: a
   block a player struck (swing or arrow) or used (right-click: bells, buttons) in the last few ticks.
 - **Actions** `d.act_flag`, `act_clear_flag`, `act_place([(pos, block)])` (reset levers, flood, close a trap),
   `act_drop([pos])` (those blocks fall), `act_spawn([(pos, mob)], encounter=)`, `act_message`, `act_title`,
