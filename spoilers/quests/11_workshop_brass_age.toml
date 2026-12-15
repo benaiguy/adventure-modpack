@@ -1,0 +1,273 @@
+# Workshop II: Into the Nether, the Brass Age. Blaze Burners, rose quartz, brass, deployers,
+# precision mechanisms, mechanical arms, crafters and crushing wheels. Finishing it is the hard gate
+# for story chapter 5 (Ben, 2026-12-15).
+
+[chapter]
+id = "workshop_brass_age"
+title = "Workshop II: The Brass Age"
+subtitle = ["Brass needs heat. Heat needs a blaze."]
+icon = "create:brass_casing"
+order = 11
+hide_until_deps_complete = true
+
+[[quest]]
+id = "ws2_we_need_to_go_deeper"
+title = "We Need to Go Deeper"
+subtitle = "The Nether, together"
+icon = "minecraft:obsidian"
+x = 0.0
+y = 0.0
+shape = "gear"
+size = 1.5
+deps = ["ws1_a_fire_with_no_one_home"]
+desc = '''
+Build a Nether portal and go through as a group. Pack food, blocks to bridge with, a bucket of water won't work there (it boils), and gold armour so the piglins leave you alone.
+
+You're looking for a &cNether Fortress&r: long dark-brick bridges and halls. That's where the blazes live.
+
+&o"Lesson six. Do not go alone. I went alone. Once."
+'''
+[[quest.task]]
+advancement = "minecraft:story/enter_the_nether"
+title = "Enter the Nether"
+[[quest.reward]]
+item = "minecraft:golden_carrot"
+count = 16
+[[quest.reward]]
+xp = 100
+
+[[quest]]
+id = "ws2_sentient_fireplace"
+title = "Sentient Fireplace"
+subtitle = "Catch a blaze"
+icon = "create:blaze_burner"
+x = 2.0
+y = 0.0
+deps = ["ws2_we_need_to_go_deeper"]
+desc = '''
+Hold an &6Empty Blaze Burner&r and right-click a blaze. It goes in the cage and stays there, as a Blaze Burner you can carry home.
+
+Better: right-click the fortress's &cblaze spawner&r with an empty burner. The spawner isn't used up, so you can fill as many burners as you brought. Every heated mixer and every steam boiler needs its own burner, so bring a stack of empty ones.
+
+A Blaze Burner burns any furnace fuel. Feed it and it heats whatever sits on top.
+'''
+[[quest.task]]
+advancement = "minecraft:nether/find_fortress"
+title = "Find a Nether Fortress"
+[[quest.task]]
+item = "create:blaze_burner"
+count = 4
+title = "4 Blaze Burners"
+[[quest.reward]]
+xp = 300
+
+[[quest]]
+id = "ws2_supercharged"
+title = "Supercharged"
+subtitle = "Rose quartz and electron tubes"
+icon = "create:electron_tube"
+x = 2.0
+y = -2.0
+deps = ["ws2_we_need_to_go_deeper"]
+desc = '''
+While you're in the Nether, mine plenty of &fnether quartz&r.
+
+Rose Quartz is one nether quartz and eight redstone. Polish it by holding Sand Paper (paper and sand) and using it with the quartz in your other hand, or let a deployer do the sanding.
+
+Polished rose quartz on an iron sheet makes an &6Electron Tube&r. Deployers, crafters, signals and a lot more need them.
+
+&7(No fortress handy? Crushing diorite gives quartz sometimes, and washing soul sand gives it too.)
+'''
+[[quest.task]]
+advancement = "create:rose_quartz"
+title = "Polish some Rose Quartz"
+[[quest.task]]
+item = "create:electron_tube"
+count = 16
+title = "16 Electron Tubes"
+[[quest.reward]]
+item = "create:sand_paper"
+count = 4
+[[quest.reward]]
+xp = 150
+
+[[quest]]
+id = "ws2_real_alloys"
+title = "Real Alloys"
+subtitle = "Copper and zinc, mixed with heat"
+icon = "create:brass_ingot"
+x = 4.0
+y = 0.0
+deps = ["ws2_sentient_fireplace"]
+desc = '''
+Put a Blaze Burner under a Basin, a Mechanical Mixer above it, and feed it copper and zinc ingots. Each pair makes two brass ingots. The burner has to be lit, so keep it fed.
+
+Zinc ore is found anywhere underground from the deepest layers up to about y 70. Crushing &basurine&r, a blue stone that turns up in big layered blobs, gives zinc too.
+'''
+[[quest.task]]
+advancement = "create:brass"
+title = "Make Brass"
+[[quest.task]]
+item = "create:brass_ingot"
+count = 64
+title = "64 Brass Ingots"
+[[quest.reward]]
+item = "create:zinc_ingot"
+count = 16
+[[quest.reward]]
+xp = 200
+
+[[quest]]
+id = "ws2_the_brass_age"
+title = "The Brass Age"
+subtitle = "Casings for clever machines"
+icon = "create:brass_casing"
+x = 6.0
+y = 0.0
+deps = ["ws2_real_alloys"]
+desc = '''
+Rub a brass ingot into a stripped log for a &6Brass Casing&r, the shell of every clever machine from here on.
+
+&o"Lesson seven. Andesite moves things. Brass decides things."
+'''
+[[quest.task]]
+advancement = "create:brass_casing"
+title = "Make a Brass Casing"
+[[quest.reward]]
+xp = 100
+
+[[quest]]
+id = "ws2_artificial_intelligence"
+title = "Artificial Intelligence"
+subtitle = "A hand that never gets tired"
+icon = "create:deployer"
+x = 8.0
+y = -1.5
+deps = ["ws2_the_brass_age", "ws2_supercharged"]
+desc = '''
+A &6Deployer&r is a brass hand on an andesite casing with an electron tube. It uses whatever item it holds, exactly like a player right-clicking: placing blocks, applying items to things passing on a belt, even shearing sheep (please don't tell anyone).
+'''
+[[quest.task]]
+advancement = "create:deployer"
+title = "Place and power a Deployer"
+[[quest.reward]]
+item = "create:brass_hand"
+count = 2
+[[quest.reward]]
+xp = 150
+
+[[quest]]
+id = "ws2_complex_curiosities"
+title = "Complex Curiosities"
+subtitle = "A precision mechanism line"
+icon = "create:precision_mechanism"
+x = 10.0
+y = -1.5
+deps = ["ws2_artificial_intelligence"]
+desc = '''
+A Precision Mechanism is built by &esequenced assembly&r: put a golden sheet on a belt or depot, then use deployers to add a cogwheel, then a large cogwheel, then an iron nugget. That's one loop. It takes five.
+
+About four in five come out as mechanisms; the rest fall apart into scrap you can recycle. Use the recipe viewer (EMI) to check each step.
+
+Build the line properly once. Trains, arms, crafters and airship parts all need these, and you'll need dozens.
+'''
+[[quest.task]]
+advancement = "create:precision_mechanism"
+title = "Assemble a Precision Mechanism"
+[[quest.task]]
+item = "create:precision_mechanism"
+count = 32
+title = "32 Precision Mechanisms"
+[[quest.reward]]
+item = "create:golden_sheet"
+count = 16
+[[quest.reward]]
+xp = 400
+
+[[quest]]
+id = "ws2_busy_hands"
+title = "Busy Hands"
+subtitle = "The mechanical arm"
+icon = "create:mechanical_arm"
+x = 12.0
+y = -1.5
+deps = ["ws2_complex_curiosities"]
+desc = '''
+A &6Mechanical Arm&r picks items up from one place and puts them down in others. Hold it and click the inputs and outputs before you place it.
+
+The classic first job: an arm that keeps your Blaze Burners fed with fuel, so your mixers never go cold.
+'''
+[[quest.task]]
+advancement = "create:mechanical_arm"
+title = "Watch an arm move its first item"
+[[quest.task]]
+advancement = "create:arm_blaze_burner"
+title = "Have an arm feed a Blaze Burner"
+[[quest.reward]]
+xp = 200
+
+[[quest]]
+id = "ws2_automated_assembly"
+title = "Automated Assembly"
+subtitle = "Mechanical crafters"
+icon = "create:mechanical_crafter"
+x = 8.0
+y = 1.5
+deps = ["ws2_the_brass_age", "ws2_supercharged"]
+desc = '''
+&6Mechanical Crafters&r (brass casing, electron tube and a crafting table make three) pass ingredients along to each other and craft recipes too big for a crafting table. Lay them out in the recipe's shape, turn their arrows with the wrench so everything flows toward one crafter, and power them.
+
+You'll need a lot of them for the next quest: the crushing wheel recipe is 5 by 5.
+'''
+[[quest.task]]
+advancement = "create:mechanical_crafter"
+title = "Place and power Mechanical Crafters"
+[[quest.reward]]
+xp = 150
+
+[[quest]]
+id = "ws2_wheels_of_destruction"
+title = "Wheels of Destruction"
+subtitle = "Crushing wheels"
+icon = "create:crushing_wheel"
+x = 10.0
+y = 1.5
+deps = ["ws2_automated_assembly"]
+desc = '''
+A Crushing Wheel is crafted on 21 Mechanical Crafters (a 5 by 5 square without its corners) from andesite alloy, planks and stone, and the recipe makes two. Set them side by side, spinning toward each other, and drop things in from above.
+
+What they're for:
+&7-&r &fRaw ore&r crushes into crushed ore plus a little experience. Wash crushed ore with a fan for nine nuggets, sometimes with a bonus (crushed iron can drop redstone).
+&7-&r &fOre blocks&r mined with Silk Touch crush into almost two crushed ores each. That's the real ore doubling.
+&7-&r &fObsidian&r crushes into powdered obsidian. Remember that. Trains need it.
+'''
+[[quest.task]]
+advancement = "create:crushing_wheel"
+title = "Place and power Crushing Wheels"
+[[quest.reward]]
+xp = 300
+
+[[quest]]
+id = "ws2_the_workshop_hums"
+title = "The Workshop Hums"
+subtitle = "The Brass Age, done"
+icon = "create:brass_casing"
+x = 14.0
+y = 0.0
+shape = "gear"
+size = 1.5
+deps = ["ws2_busy_hands", "ws2_wheels_of_destruction"]
+desc = '''
+The primer's last page on brass is mostly a sketch of a long iron road, with tiny carriages on it. One note in the margin:
+
+&o"Lesson eight. A workshop that only feeds itself is a very expensive fireplace. Build roads."
+
+Your shards have been humming louder while you worked. When you're ready, look at them again.
+
+&7(Workshop III and the next story chapter are still being written.)
+'''
+[[quest.task]]
+type = "checkmark"
+title = "The workshop runs on brass"
+[[quest.reward]]
+xp = 500

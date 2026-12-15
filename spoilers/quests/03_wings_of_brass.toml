@@ -57,7 +57,7 @@ x = 4.0
 y = -1.0
 deps = ["brass_ambitions"]
 desc = '''
-&6Precision Mechanisms&r are built in steps on a belt or by hand: gold sheet, then cogs, then buttons, then iron nuggets, repeated. Use the recipe viewer (EMI) to follow along.
+&6Precision Mechanisms&r are built in steps on a belt or depot with deployers: a golden sheet, then a cogwheel, a large cogwheel and an iron nugget, five times over. Use the recipe viewer (EMI) to follow along.
 '''
 [[quest.task]]
 item = "create:precision_mechanism"

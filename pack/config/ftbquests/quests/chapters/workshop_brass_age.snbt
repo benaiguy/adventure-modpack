@@ -1,0 +1,405 @@
+{
+	default_hide_dependency_lines: false
+	default_quest_shape: ""
+	filename: "workshop_brass_age"
+	group: ""
+	hide_quest_until_deps_complete: true
+	icon: {
+		count: 1
+		id: "create:brass_casing"
+	}
+	id: "159C8A12D5A67BCA"
+	order_index: 11
+	quest_links: [ ]
+	quests: [
+		{
+			dependencies: [
+				"75BA577BEAFE0C0A"
+			]
+			icon: {
+				count: 1
+				id: "minecraft:obsidian"
+			}
+			id: "34D38A12200D4BFC"
+			rewards: [
+				{
+					count: 16
+					id: "0F224C346A9FBA5B"
+					item: {
+						count: 1
+						id: "minecraft:golden_carrot"
+					}
+					type: "item"
+				}
+				{
+					id: "29D772AD05AAE576"
+					type: "xp"
+					xp: 100
+				}
+			]
+			shape: "gear"
+			size: 1.5d
+			tasks: [
+				{
+					advancement: "minecraft:story/enter_the_nether"
+					criterion: ""
+					id: "255DE81CC990D925"
+					type: "advancement"
+				}
+			]
+			x: 0.0d
+			y: 0.0d
+		}
+		{
+			dependencies: [
+				"34D38A12200D4BFC"
+			]
+			icon: {
+				count: 1
+				id: "create:blaze_burner"
+			}
+			id: "63E1B1AD11732DEC"
+			rewards: [
+				{
+					id: "50795F85FA3F8186"
+					type: "xp"
+					xp: 300
+				}
+			]
+			tasks: [
+				{
+					advancement: "minecraft:nether/find_fortress"
+					criterion: ""
+					id: "01D20D4375345286"
+					type: "advancement"
+				}
+				{
+					count: 4L
+					id: "00B83B8AC8D4D0F5"
+					item: {
+						count: 1
+						id: "create:blaze_burner"
+					}
+					type: "item"
+				}
+			]
+			x: 2.0d
+			y: 0.0d
+		}
+		{
+			dependencies: [
+				"34D38A12200D4BFC"
+			]
+			icon: {
+				count: 1
+				id: "create:electron_tube"
+			}
+			id: "7AAD327198E24678"
+			rewards: [
+				{
+					count: 4
+					id: "216F4D3665D02EF9"
+					item: {
+						count: 1
+						id: "create:sand_paper"
+					}
+					type: "item"
+				}
+				{
+					id: "535BAFCF1766DFB3"
+					type: "xp"
+					xp: 150
+				}
+			]
+			tasks: [
+				{
+					advancement: "create:rose_quartz"
+					criterion: ""
+					id: "4708153081DE7881"
+					type: "advancement"
+				}
+				{
+					count: 16L
+					id: "4792AC509E5FB31E"
+					item: {
+						count: 1
+						id: "create:electron_tube"
+					}
+					type: "item"
+				}
+			]
+			x: 2.0d
+			y: -2.0d
+		}
+		{
+			dependencies: [
+				"63E1B1AD11732DEC"
+			]
+			icon: {
+				count: 1
+				id: "create:brass_ingot"
+			}
+			id: "7161A9DC8653F06B"
+			rewards: [
+				{
+					count: 16
+					id: "16510CD74871F372"
+					item: {
+						count: 1
+						id: "create:zinc_ingot"
+					}
+					type: "item"
+				}
+				{
+					id: "3D7FB8D7A356035A"
+					type: "xp"
+					xp: 200
+				}
+			]
+			tasks: [
+				{
+					advancement: "create:brass"
+					criterion: ""
+					id: "369EF686635A1437"
+					type: "advancement"
+				}
+				{
+					count: 64L
+					id: "23BCAA74B9A6C811"
+					item: {
+						count: 1
+						id: "create:brass_ingot"
+					}
+					type: "item"
+				}
+			]
+			x: 4.0d
+			y: 0.0d
+		}
+		{
+			dependencies: [
+				"7161A9DC8653F06B"
+			]
+			icon: {
+				count: 1
+				id: "create:brass_casing"
+			}
+			id: "352CB3C7247C158C"
+			rewards: [
+				{
+					id: "4F299A006D14306A"
+					type: "xp"
+					xp: 100
+				}
+			]
+			tasks: [
+				{
+					advancement: "create:brass_casing"
+					criterion: ""
+					id: "512025B7D8D6C40E"
+					type: "advancement"
+				}
+			]
+			x: 6.0d
+			y: 0.0d
+		}
+		{
+			dependencies: [
+				"352CB3C7247C158C"
+				"7AAD327198E24678"
+			]
+			icon: {
+				count: 1
+				id: "create:deployer"
+			}
+			id: "2549D816ADE37F7B"
+			rewards: [
+				{
+					count: 2
+					id: "5363394AF305D9B5"
+					item: {
+						count: 1
+						id: "create:brass_hand"
+					}
+					type: "item"
+				}
+				{
+					id: "0EBB8B3E307E5A9D"
+					type: "xp"
+					xp: 150
+				}
+			]
+			tasks: [
+				{
+					advancement: "create:deployer"
+					criterion: ""
+					id: "698B8F205DF899E5"
+					type: "advancement"
+				}
+			]
+			x: 8.0d
+			y: -1.5d
+		}
+		{
+			dependencies: [
+				"2549D816ADE37F7B"
+			]
+			icon: {
+				count: 1
+				id: "create:precision_mechanism"
+			}
+			id: "19596F78B8D69F62"
+			rewards: [
+				{
+					count: 16
+					id: "77EEA3077830B8AD"
+					item: {
+						count: 1
+						id: "create:golden_sheet"
+					}
+					type: "item"
+				}
+				{
+					id: "4555575EAF41D92E"
+					type: "xp"
+					xp: 400
+				}
+			]
+			tasks: [
+				{
+					advancement: "create:precision_mechanism"
+					criterion: ""
+					id: "0F9B52E7241C7053"
+					type: "advancement"
+				}
+				{
+					count: 32L
+					id: "1CB9E258F52E3EFF"
+					item: {
+						count: 1
+						id: "create:precision_mechanism"
+					}
+					type: "item"
+				}
+			]
+			x: 10.0d
+			y: -1.5d
+		}
+		{
+			dependencies: [
+				"19596F78B8D69F62"
+			]
+			icon: {
+				count: 1
+				id: "create:mechanical_arm"
+			}
+			id: "11276CD73A06EF65"
+			rewards: [
+				{
+					id: "010DAE6F2998A5B9"
+					type: "xp"
+					xp: 200
+				}
+			]
+			tasks: [
+				{
+					advancement: "create:mechanical_arm"
+					criterion: ""
+					id: "3C7853D73352BA24"
+					type: "advancement"
+				}
+				{
+					advancement: "create:arm_blaze_burner"
+					criterion: ""
+					id: "02BDDC844158DB83"
+					type: "advancement"
+				}
+			]
+			x: 12.0d
+			y: -1.5d
+		}
+		{
+			dependencies: [
+				"352CB3C7247C158C"
+				"7AAD327198E24678"
+			]
+			icon: {
+				count: 1
+				id: "create:mechanical_crafter"
+			}
+			id: "5FE5374CEF0A253D"
+			rewards: [
+				{
+					id: "65DFE0871B1CF6BE"
+					type: "xp"
+					xp: 150
+				}
+			]
+			tasks: [
+				{
+					advancement: "create:mechanical_crafter"
+					criterion: ""
+					id: "404D4F1E487AA7E0"
+					type: "advancement"
+				}
+			]
+			x: 8.0d
+			y: 1.5d
+		}
+		{
+			dependencies: [
+				"5FE5374CEF0A253D"
+			]
+			icon: {
+				count: 1
+				id: "create:crushing_wheel"
+			}
+			id: "553693C07C98F64E"
+			rewards: [
+				{
+					id: "2984A3522B56F748"
+					type: "xp"
+					xp: 300
+				}
+			]
+			tasks: [
+				{
+					advancement: "create:crushing_wheel"
+					criterion: ""
+					id: "603FC823A5568D73"
+					type: "advancement"
+				}
+			]
+			x: 10.0d
+			y: 1.5d
+		}
+		{
+			dependencies: [
+				"11276CD73A06EF65"
+				"553693C07C98F64E"
+			]
+			icon: {
+				count: 1
+				id: "create:brass_casing"
+			}
+			id: "4AD03B91B46ABF2C"
+			rewards: [
+				{
+					id: "1FE8217E2B6416C1"
+					type: "xp"
+					xp: 500
+				}
+			]
+			shape: "gear"
+			size: 1.5d
+			tasks: [
+				{
+					id: "5C8C69C50EE8F8CE"
+					type: "checkmark"
+				}
+			]
+			x: 14.0d
+			y: 0.0d
+		}
+	]
+}

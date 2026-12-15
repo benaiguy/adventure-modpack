@@ -124,6 +124,23 @@ all shearing"); the Host's war banner is a single cross-looking sheep; grass tuf
 - **Escalation**: rift tiers rise as rifts are sealed; later raids bring named captains, then a general.
 - **Base defence** idea (floated, undeveloped): the Host targets machines; protecting a Maker seal at base.
 
+## The Workshop (progression track, Dec 2026)
+
+Ben's ask (2026-12-10): quests should lead the group through the mods: base building, automation, resources,
+multiple bases linked by trains. Plan doc: https://claude.ai/artifact/QPU4mStFeQS6qjkhrzeZzz. Ben's decisions
+(2026-12-15): HARD gate (story chapter 5 unlocks only after Workshop II's last quest, `ws2_the_workshop_hums`);
+waystones unchanged; add Maker relay ruins (worldgen) with restoration quests; Crafts & Additions and
+Enchantment Industry are side quests only; bulk sizes 256 alloy / 32 precision mechanisms are fine.
+
+- Files: `spoilers/quests/10_workshop_andesite_age.toml` (Workshop I), `11_workshop_brass_age.toml` (Workshop II).
+  Quest ids prefixed `ws1_`, `ws2_`. Tasks are mostly Create/vanilla advancements (ids checked against Create's
+  mc1.21.1 source), so earlier progress counts. Item tasks only need the items held (FTB default: not consumed).
+- Voice: "A Primer for Apprentices of the Old Craft", author's name scratched out, dry numbered "Lessons".
+  Secretly Tobin Hale's (he "went alone. Once."). Reveal optional, later.
+- Planned tiers: III Steam and Copper, IV Locomotive Age (story ch6 The Iron Road), V Packages (ch7 The Nether
+  Line), VI Big Cannons, VII Sky Industry (ch8 Wool and Thunder). Ch5 The Far Signal follows Workshop II.
+- Wool jokes ready to use: windmill sails, airship envelopes and cannon powder charges all need wool.
+
 ## Conventions
 
 - Quest ids are permanent (they become FTB Quests ids; renaming one resets its progress). Add new
