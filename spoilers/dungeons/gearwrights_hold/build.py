@@ -461,7 +461,8 @@ def build(kit):
     tossed = d.when(entities=[d.in_box(*front, item="create:cogwheel")])
     d.gate("winch", [(gap, "create:cogwheel[axis=x]")] + [((wx0, y, z), "minecraft:air") for z in range(44, 47) for y in range(S, S + 3)],
            d.when(any=[has_cog, tossed]),
-           actions=[d.act_sound("minecraft:block.chain.place", pos=(wx0 + 1, S + 4, WZ), volume=2.0, pitch=0.8)],
+           actions=[d.act_take("create:cogwheel", *front),   # the cog goes into the winch, not back in a pocket
+                    d.act_sound("minecraft:block.chain.place", pos=(wx0 + 1, S + 4, WZ), volume=2.0, pitch=0.8)],
            message="The cog bites. The winch turns, and the bars wind up into the ceiling.")
     d.trigger("bare_axle", d.when(touched=[(mount, 10)], not_=d.when(any=[has_cog, tossed])), [
         d.act_sound("minecraft:block.chain.hit", pos=mount),
@@ -677,12 +678,15 @@ def build(kit):
     nest = [(70, PIT + 1, 88), (90, PIT + 1, 74)]
     for (x, y, z) in nest:
         d.spawner((x, y, z), "minecraft:spider", delay=(200, 360), count=1, max_nearby=3, player_range=10)
+        # Webbed over on every side but the one facing the middle of the pit: adventure mode can't cut web,
+        # so that side stays open for a sword.
+        open_side = (1 if x < 80 else -1, 0)
         for dx, dz in ((-1, 0), (1, 0), (0, -1), (0, 1)):
-            if d.is_air((x + dx, y, z + dz)):
+            if (dx, dz) != open_side and d.is_air((x + dx, y, z + dz)):
                 d.set((x + dx, y, z + dz), "minecraft:cobweb")
         d.set((x, y + 1, z), "minecraft:cobweb")
     d.chest((80, PIT + 1, 90), "north", items=[
-        {"slot": 13, "id": "create:cogwheel"},
+        {"slot": 13, "id": "create:cogwheel", "count": 2},   # a spare, in case one goes down the chasm
         {"slot": 11, "id": "minecraft:lantern", "count": 2},
         {"slot": 15, "id": "minecraft:chain", "count": 9},
         {"slot": 22, "id": "create:andesite_alloy", "count": 4},

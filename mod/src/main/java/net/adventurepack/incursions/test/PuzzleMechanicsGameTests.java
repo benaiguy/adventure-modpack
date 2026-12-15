@@ -145,6 +145,13 @@ public final class PuzzleMechanicsGameTests {
                 })
                 .thenWaitUntil(() -> helper.assertTrue(rift(helper).getBlockState(at(inc, 3, 3, 9)).is(Blocks.GLOWSTONE), "tithe gate did not fire"))
                 .thenExecute(() -> {
+                    BlockPos lo = at(inc, 2, 1, 6);
+                    int gold = rift(helper).getEntitiesOfClass(ItemEntity.class, new net.minecraft.world.phys.AABB(lo.getX(), lo.getY(), lo.getZ(),
+                            lo.getX() + 3, lo.getY() + 1, lo.getZ() + 3), e -> e.getItem().is(Items.GOLD_INGOT))
+                            .stream().mapToInt(e -> e.getItem().getCount()).sum();
+                    helper.assertTrue(gold == 2, "the take action should leave 2 of the 3 ingots, found " + gold);
+                })
+                .thenExecute(() -> {
                     ServerLevel rift = rift(helper);
                     ServerPlayer p = player.get();
                     DungeonScript.onStrike(rift, at(inc, 12, 2, 6), p, 1);

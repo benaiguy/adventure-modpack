@@ -3,7 +3,7 @@ air at y=1..3. Positions (x, y, z):
 
   entry (1,1,1)                          heart (22,1,10)
   lever sequence: levers (3,1,3) (5,1,3) (7,1,3), order 2nd, 3rd, 1st -> flag "levers", opens (9,1..2,3)
-  tithe: 3 gold ingots dropped in (2..4,1,6..8) -> glowstone at (3,3,9)
+  tithe: 3 gold ingots dropped in (2..4,1,6..8) -> glowstone at (3,3,9), and one ingot is taken
   cracked wall (12,1..2,6), 2 hits -> secret "nook" (13..14,1..2,6..7)
   spawner (10,1,10) (zombie)
   "crusher": box (15..21,1..3,1..4), boss zombie (hits 2, crush; short enough that the cobblestone at y=3 falls onto it, not into it), drop trigger: lever (16,1,4) drops it
@@ -32,7 +32,8 @@ def build(kit):
            message="Levers solved")
 
     d.gate("tithe", [((3, 3, 9), "minecraft:glowstone")],
-           d.when(entities=[d.in_box((2, 1, 6), (4, 1, 8), item="minecraft:gold_ingot", count=3)]))
+           d.when(entities=[d.in_box((2, 1, 6), (4, 1, 8), item="minecraft:gold_ingot", count=3)]),
+           actions=[d.act_take("minecraft:gold_ingot", (2, 1, 6), (4, 1, 8))])
 
     d.fill((12, 1, 5), (12, 3, 8), "minecraft:stone")
     d.set((12, 1, 6), "minecraft:cracked_stone_bricks")

@@ -189,6 +189,10 @@ def build(kit):
 
     lootkit.clear_scatter(d)
     d.skin("minecraft:sandstone")
+    # Sand on the bottom layer would fall into the void when the tomb is placed: bed it on sandstone.
+    for (x, y, z), b in list(d.blocks.items()):
+        if b == "minecraft:sand" and d.is_air((x, y - 1, z)):
+            d.set((x, y - 1, z), "minecraft:sandstone")
 
     d.view("overview", (100, 105, 110), (CX, 5, 48), ortho=32, clip_y=F + 6, caption="The whole tomb from above, roofs cut away")
     d.view("arrival", (CX, S + 1.6, 77), (CX, S + 1, 64), fov=75, caption="Arrival on the Tomb Steps")

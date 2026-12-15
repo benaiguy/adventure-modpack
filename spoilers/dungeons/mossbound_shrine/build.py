@@ -284,7 +284,7 @@ def build(kit):
             (nx1 - 1, S, nz0 + 1), (nx1 - 2, S, nz0 + 1), (nx1 - 1, S, nz0 + 2),
             (nx0 + 1, S, nz1 - 1), (nx1 - 1, S, nz1 - 1)])
     moss_carpet(nx0 + 1, nz0 + 1, nx1 - 1, nz1 - 1, 0.10)
-    d.scatter((nx0 + 1, S, nz0 + 1), (nx1 - 1, S, nz0 + 12), "minecraft:fern", 0.03)
+    d.scatter((nx0 + 1, S, nz0 + 1), (nx1 - 1, S, nz0 + 12), "minecraft:moss_carpet", 0.03)   # not ferns: they pop off stone
     # The Reliquary door: a Rift Lock framed in chiseled stone under a hood of mossy stairs.
     for y in range(S, S + 4):
         for x in range(CX - 1, CX + 2):

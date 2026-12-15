@@ -82,6 +82,31 @@ would shape them; with `d.skin(block)` set, a block goes behind every see-throug
   each door, even spacing (within one block) between doors, and mirror symmetry about the wall's centre
   whenever its doors are symmetric. Ben's group cares about symmetry: keep features mirrored too.
 
+- **Adventure mode** (Mossbound playtest, 2026-12-15). Players can't break webs, bushes or bars: every
+  spawner and breakable keeps at least one face open to air or water.
+- **Things that fall or pop off when the dungeon is placed.** Sand, gravel and concrete powder need a block
+  under them. Ground plants (grass, ferns, flowers, berry bushes, saplings) need soil under them (dirt, grass,
+  moss, mud...). Cave and weeping vines hang from their own kind or a full block (a top slab is not one); wall
+  vines cling to a full block.
+
+## Audit before every dungeon ships (Ben, 2026-12-15)
+
+The compiler and GameTests catch what they can (above). Then walk every puzzle, secret and boss by hand
+against this list, and write what you checked in the PR:
+
+1. **Adventure mode.** Can every step be done without breaking or placing a block? Every target you swing at
+   has a clear line from a spot a player can stand on (no plant, web, bars or slab in front of it).
+2. **Placement.** Nothing in the build depends on a block update that won't happen, or pops off when one
+   does (render the room; the renderer draws the placed state, not the settled one).
+3. **Leftovers.** After a mechanic runs and resets, nothing is left behind: dropped blocks, items players
+   fitted in (use `act_take`), water outside where it should be, mobs from a trigger that fires again.
+4. **Resets and repeats.** What happens if players fail it, leave halfway, do it twice, or do it in the wrong
+   order? A reset must never strand a key, a part or a player (falling into a drained pit, sealed in a room).
+5. **Solo and party.** Solvable by one player (a bow covers "two places at once") and not broken by four.
+6. **Hints.** Two independent clues per puzzle, at least one in the room, none that spell it out.
+7. **Softlocks.** Could a key, the only cog or the only lure mob be lost (dropped in lava, killed early, carried
+   out)? If so, give a way to get another.
+
 ## Mechanics (run by the mod, `DungeonRuntime`)
 
 - **Encounters** `d.encounter(id, min, max, waves, seal=cells, required=, boss=, boss_bar=, title=, cleared_message=)`:
@@ -102,7 +127,10 @@ would shape them; with `d.skin(block)` set, a block goes behind every see-throug
   with no entity, item or players it counts any living mob). `flags`: names set by actions and solved sequences. `touched`: a
   block a player struck (swing or arrow) or used (right-click: bells, buttons) in the last few ticks.
 - **Actions** `d.act_flag`, `act_clear_flag`, `act_place([(pos, block)])` (reset levers, flood, close a trap),
-  `act_drop([pos])` (those blocks fall), `act_spawn([(pos, mob)], encounter=)`, `act_message`, `act_title`,
+  `act_drop([pos])` (those blocks fall; one that lands on a `crush` boss is a hit, one that misses shatters
+  where it lands, so drop non-gravity blocks and nothing piles up), `act_take(item, a, b)` (uses up one item in
+  the box: a loose stack first, else from a player there; use it whenever players fit a part into the dungeon),
+  `act_spawn([(pos, mob)], encounter=)`, `act_message`, `act_title`,
   `act_sound(sound, pos=)`, `act_reset_sequence`. Gates take `actions=`; `d.trigger(id, when, actions)` is a gate
   with no cells that fires every time `when` turns true (`repeat`, `hold_ticks`, `cooldown_ticks` on both).
 - **Sequences** `d.sequence(id, steps, fail=, done=)`: steps (conditions) must turn true in order. A step out

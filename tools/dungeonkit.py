@@ -468,6 +468,13 @@ class Dungeon:
     def act_reset_sequence(self, sid):
         return {"type": "reset_sequence", "sequence": sid}
 
+    def act_take(self, item, a, b):
+        """Use up one `item` in the box a..b: a loose stack first, else from a player standing there. For a part
+        the players fit into the dungeon (a cog into a winch), so they don't keep it as well."""
+        lo = [min(u, v) for u, v in zip(self.T(a), self.T(b))]
+        hi = [max(u, v) for u, v in zip(self.T(a), self.T(b))]
+        return {"type": "take", "item": item, "positions": [lo, hi]}
+
     # ---------------------------------------------------------------- puzzles, secrets, spawners
     def sequence(self, sid, steps, flag=None, fail=(), done=()):
         """An ordered puzzle: steps (conditions) must turn true in order; out of turn = fail (progress
@@ -929,6 +936,44 @@ def lint(d):
             if not is_air(b):
                 errs.append(f"{why}: the line from {eye} to {where(target)} is blocked by {short_name(b)} at {where(c)}")
                 break
+
+    # Adventure mode can't break webs, bushes or bars (Ben's playtest, 2026-12-15): a spawner or a breakable
+    # needs at least one face open to air or water, or no sword can reach it.
+    def face_open(c):
+        return any(is_air(get(add(c, v, 1))) or short_name(get(add(c, v, 1))) == "minecraft:water" for v in FACE3.values())
+
+    for p, entity in d.spawners:
+        if not face_open(tuple(p)):
+            errs.append(f"spawner ({entity}) at {where(p)} is closed in on every side: leave one face open to air")
+    for br in d.breakables:
+        if not any(face_open(tuple(c)) for c in br["cells"]):
+            errs.append(f"breakable {br['id']} is closed in on every side: leave one face open to air")
+
+    # Plants that need soil pop off stone when the structure settles (like the Mossbound loft vine did).
+    soil = ("dirt", "grass_block", "moss_block", "rooted_dirt", "podzol", "mycelium", "coarse_dirt", "farmland", "mud",
+            "muddy_mangrove_roots", "pale_moss_block")
+    ground_plants = ("short_grass", "tall_grass", "fern", "large_fern", "sweet_berry_bush", "dandelion", "poppy",
+                     "blue_orchid", "allium", "azure_bluet", "oxeye_daisy", "cornflower", "lily_of_the_valley",
+                     "torchflower", "red_tulip", "orange_tulip", "white_tulip", "pink_tulip", "azalea",
+                     "flowering_azalea", "pink_petals", "oak_sapling", "spruce_sapling", "birch_sapling", "jungle_sapling",
+                     "acacia_sapling", "dark_oak_sapling", "cherry_sapling", "mangrove_propagule")
+    for p, b in blocks.items():
+        path = short_name(b).split(":", 1)[-1]
+        if short_name(b).startswith("minecraft:") and path in ground_plants:
+            under = get(add(p, FACE3["down"]))
+            upath = short_name(under).split(":", 1)[-1]
+            if props_of(b).get("half") == "upper" and upath == path:
+                continue
+            if upath not in soil:
+                errs.append(f"{path} at {where(p)} stands on {short_name(under)}, which it can't grow on (it pops off)")
+
+    # Gravity blocks over air or water fall out as soon as the dungeon is placed.
+    for p, b in blocks.items():
+        path = short_name(b).split(":", 1)[-1]
+        if path in ("sand", "red_sand", "gravel") or path.endswith("concrete_powder") or path.startswith("suspicious_"):
+            under = get(add(p, FACE3["down"]))
+            if is_air(under) or short_name(under) == "minecraft:water":
+                errs.append(f"{path} at {where(p)} has nothing under it: it falls when the dungeon is placed")
 
     # Rooms are furnished (Ben, 2026-12-14): no 5x5 patch of bare, open floor outside marked walkways and
     # arenas. Applies to dungeons that declare a size (every dungeon since the overhaul).

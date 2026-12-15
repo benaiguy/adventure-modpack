@@ -207,11 +207,13 @@ public record DungeonDefinition(String name, ResourceLocation structure, BlockPo
      * {@code place} (cells: put each block), {@code drop} (positions: those blocks fall; a falling block that
      * lands on a boss with {@code crush} counts as a hit), {@code spawn} (mobs; joined to {@code encounter}
      * if it's being fought), {@code message}/{@code title} (text), {@code sound} (sound at positions[0], or
-     * to every run member), {@code reset_sequence} (sequence).
+     * to every run member), {@code reset_sequence} (sequence), {@code take} (one {@code item} from the box
+     * positions[0]..positions[1]: a loose stack first, else a player standing there; a part fitted into the
+     * dungeon is used up, not kept).
      */
     public record Action(String type, Optional<String> flag, List<GateCell> cells, List<BlockPos> positions, List<Guardian> mobs,
                          Optional<String> encounter, Optional<String> text, Optional<ResourceLocation> sound, float volume, float pitch,
-                         Optional<String> sequence) {
+                         Optional<String> sequence, Optional<ResourceLocation> item) {
         public static final Codec<Action> CODEC = RecordCodecBuilder.create(i -> i.group(
                 Codec.STRING.fieldOf("type").forGetter(Action::type),
                 Codec.STRING.optionalFieldOf("flag").forGetter(Action::flag),
@@ -223,7 +225,8 @@ public record DungeonDefinition(String name, ResourceLocation structure, BlockPo
                 ResourceLocation.CODEC.optionalFieldOf("sound").forGetter(Action::sound),
                 Codec.floatRange(0, 16).optionalFieldOf("volume", 1F).forGetter(Action::volume),
                 Codec.floatRange(0.5F, 2F).optionalFieldOf("pitch", 1F).forGetter(Action::pitch),
-                Codec.STRING.optionalFieldOf("sequence").forGetter(Action::sequence)
+                Codec.STRING.optionalFieldOf("sequence").forGetter(Action::sequence),
+                ResourceLocation.CODEC.optionalFieldOf("item").forGetter(Action::item)
         ).apply(i, Action::new));
     }
 
