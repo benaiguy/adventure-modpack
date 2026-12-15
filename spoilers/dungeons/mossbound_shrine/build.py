@@ -600,7 +600,7 @@ def build(kit):
     d.view("nave", (CX, S + 2.5, 70), (CX, S + 1, 41), fov=80, caption="The Nave: colonnade, glow berries, the Rift Lock at the far end")
     d.view("nave_side", (CX + 9, S + 2, NZ), (nx0, S + 2, NZ), fov=85, caption="The Nave's west wall: the Kneeling Chapel door, framed")
     d.view("kneeling", (nx0 - 1, S + 1.6, NZ), (wx0, S + 1, NZ), fov=80, caption="The Kneeling Chapel: two statues, two plates, the shrine wall")
-    d.view("garden", (nx1 + 1, S + 1.6, NZ), (gx1, S + 1, NZ), fov=80, caption="The Vine Garden; the lever is in the vines")
+    d.view("garden", (nx1 + 1, S + 1.6, NZ), (gx1, S + 1, NZ), fov=80, caption="The Vine Garden: the vine wall with its root knots")
     d.view("garden_cage", (gcx, S + 2, NZ + 5), (gcx, S + 1, gz0), fov=75, caption="The root cage in the garden's north wall")
     d.view("reliquary", (CX, S + 3, nz0 - 1.5), (CX, S + 2, rz0), fov=80, caption="The Reliquary: the Mossback's hall, the heart on its dais")
     d.view("boulders", (CX, S + 1.6, rz1 - 2), (CX, BY, BZ - 2), fov=85, caption="The three moss boulders over the Mossback's hall")

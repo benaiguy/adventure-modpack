@@ -130,9 +130,13 @@ public record DungeonDefinition(String name, ResourceLocation structure, BlockPo
     }
 
     public record GateCell(BlockPos pos, BlockState open) {
+        /** A block from a mod that isn't loaded (Create in the GameTest server) becomes air, not a load failure. */
+        static final Codec<BlockState> LENIENT_STATE = BlockState.CODEC.orElse(
+                err -> net.adventurepack.incursions.Incursions.LOGGER.warn("Incursions: dungeon block skipped: {}", err),
+                net.minecraft.world.level.block.Blocks.AIR.defaultBlockState());
         public static final Codec<GateCell> CODEC = RecordCodecBuilder.create(i -> i.group(
                 BlockPos.CODEC.fieldOf("pos").forGetter(GateCell::pos),
-                BlockState.CODEC.fieldOf("open").forGetter(GateCell::open)
+                LENIENT_STATE.fieldOf("open").forGetter(GateCell::open)
         ).apply(i, GateCell::new));
     }
 
