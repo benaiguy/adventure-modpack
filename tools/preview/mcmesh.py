@@ -535,7 +535,7 @@ def build_mesh(structure, out_dir, ambient=0.1, gamma=0.5, cut_y=None, flat=Fals
                 faces[face] = {"texture": tex, "tintindex": 0}
             if faces:
                 parts.append(([{"from": [0, 0, 0], "to": [16, top, 16], "faces": faces}], {}, 0, 0))
-        elif models and not name.endswith("decorated_pot"):
+        elif models and not name.endswith("decorated_pot") and builtin_elements(name, props)[0] is None:
             for mid, rx, ry, uvlock in models:
                 m = load_model(mid)
                 if m is None:

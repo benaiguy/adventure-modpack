@@ -66,6 +66,15 @@ public final class Incursion {
     /** Encounters fighting right now: id -> its living mobs, and the wave they belong to. */
     public final java.util.Map<String, Set<UUID>> encounterMobs = new java.util.HashMap<>();
     public final java.util.Map<String, Integer> encounterWave = new java.util.HashMap<>();
+    /** Named switches set by dungeon actions and finished sequences (see {@link DungeonScript}). */
+    public final Set<String> flags = new HashSet<>();
+    /** Secrets found this run. */
+    public final Set<String> foundSecrets = new HashSet<>();
+    /** The boss of each encounter being fought, and the boss phase it has reached. */
+    public final java.util.Map<String, UUID> encounterBoss = new java.util.HashMap<>();
+    public final java.util.Map<String, Integer> bossPhase = new java.util.HashMap<>();
+    /** Puzzle and boss timers and edges; not saved. */
+    final DungeonState live = new DungeonState();
     /** Ticks an active encounter has had no living player inside; not saved. */
     final java.util.Map<String, Integer> encounterEmpty = new java.util.HashMap<>();
     /** Boss bars of active encounters; not saved. */
@@ -137,11 +146,16 @@ public final class Incursion {
         tag.put("players", writeUuids(playersInside));
         tag.put("clearedEncounters", writeStrings(clearedEncounters));
         tag.put("openedGates", writeStrings(openedGates));
+        tag.put("flags", writeStrings(flags));
+        tag.put("foundSecrets", writeStrings(foundSecrets));
         CompoundTag active = new CompoundTag();
         encounterMobs.forEach((id, mobs) -> {
             CompoundTag e = new CompoundTag();
             e.put("mobs", writeUuids(mobs));
             e.putInt("wave", encounterWave.getOrDefault(id, 0));
+            UUID boss = encounterBoss.get(id);
+            if (boss != null) e.putString("boss", boss.toString());
+            e.putInt("bossPhase", bossPhase.getOrDefault(id, 0));
             active.put(id, e);
         });
         tag.put("activeEncounters", active);
@@ -177,12 +191,22 @@ public final class Incursion {
         readUuids(tag.getList("players", Tag.TAG_STRING), inc.playersInside);
         readStrings(tag.getList("clearedEncounters", Tag.TAG_STRING), inc.clearedEncounters);
         readStrings(tag.getList("openedGates", Tag.TAG_STRING), inc.openedGates);
+        readStrings(tag.getList("flags", Tag.TAG_STRING), inc.flags);
+        readStrings(tag.getList("foundSecrets", Tag.TAG_STRING), inc.foundSecrets);
         CompoundTag active = tag.getCompound("activeEncounters");
         for (String id : active.getAllKeys()) {
             Set<UUID> mobs = new HashSet<>();
             readUuids(active.getCompound(id).getList("mobs", Tag.TAG_STRING), mobs);
             inc.encounterMobs.put(id, mobs);
-            inc.encounterWave.put(id, active.getCompound(id).getInt("wave"));
+            CompoundTag e = active.getCompound(id);
+            inc.encounterWave.put(id, e.getInt("wave"));
+            if (e.contains("boss")) {
+                try {
+                    inc.encounterBoss.put(id, UUID.fromString(e.getString("boss")));
+                } catch (IllegalArgumentException ignored) {
+                }
+            }
+            inc.bossPhase.put(id, e.getInt("bossPhase"));
         }
         return Optional.of(inc);
     }
