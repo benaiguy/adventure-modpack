@@ -59,3 +59,7 @@ visual-workbench
 comforts
 rightclickharvest
 natures-compass
+trash-cans
+trashslot
+sophisticated-storage
+chisels-bits

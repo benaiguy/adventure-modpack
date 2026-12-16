@@ -2,7 +2,7 @@
 
 Minecraft 1.21.1, neoforge = "21.1.268"
 
-## Added or present (61)
+## Added or present (65)
 - create (already in pack)
 - sable (already in pack)
 - create-aeronautics (already in pack)
@@ -59,6 +59,10 @@ Minecraft 1.21.1, neoforge = "21.1.268"
 - comforts (already in pack)
 - rightclickharvest (already in pack)
 - natures-compass (already in pack)
+- trash-cans (Modrinth)
+- trashslot (Modrinth)
+- sophisticated-storage (Modrinth)
+- chisels-bits (CurseForge)
 - modernfix (already in pack)
 - ferrite-core (already in pack)
 - lithium (already in pack)
@@ -75,6 +79,7 @@ Minecraft 1.21.1, neoforge = "21.1.268"
 - balm: Balm, balm-neoforge-1.21.1-21.0.68.jar, side=both
 - bits-n-tracks-ce: Create: Bits 'n' Tracks Community Edition, bits_n_tracks-3.0.4.jar, side=both
 - carry-on: Carry On, carryon-neoforge-1.21.1-2.2.6.13.jar, side=both
+- chisels-bits: Chisels & Bits - For Forge, chisels-and-bits-neoforge-21.1.41.jar, side=both
 - chunky: Chunky, Chunky-NeoForge-1.4.23.jar, side=both
 - comforts: Comforts, comforts-neoforge-9.0.5+1.21.1.jar, side=both
 - copycats-plus-aeronautics-weight: Copycats+ aeronautics weight, aerocopycats-1.1.1.jar, side=both
@@ -138,9 +143,14 @@ Minecraft 1.21.1, neoforge = "21.1.268"
 - sodium: Sodium, sodium-neoforge-0.8.13+mc1.21.1.jar, side=client
 - sophisticated-backpacks: Sophisticated Backpacks, sophisticatedbackpacks-1.21.1-3.26.23.2263.jar, side=both
 - sophisticated-core: Sophisticated Core, sophisticatedcore-1.21.1-1.5.44.2506.jar, side=both
+- sophisticated-storage: Sophisticated Storage, sophisticatedstorage-1.21.1-1.6.28.2278.jar, side=both
 - spark: spark, spark-1.10.124-neoforge.jar, side=both
 - steam-n-rails-neoforge: Steam 'n' Rails Neoforge, railways-0.3.0-beta.2+neoforge-mc1.21.1.jar, side=both
 - strut-your-stuff: Strut Your Stuff (Struts), struts-1.3.1.jar, side=both
+- supermartijn642s-config-lib: SuperMartijn642's Config Lib, supermartijn642configlib-1.1.8-neoforge-mc1.21.jar, side=both
+- supermartijn642s-core-lib: SuperMartijn642's Core Lib, supermartijn642corelib-1.1.28-neoforge-mc1.21.jar, side=both
+- trash-cans: Trash Cans, trashcans-1.1.2-neoforge-mc1.21.jar, side=both
+- trashslot: TrashSlot, trashslot-neoforge-1.21.1-21.1.11.jar, side=both
 - visual-workbench: Visual Workbench, VisualWorkbench-v21.1.2-1.21.1-NeoForge.jar, side=both
 - waystones-sable: Waystones: Sable (Create Aeronautics Addon), waystonessable-2.0.0-SNAPSHOT.jar, side=both
 - waystones: Waystones, waystones-neoforge-1.21.1-21.1.48.jar, side=both
