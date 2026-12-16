@@ -167,6 +167,12 @@ public final class DungeonMechanicsGameTests {
                 .thenWaitUntil(() -> helper.assertTrue(inc.encounterMobs.containsKey("fight")
                         && !inc.encounterMobs.get("fight").isEmpty(), "fight did not start"))
                 .thenExecute(() -> {
+                    // Just outside the box (against the wall, by the seal): still in the fight.
+                    moveTo(playerRef.get(), rift(helper), at(inc, 4, 1, 2));
+                })
+                .thenIdle(140)   // longer than an empty fight waits before it resets
+                .thenExecute(() -> {
+                    helper.assertTrue(inc.encounterMobs.containsKey("fight"), "the fight reset with a player right beside its box");
                     firstMob.set(inc.encounterMobs.get("fight").iterator().next());
                     // Step back out through the seal's spot (tests may move through blocks) to the entry.
                     moveTo(playerRef.get(), rift(helper), at(inc, 1, 1, 2));
