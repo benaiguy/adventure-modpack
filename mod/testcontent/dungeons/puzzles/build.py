@@ -9,6 +9,7 @@ air at y=1..3. Positions (x, y, z):
   "crusher": box (15..21,1..3,1..4), boss zombie (hits 2, crush; short enough that the cobblestone at y=3 falls onto it, not into it), drop trigger: lever (16,1,4) drops it
              (18,3,2); hazard: boss in pit box (20..21,1..2,1..2)
   missed drop: lever (6,1,10) drops the mossy cobblestone at (7,3,9) onto bare floor; it must shatter, not stay
+  flood: lever (19,1,5) on puts water at (21,1,5), off takes it away; the ladder at (22,1,5) follows it
   "warded": box (15..21,1..3,7..10), boss zombie shielded until the bell (17,1,10) is rung, open 40 ticks
 """
 
@@ -53,6 +54,14 @@ def build(kit):
     d.set((7, 3, 9), "minecraft:mossy_cobblestone")
     d.set((6, 1, 10), off)
     d.trigger("miss", d.when(blocks=[((6, 1, 10), "minecraft:lever", {"powered": "true"})]), [d.act_drop([(7, 3, 9)])])
+
+    flood_lever = (19, 1, 5)
+    d.set(flood_lever, off)
+    d.set((22, 1, 5), "minecraft:ladder[facing=west,waterlogged=false]")
+    d.trigger("flood", d.when(blocks=[(flood_lever, "minecraft:lever", {"powered": "true"})]),
+              [d.act_place([((21, 1, 5), "minecraft:water")])])
+    d.trigger("unflood", d.when(blocks=[(flood_lever, "minecraft:lever", {"powered": "false"})]),
+              [d.act_place([((21, 1, 5), "minecraft:air")])])
 
     d.set((17, 1, 10), "minecraft:bell[attachment=floor,facing=north,powered=false]")
     warded = d.boss_script(shield=d.when(touched=[(17, 1, 10)]), vulnerable_ticks=40)

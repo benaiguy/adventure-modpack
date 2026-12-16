@@ -126,7 +126,14 @@ public final class DungeonScript {
             case "set_flag" -> a.flag().ifPresent(inc.flags::add);
             case "clear_flag" -> a.flag().ifPresent(inc.flags::remove);
             case "place" -> {
-                for (GateCell cell : a.cells()) DungeonRuntime.place(rift, inc.dungeonOrigin.offset(cell.pos()), cell.open());
+                Set<BlockPos> wet = new java.util.HashSet<>();
+                for (GateCell cell : a.cells()) {
+                    BlockPos pos = inc.dungeonOrigin.offset(cell.pos());
+                    boolean wasWater = rift.getFluidState(pos).is(net.minecraft.tags.FluidTags.WATER);
+                    DungeonRuntime.place(rift, pos, cell.open());
+                    if (wasWater != rift.getFluidState(pos).is(net.minecraft.tags.FluidTags.WATER)) wet.add(pos);
+                }
+                if (!wet.isEmpty()) DungeonRuntime.followWater(rift, wet);
             }
             case "drop" -> {
                 for (BlockPos rel : a.positions()) {
@@ -298,7 +305,11 @@ public final class DungeonScript {
         for (Secret s : def.secrets()) {
             if (inc.foundSecrets.contains(s.id())) continue;
             for (ServerPlayer p : alive) {
-                if (!DungeonDefinition.inBox(s.min(), s.max(), p.blockPosition().subtract(inc.dungeonOrigin))) continue;
+                // By the body, not the feet's block: on a carpet or mud the feet sit just under the box.
+                BlockPos lo = inc.dungeonOrigin.offset(s.min()), hi = inc.dungeonOrigin.offset(s.max());
+                AABB box = new AABB(Math.min(lo.getX(), hi.getX()), Math.min(lo.getY(), hi.getY()) - 0.5, Math.min(lo.getZ(), hi.getZ()),
+                        Math.max(lo.getX(), hi.getX()) + 1, Math.max(lo.getY(), hi.getY()) + 1, Math.max(lo.getZ(), hi.getZ()) + 1);
+                if (!p.getBoundingBox().intersects(box)) continue;
                 inc.foundSecrets.add(s.id());
                 Component msg = Component.literal("Secret found! (" + inc.foundSecrets.size() + " of " + def.secrets().size() + ")")
                         .withStyle(ChatFormatting.LIGHT_PURPLE);
