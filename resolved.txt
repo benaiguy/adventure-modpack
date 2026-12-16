@@ -64,3 +64,4 @@ chisels-bits
 sophisticated-backpacks
 sophisticated-storage
 jei
+simple-voice-chat

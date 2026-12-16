@@ -2,7 +2,7 @@
 
 Minecraft 1.21.1, neoforge = "21.1.268"
 
-## Added or present (66)
+## Added or present (67)
 - create (already in pack)
 - sable (already in pack)
 - create-aeronautics (already in pack)
@@ -64,6 +64,7 @@ Minecraft 1.21.1, neoforge = "21.1.268"
 - trashslot (already in pack)
 - sophisticated-storage (already in pack)
 - chisels-bits (already in pack)
+- simple-voice-chat (Modrinth)
 - modernfix (already in pack)
 - ferrite-core (already in pack)
 - lithium (already in pack)
@@ -142,6 +143,7 @@ Minecraft 1.21.1, neoforge = "21.1.268"
 - sable: Sable, sable-neoforge-1.21.1-2.0.6.jar, side=both
 - sablecompat: Sable: Physics Compat, sablephysicscompat-1.3.0.jar, side=both
 - shtreimel-sable-server-utility: Shtreimel - Sable Utility, shtreimel-neoforge-1.21.1-0.7.0.jar, side=server
+- simple-voice-chat: Simple Voice Chat, voicechat-neoforge-1.21.1-2.6.28.jar, side=both
 - slice-and-dice: Create Slice & Dice, sliceanddice-4.3.4-neoforge.jar, side=both
 - sodium: Sodium, sodium-neoforge-0.8.13+mc1.21.1.jar, side=client
 - sophisticated-backpacks: Sophisticated Backpacks, sophisticatedbackpacks-1.21.1-3.26.27.2292.jar, side=both
