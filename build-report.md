@@ -55,7 +55,7 @@ Minecraft 1.21.1, neoforge = "21.1.268"
 - jade (already in pack)
 - carry-on (already in pack)
 - emi (already in pack)
-- jei (Modrinth)
+- jei (already in pack)
 - visual-workbench (already in pack)
 - comforts (already in pack)
 - rightclickharvest (already in pack)
