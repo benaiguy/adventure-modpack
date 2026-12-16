@@ -354,6 +354,37 @@ public final class DungeonRuntime {
         level.setBlock(pos, Block.updateFromNeighbourShapes(state, level, pos), Block.UPDATE_ALL);
     }
 
+    /**
+     * Water placed or taken away by an action (a lock filling, a channel draining): waterloggable blocks
+     * beside those cells (ladders, signs, stairs, slabs) follow it. A block is wet while water touches it
+     * from a side or from above, and dry once none does.
+     */
+    static void followWater(ServerLevel level, Set<BlockPos> changed) {
+        var logged = net.minecraft.world.level.block.state.properties.BlockStateProperties.WATERLOGGED;
+        java.util.ArrayDeque<BlockPos> todo = new java.util.ArrayDeque<>();
+        Set<BlockPos> seen = new HashSet<>();
+        for (BlockPos c : changed) {
+            for (net.minecraft.core.Direction d : net.minecraft.core.Direction.values()) todo.add(c.relative(d));
+        }
+        // Through connected waterloggable blocks too (a flight of stairs under the water), but not far.
+        while (!todo.isEmpty() && seen.size() < 512) {
+            BlockPos n = todo.poll();
+            if (!seen.add(n)) continue;
+            BlockState st = level.getBlockState(n);
+            if (!st.hasProperty(logged)) continue;
+            boolean wet = false;
+            for (net.minecraft.core.Direction from : net.minecraft.core.Direction.values()) {
+                if (from != net.minecraft.core.Direction.DOWN && level.getBlockState(n.relative(from)).is(net.minecraft.world.level.block.Blocks.WATER)
+                        && level.getFluidState(n.relative(from)).isSource()) {   // a source: flowing water drains away on its own
+                    wet = true;
+                    break;
+                }
+            }
+            if (st.getValue(logged) != wet) level.setBlock(n, st.setValue(logged, wet), Block.UPDATE_ALL);
+            for (net.minecraft.core.Direction d : net.minecraft.core.Direction.values()) todo.add(n.relative(d));
+        }
+    }
+
     private static BlockPos centre(Incursion inc, Encounter e) {
         return inc.dungeonOrigin.offset((e.min().getX() + e.max().getX()) / 2, e.min().getY(), (e.min().getZ() + e.max().getZ()) / 2);
     }

@@ -126,7 +126,14 @@ public final class DungeonScript {
             case "set_flag" -> a.flag().ifPresent(inc.flags::add);
             case "clear_flag" -> a.flag().ifPresent(inc.flags::remove);
             case "place" -> {
-                for (GateCell cell : a.cells()) DungeonRuntime.place(rift, inc.dungeonOrigin.offset(cell.pos()), cell.open());
+                Set<BlockPos> wet = new java.util.HashSet<>();
+                for (GateCell cell : a.cells()) {
+                    BlockPos pos = inc.dungeonOrigin.offset(cell.pos());
+                    boolean wasWater = rift.getFluidState(pos).is(net.minecraft.tags.FluidTags.WATER);
+                    DungeonRuntime.place(rift, pos, cell.open());
+                    if (wasWater != rift.getFluidState(pos).is(net.minecraft.tags.FluidTags.WATER)) wet.add(pos);
+                }
+                if (!wet.isEmpty()) DungeonRuntime.followWater(rift, wet);
             }
             case "drop" -> {
                 for (BlockPos rel : a.positions()) {

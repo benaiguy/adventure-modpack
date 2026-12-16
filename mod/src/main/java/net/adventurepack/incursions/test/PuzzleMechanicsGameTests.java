@@ -233,6 +233,23 @@ public final class PuzzleMechanicsGameTests {
                 .thenSucceed();
     }
 
+    /** Water an action places or takes away carries the waterlogging of the blocks beside it with it. */
+    @GameTest(template = PLATFORM, timeoutTicks = 600)
+    public static void waterloggedBlocksFollowPlacedWater(GameTestHelper helper) {
+        Incursion inc = start(helper);
+        AtomicReference<ServerPlayer> player = new AtomicReference<>();
+        var logged = net.minecraft.world.level.block.state.properties.BlockStateProperties.WATERLOGGED;
+        open(helper, inc, player)
+                .thenExecute(() -> setLever(rift(helper), at(inc, 19, 1, 5), true))
+                .thenWaitUntil(() -> helper.assertTrue(rift(helper).getBlockState(at(inc, 22, 1, 5)).getValue(logged),
+                        "the ladder beside the new water did not get wet"))
+                .thenExecute(() -> setLever(rift(helper), at(inc, 19, 1, 5), false))
+                .thenWaitUntil(() -> helper.assertTrue(!rift(helper).getBlockState(at(inc, 22, 1, 5)).getValue(logged),
+                        "the ladder stayed waterlogged after the water was taken away"))
+                .thenExecute(() -> close(helper, inc, player.get()))
+                .thenSucceed();
+    }
+
     /** A shielded boss takes no damage until the bell rings, then only for its window. */
     @GameTest(template = PLATFORM, timeoutTicks = 900)
     public static void shieldedBossOpensOnBell(GameTestHelper helper) {
