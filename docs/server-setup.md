@@ -32,6 +32,9 @@ packwiz-installer in **server mode**, which skips client-only mods.
 7. Run `start.bat` once. It stops and asks you to accept the EULA: open `eula.txt`, set `eula=true`, and run `start.bat` again.
 8. Forward TCP port **25565** on your router to this PC, and allow Java through Windows Firewall.
    If port forwarding isn't possible, use a tunnel such as [playit.gg](https://playit.gg/).
+9. For proximity voice chat (Simple Voice Chat), also forward **UDP** port **24454** to this PC and allow it
+   through Windows Firewall. It's UDP, not TCP, and it's separate from 25565. Without it, the game works but
+   players see a "voice chat not connected" icon. If you use a tunnel instead, it must carry UDP 24454 too.
 
 ## Recommended first-run steps
 

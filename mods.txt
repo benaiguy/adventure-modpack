@@ -86,6 +86,10 @@ trashslot
 sophisticated-storage
 chisels-bits
 
+## Voice
+# Proximity voice chat. Server host must forward UDP 24454 (see docs/server-setup.md).
+simple-voice-chat
+
 ## Performance and admin
 modernfix
 ferrite-core
