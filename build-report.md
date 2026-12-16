@@ -2,7 +2,7 @@
 
 Minecraft 1.21.1, neoforge = "21.1.268"
 
-## Added or present (60)
+## Added or present (61)
 - create (already in pack)
 - sable (already in pack)
 - create-aeronautics (already in pack)
@@ -58,6 +58,7 @@ Minecraft 1.21.1, neoforge = "21.1.268"
 - visual-workbench (already in pack)
 - comforts (already in pack)
 - rightclickharvest (already in pack)
+- natures-compass (Modrinth)
 - modernfix (already in pack)
 - ferrite-core (already in pack)
 - lithium (already in pack)
@@ -124,6 +125,7 @@ Minecraft 1.21.1, neoforge = "21.1.268"
 - more-wheels: More Wheels, morewheels-1.0.1+mc1.21.1.jar, side=both
 - mouse-tweaks: Mouse Tweaks, MouseTweaks-neoforge-mc1.21-2.26.1.jar, side=client
 - mowzies-mobs: Mowzie's Mobs, mowziesmobs-1.21.1-1.8.2.jar, side=both
+- natures-compass: Nature's Compass, NaturesCompass-1.21.1-3.4.0-neoforge.jar, side=both
 - puzzles-lib: Puzzles Lib, puzzleslib-v21.1.66-mc1.21.1+neoforge.jar, side=both
 - redomesticate: Redomesticate, redomesticate-2.2.1+1.21.1-neoforge.jar, side=both
 - rhino: Rhino, rhino-2101.2.7-build.85.jar, side=both

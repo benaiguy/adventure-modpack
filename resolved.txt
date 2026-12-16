@@ -58,3 +58,4 @@ carry-on
 visual-workbench
 comforts
 rightclickharvest
+natures-compass
