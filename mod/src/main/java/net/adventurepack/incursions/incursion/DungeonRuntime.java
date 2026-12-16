@@ -118,22 +118,38 @@ public final class DungeonRuntime {
 
     // ------------------------------------------------------------------ encounters
 
-    private static List<ServerPlayer> inside(Incursion inc, Encounter e, List<ServerPlayer> alive) {
+    /**
+     * Players in the encounter's box, by their body rather than the block at their feet: someone standing on
+     * mud, a slab or a carpet has feet a little below the box's floor, and still counts. {@code margin}
+     * widens the box (blocks) to every side and {@code below} adds depth under it.
+     */
+    private static List<ServerPlayer> inside(Incursion inc, Encounter e, List<ServerPlayer> alive, double margin, double below) {
+        BlockPos lo = inc.dungeonOrigin.offset(e.min());
+        BlockPos hi = inc.dungeonOrigin.offset(e.max());
+        net.minecraft.world.phys.AABB box = new net.minecraft.world.phys.AABB(lo.getX() - margin, lo.getY() - margin - below, lo.getZ() - margin,
+                hi.getX() + 1 + margin, hi.getY() + 1 + margin, hi.getZ() + 1 + margin);
         List<ServerPlayer> in = new ArrayList<>();
         for (ServerPlayer p : alive) {
-            if (e.contains(p.blockPosition().subtract(inc.dungeonOrigin))) in.add(p);
+            if (p.getBoundingBox().intersects(box)) in.add(p);
         }
         return in;
     }
 
+    /**
+     * Once a fight is on, the players keep it going from a little outside its box too: pressed against a
+     * wall, swimming down in a pool, on a ledge above. It only resets when everyone has really left.
+     */
+    private static final double STAY_MARGIN = 3.0, STAY_BELOW = 4.0;
+
     private static void tickEncounter(MinecraftServer server, ServerLevel rift, Incursion inc, DungeonDefinition def, Encounter e,
                                       List<ServerPlayer> alive) {
-        List<ServerPlayer> in = inside(inc, e, alive);
         Set<UUID> mobs = inc.encounterMobs.get(e.id());
         if (mobs == null) {
-            if (!in.isEmpty()) start(server, rift, inc, e, in);
+            List<ServerPlayer> entering = inside(inc, e, alive, 0, 0.5);
+            if (!entering.isEmpty()) start(server, rift, inc, e, entering);
             return;
         }
+        List<ServerPlayer> in = inside(inc, e, alive, STAY_MARGIN, STAY_BELOW);
         if (in.isEmpty()) {
             // Nobody alive inside: don't count mobs in unloaded chunks as dead; reset after a while.
             int empty = inc.encounterEmpty.merge(e.id(), INTERVAL, Integer::sum);
