@@ -79,6 +79,7 @@ emi
 visual-workbench
 comforts
 rightclickharvest
+natures-compass
 
 ## Performance and admin
 modernfix
