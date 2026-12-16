@@ -25,3 +25,7 @@ portals that hold lead into pocket-dimension dungeons. Raids, dungeons and loot 
     versionRange="${minecraft_version_range}"
     ordering="NONE"
     side="BOTH"
+
+# Client crash guards for other mods (see net.adventurepack.incursions.mixin).
+[[mixins]]
+    config="incursions.mixins.json"
