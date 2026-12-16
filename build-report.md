@@ -47,7 +47,7 @@ Minecraft 1.21.1, neoforge = "21.1.268"
 - redomesticate (already in pack)
 - ftb-chunks-forge (already in pack)
 - lootr (already in pack)
-- sophisticated-backpacks (already in pack)
+- sophisticated-backpacks (Modrinth)
 - artifacts (already in pack)
 - appleskin (already in pack)
 - mouse-tweaks (already in pack)
@@ -59,10 +59,10 @@ Minecraft 1.21.1, neoforge = "21.1.268"
 - comforts (already in pack)
 - rightclickharvest (already in pack)
 - natures-compass (already in pack)
-- trash-cans (Modrinth)
-- trashslot (Modrinth)
+- trash-cans (already in pack)
+- trashslot (already in pack)
 - sophisticated-storage (Modrinth)
-- chisels-bits (CurseForge)
+- chisels-bits (already in pack)
 - modernfix (already in pack)
 - ferrite-core (already in pack)
 - lithium (already in pack)
@@ -141,8 +141,8 @@ Minecraft 1.21.1, neoforge = "21.1.268"
 - shtreimel-sable-server-utility: Shtreimel - Sable Utility, shtreimel-neoforge-1.21.1-0.7.0.jar, side=server
 - slice-and-dice: Create Slice & Dice, sliceanddice-4.3.4-neoforge.jar, side=both
 - sodium: Sodium, sodium-neoforge-0.8.13+mc1.21.1.jar, side=client
-- sophisticated-backpacks: Sophisticated Backpacks, sophisticatedbackpacks-1.21.1-3.26.23.2263.jar, side=both
-- sophisticated-core: Sophisticated Core, sophisticatedcore-1.21.1-1.5.44.2506.jar, side=both
+- sophisticated-backpacks: Sophisticated Backpacks, sophisticatedbackpacks-1.21.1-3.26.27.2292.jar, side=both
+- sophisticated-core: Sophisticated Core, sophisticatedcore-1.21.1-1.5.49.2524.jar, side=both
 - sophisticated-storage: Sophisticated Storage, sophisticatedstorage-1.21.1-1.6.28.2278.jar, side=both
 - spark: spark, spark-1.10.124-neoforge.jar, side=both
 - steam-n-rails-neoforge: Steam 'n' Rails Neoforge, railways-0.3.0-beta.2+neoforge-mc1.21.1.jar, side=both
