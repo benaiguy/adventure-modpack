@@ -64,7 +64,7 @@ Minecraft 1.21.1, neoforge = "21.1.268"
 - trashslot (already in pack)
 - sophisticated-storage (already in pack)
 - chisels-bits (already in pack)
-- simple-voice-chat (Modrinth)
+- simple-voice-chat (already in pack)
 - modernfix (already in pack)
 - ferrite-core (already in pack)
 - lithium (already in pack)
