@@ -58,7 +58,7 @@ Minecraft 1.21.1, neoforge = "21.1.268"
 - visual-workbench (already in pack)
 - comforts (already in pack)
 - rightclickharvest (already in pack)
-- natures-compass (Modrinth)
+- natures-compass (already in pack)
 - modernfix (already in pack)
 - ferrite-core (already in pack)
 - lithium (already in pack)
