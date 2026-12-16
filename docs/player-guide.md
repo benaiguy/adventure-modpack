@@ -67,6 +67,21 @@ So all four of you share one quest book, make a party first (the first quest exp
 
 Then follow the quests from the top. The **Rift Field Guide** chapter explains how rifts work.
 
+## Voice chat
+
+The pack has **proximity voice chat**: you hear each other only when you're close in game, and voices get
+quieter with distance (about 48 blocks max).
+
+1. The first time you join, a short setup screen asks you to pick your microphone. If it doesn't, press **V**.
+2. By default you hold **Caps Lock** to talk (push to talk). In the **V** menu you can switch to voice activation
+   or change the key.
+3. Press **M** to mute your mic, and use the **V** menu to adjust anyone's volume.
+4. Want to talk to someone far away? In the **V** menu, open **Groups** and make a group: everyone in it hears
+   each other anywhere on the server.
+
+A crossed-out speaker icon in the corner means voice chat couldn't connect. Tell Ben (his server needs one extra
+port opened).
+
 ## The pack updates itself
 
 Every time you press Play, the pack checks for changes and downloads only what's new, so you'll always match
@@ -82,6 +97,7 @@ the server. You never need to reinstall. If Ben says "I updated the pack", just 
 | "Outdated client" or "mod mismatch" when joining | Your pack is behind the server. Close Minecraft fully and launch again so it updates. |
 | "Can't connect to server" / "Connection timed out" | Check the address with Ben, and make sure his server is running. |
 | Prism says you don't own Minecraft | Sign in with the Microsoft account that bought Minecraft: Java Edition (step 2). |
+| Nobody can hear me / crossed-out speaker icon | Press **V** and check your microphone is picked and not muted (**M**). If the icon is crossed out for everyone, Ben's server needs UDP port 24454 opened. |
 | Something else | Right-click **Adventure Pack** → **Folder**, open the `logs` folder, and send Ben the `latest.log` file along with a screenshot. |
 
 Have fun, and watch out for portals.
