@@ -2,7 +2,7 @@
 
 Minecraft 1.21.1, neoforge = "21.1.268"
 
-## Added or present (65)
+## Added or present (66)
 - create (already in pack)
 - sable (already in pack)
 - create-aeronautics (already in pack)
@@ -55,6 +55,7 @@ Minecraft 1.21.1, neoforge = "21.1.268"
 - jade (already in pack)
 - carry-on (already in pack)
 - emi (already in pack)
+- jei (Modrinth)
 - visual-workbench (already in pack)
 - comforts (already in pack)
 - rightclickharvest (already in pack)
@@ -119,6 +120,7 @@ Minecraft 1.21.1, neoforge = "21.1.268"
 - inventory-profiles-next: Inventory Profiles Next, InventoryProfilesNext-neoforge-1.21.1-2.2.5.jar, side=client
 - jade: Jade 🔍, Jade-1.21.1-NeoForge-15.10.6.jar, side=both
 - jamlib: JamLib, jamlib-neoforge-1.3.6+1.21.1.jar, side=both
+- jei: Just Enough Items (JEI), jei-1.21.1-neoforge-19.76.1.484.jar, side=both
 - kotlin-for-forge: Kotlin for Forge, kotlinforforge-5.13.0-all.jar, side=both
 - kubejs: KubeJS, kubejs-neoforge-2101.7.2-build.381.jar, side=both
 - l_enders-cataclysm: L_Ender's Cataclysm, L_Ender's Cataclysm 1.21.1-3.33.jar, side=both
@@ -126,6 +128,7 @@ Minecraft 1.21.1, neoforge = "21.1.268"
 - lionfish-api: Lionfish-API, lionfishapi-3.1.jar, side=both
 - lithium: Lithium, lithium-neoforge-0.15.4+mc1.21.1.jar, side=both
 - lootr: Lootr, lootr-neoforge-1.21.1-1.11.38.127.jar, side=both
+- mezzconfig: MezzConfig, mezz_config-1.21.1-neoforge-0.7.4-standalone.jar, side=both
 - modernfix: ModernFix, modernfix-neoforge-5.28.0+mc1.21.1.jar, side=both
 - more-wheels: More Wheels, morewheels-1.0.1+mc1.21.1.jar, side=both
 - mouse-tweaks: Mouse Tweaks, MouseTweaks-neoforge-mc1.21-2.26.1.jar, side=client

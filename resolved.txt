@@ -63,3 +63,4 @@ trashslot
 chisels-bits
 sophisticated-backpacks
 sophisticated-storage
+jei

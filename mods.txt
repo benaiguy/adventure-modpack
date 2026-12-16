@@ -76,6 +76,7 @@ inventory-profiles-next
 jade
 carry-on
 emi
+jei
 visual-workbench
 comforts
 rightclickharvest
