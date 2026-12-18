@@ -217,8 +217,20 @@ public final class IncursionScheduler {
      */
     public static Optional<ResourceLocation> pickLootDungeon(Map<ResourceLocation, net.adventurepack.incursions.content.DungeonDefinition> dungeons,
                                                              int tier, int chancePercent, net.minecraft.util.RandomSource random) {
+        return pickLootDungeon(dungeons, tier, chancePercent, random, java.util.Set.of());
+    }
+
+    /**
+     * As above, but never one of {@code recent} (the last dungeons opened), unless every dungeon in the pool
+     * is recent, when the whole pool is fair game again.
+     */
+    public static Optional<ResourceLocation> pickLootDungeon(Map<ResourceLocation, net.adventurepack.incursions.content.DungeonDefinition> dungeons,
+                                                             int tier, int chancePercent, net.minecraft.util.RandomSource random,
+                                                             java.util.Set<ResourceLocation> recent) {
         if (chancePercent <= 0 || random.nextInt(100) >= chancePercent) return Optional.empty();
-        var pool = lootDungeonPool(dungeons, tier);
+        var all = lootDungeonPool(dungeons, tier);
+        var fresh = all.stream().filter(e -> !recent.contains(e.getKey())).toList();
+        var pool = fresh.isEmpty() ? all : fresh;
         int total = pool.stream().mapToInt(e -> e.getValue().randomWeight()).sum();
         if (total <= 0) return Optional.empty();
         int roll = random.nextInt(total);

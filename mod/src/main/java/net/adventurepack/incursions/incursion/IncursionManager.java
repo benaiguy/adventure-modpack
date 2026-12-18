@@ -604,7 +604,8 @@ public final class IncursionManager {
             // A random rift sometimes holds open into a loot dungeon. Remembered on the rift, so a failed
             // run reopens into the same dungeon.
             dungeon = IncursionScheduler.pickLootDungeon(IncursionContent.dungeons(), inc.tier,
-                    net.adventurepack.incursions.IncursionsConfig.lootDungeonChance(), level.getRandom()).orElse(null);
+                    net.adventurepack.incursions.IncursionsConfig.lootDungeonChance(), level.getRandom(),
+                    data.recentDungeonIds()).orElse(null);
             if (dungeon != null) {
                 inc.dungeonOverride = dungeon;
                 Incursions.LOGGER.info("Incursions: #{} rolled loot dungeon {}", inc.id, dungeon);
@@ -672,6 +673,7 @@ public final class IncursionManager {
         template.placeInWorld(rift, plotOrigin, plotOrigin, new StructurePlaceSettings(), rift.getRandom(), Block.UPDATE_CLIENTS);
         Vec3i size = template.getSize();
 
+        if (!dungeonId.equals(inc.dungeonId)) data.noteDungeonOpened(dungeonId);   // a failed run reopening isn't a new opening
         inc.dungeonId = dungeonId;
         inc.dungeonOrigin = plotOrigin;
         inc.dungeonSize = new BlockPos(size);
