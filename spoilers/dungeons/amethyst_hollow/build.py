@@ -79,8 +79,7 @@ def build(kit):
         d.set((x, S, mouth.z1 - 1), "minecraft:calcite")
     d.set((CX, S + 1, mouth.z1 - 1), "minecraft:amethyst_cluster[facing=up,waterlogged=false]")
     d.lectern((CX - 3, S, 77), "east", "Miner's Notes", [
-        "Broke into a geode and kept going. It goes on forever.\n\nIt hums. Not all over: it hums in the "
-        "east room, where the crystals stand in a row like they're waiting for someone.",
+        "Broke into a geode and kept going. It goes on forever.\n\nIt hums. Some rooms more than others.",
         "The singing comes from behind the lock to the north.\n\nI tried humming along. The crystals did not "
         "care for my humming.",
     ], author="A lost miner")
@@ -335,8 +334,8 @@ def build(kit):
         d.set((x, LY + 1, cz1), "minecraft:purple_candle[candles=3,lit=true]")
     d.secret("organ_loft", (CX - 8, LY + 1, cz1 - 1), (CX + 8, LY + 2, cz1), message="The organ loft: the choirmaster's best seat.")
     d.lectern((CX + 3, S, choir.z1 - 2), "north", "Order of Service", [
-        "First voice, second voice, third voice: they open with the hollow's hymn, as the hollow taught it.\n\n"
-        "When the choir is in tune, even the Chorister must listen.",
+        "The choir sings what the hollow taught it, and nothing else.\n\nThe Chorister has never once "
+        "sung in tune.",
     ], author="The choirmaster")
     d.open_area((cx0, S, cz0 + 4), (cx1, S, cz1), "the Choir: room to fight in")
     boss = {"entity": "cataclysm:amethyst_crab", "fallback": "minecraft:zombie", "count": 1, "name": "The Hollow Chorister",

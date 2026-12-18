@@ -336,18 +336,15 @@ def build(kit):
     d.set((wx0 - 3, S, NZ), "minecraft:candle[candles=4,lit=true]")
     d.hanging_lantern(wx0 - 3, F + 5, NZ, chain=1)
     d.lectern((wx0 - 5, S, NZ + 2), "east", "Brother Aldo's Ledger", [
-        "Hung the third stone today, over the north end. That makes one for each wall and one for the roof. "
-        "It sleeps under all three now.",
-        "If it ever wakes, the roof will remind it who keeps this shrine.\n\nNote for the novices: the posts "
-        "hold the ropes. NEVER knock the posts. And keep your bows off that old beam at the north end; "
-        "it's half rotten as it is.",
+        "Hung the third stone today. It sleeps under all three now, and the moss keeps it dreaming.",
+        "If it ever wakes, the roof will remind it who keeps this shrine.\n\nThe novices keep leaning on the "
+        "posts. I have told them what the posts are for. They lean on them anyway.",
     ], author="Brother Aldo")
     d.gate("kneelers", [((wx0, y, z), "minecraft:air") for z in range(NZ - 1, NZ + 2) for y in range(S, S + 3)],
            {"blocks": [(p, "minecraft:oak_pressure_plate", {"powered": "true"}) for p in plates]},
            message="Stone grinds on stone. The shrine wall sinks into the floor.")
     d.lectern((wx1 - 3, S, NZ + 3), "west", "A Note, Folded Twice", [
-        "Mira,\n\nI waited at that wall until my knees gave out. You KNOW it won't open for one of us. "
-        "Aldo told us both.\n\nWhere were you?",
+        "Mira,\n\nI waited at that wall until my knees gave out. Where were you?",
         "If you're reading this, I've gone back to the garden to help the old man with his roots. Come find me. "
         "Don't you dare go into the reliquary without me.\n\n- Tomas",
     ], author="Tomas")
@@ -457,8 +454,8 @@ def build(kit):
     d.lectern((gx0 + 3, S, NZ - 3), "east", "Gardener's Almanac", [
         "Moon of Rain. The cage has my good chest in it again. The roots that feed it come through the east "
         "wall with the rest, and they're greedy.",
-        "Gate-roots drink where the blossoms weep. The thorn-roots drink nothing, and it's made them bitter. "
-        "Cut the wrong one and you'll hear about it.\n\nTomas helped today. He's quick with a knife.",
+        "Some roots are thirsty and some drink nothing at all, and it has made them bitter. "
+        "Cut a bitter one and you'll hear about it.\n\nTomas helped today. He's quick with a knife.",
     ], author="Old Wend, gardener")
     for x in (gcx - 5, gcx + 5):
         for z in (NZ - 5, NZ + 5):

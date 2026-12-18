@@ -109,6 +109,10 @@ against this list, and write what you checked in the PR:
    order? A reset must never strand a key, a part or a player (falling into a drained pit, sealed in a room).
 5. **Solo and party.** Solvable by one player (a bow covers "two places at once") and not broken by four.
 6. **Hints.** Two independent clues per puzzle, at least one in the room, none that spell it out.
+   Books are diaries, rotas and complaints written by people who lived there. A book may hold puzzle data
+   (dates, a catalogue) but never the rule that uses it, never a key's location, never a boss's weakness
+   stated as advice ("strike his back"), and never a secret. One oblique clue per page at most, and no
+   book covers the whole dungeon. Read each one as a player: if it works as a step, cut it.
 7. **Softlocks.** Could a key, the only cog or the only lure mob be lost (dropped in lava, killed early, carried
    out)? If so, give a way to get another.
 8. **Solvable from the start state.** For any puzzle built from cycling or toggling blocks (wheels, lights-out,

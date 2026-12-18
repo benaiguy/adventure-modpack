@@ -94,9 +94,9 @@ def build(kit):
     d.set((CX, S + 1, burrow.z1 - 1), "minecraft:brown_mushroom")
     d.lectern((CX - 3, S, 75), "east", "Forager's Log", [
         "Mushrooms the size of houses. Bony archers that smell like a pond.\n\nThe west passages are dark "
-        "as a pocket. The pale lichen grows where the air moves, and the air moves toward the way out.",
-        "Bright caps in the dark look like safety. They are not. Things that eat foragers know foragers "
-        "like a light.\n\nThe big one to the north will eat anything. Anything at all.",
+        "as a pocket. Something pale grows on the walls in there. I didn't stop to look.",
+        "Things that eat foragers know foragers like a light.\n\nThe big one to the north ate my lunch, "
+        "and was briefly too busy to eat me.",
     ], author="A damp forager")
     lootkit.lanterns(d, burrow, chain=2, step=6, pad=4)
     lootkit.mirror_pots(d, burrow, "s")
@@ -176,8 +176,8 @@ def build(kit):
     d.chest((box[2] - 2, S, pens.cz - 1), "west", loot_table="incursions:chests/loot/fungal_deep")
     d.hanging_lantern(box[2] - 2, F + 5, pens.cz, chain=1)
     d.lectern((px0 + 2, S, pens.cz + 4), "east", "Grower's Notes", [
-        "Glowcaps sulk. Knock one and it goes out, and its neighbours go out with it in sympathy, or come back "
-        "on out of spite.\n\nA full bed shines like noon. I have managed it twice.",
+        "Glowcaps sulk. Knock one and the whole neighbourhood takes it personally.\n\nA full bed shines "
+        "like noon. I have managed it twice.",
     ], author="A damp forager")
     # Planting tables and spore baskets round the bed, mirrored.
     for sx in (-1, 1):

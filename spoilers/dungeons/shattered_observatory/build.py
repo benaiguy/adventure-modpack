@@ -222,7 +222,7 @@ def build(kit):
     d.chest((lens.cx, S, box[1] + 2), "south", items=[{"slot": 13, "id": "incursions:rift_key"}])
     d.hanging_lantern(lens.cx, F + 5, box[1] + 2, chain=1)
     d.lectern((lens.cx + 3, S, lens.cz), "west", "Grinding Notes", [
-        "Apprentice: a lens is ground rough before it is ground true, and no grit goes into the brass.\n\n"
+        "Apprentice: rough, then true. Then the rest, as I showed you.\n\n"
         "If I find one more scratched lens in a mount I will mount YOU.",
     ], author="The Lens-Grinder")
     for sz in (-1, 1):
@@ -374,8 +374,8 @@ def build(kit):
     d.hanging_lantern(arch.cx, UP + 5, box3[3] - 2, chain=1)
     d.chest((ax0 + 1, US, az0 + 1), "south", loot_table="incursions:chests/loot/shattered_observatory")
     d.lectern((ax0 + 3, US, arch.cz + 4), "east", "Archivist's Complaint", [
-        "Four hundred years of copying the same sky off the ceiling. The Lantern-Bearer, the one in the gold frame. "
-        "My favourite. Its lamps in the wall are the only ones that still work.\n\nNobody visits.",
+        "Four hundred years of copying the same sky off the ceiling. My favourite is the one they framed in gold.\n\n"
+        "Nobody visits.",
     ], author="The Archivist")
     for sx in (-1, 1):
         for dz in (-1, 0, 1):

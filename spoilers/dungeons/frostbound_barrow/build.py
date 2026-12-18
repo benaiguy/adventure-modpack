@@ -102,9 +102,9 @@ def build(kit):
         "The barrow keeps the cold, and the cold keeps the Thane.\n\n"
         "His housecarls lie in the long gallery to the east. They always did sleep light.",
         "Crossed the drift field today and lost a boot to it, very nearly the rest of me too.\n\n"
-        "The old carls went about in soft hide out there. I see why now.",
-        "The Thane keeps three pillars of rime about his hall and never strays far from them. "
-        "Nothing I threw at him so much as scratched.\n\nI did not stay.",
+        "The old carls went about in soft hide. I thought it was fashion.",
+        "Nothing I threw at the Thane so much as scratched him. His hall was cold enough to grow pillars.\n\n"
+        "I did not stay.",
     ], author="A frozen wanderer")
     for sx in (-1, 1):
         d.set((CX + sx * 4, S, mouth.z1 - 1), "minecraft:soul_campfire[lit=true,facing=north]")

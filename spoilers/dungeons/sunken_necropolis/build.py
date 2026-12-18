@@ -127,7 +127,7 @@ def build(kit):
         d.set((x, S, stairs.z1 - 1), "minecraft:dark_prismarine")
     d.set((CX, S + 1, stairs.z1 - 1), "minecraft:conduit[waterlogged=false]")
     d.lectern((CX - 3, S, 105), "east", "Abbey Register", [
-        "THE ABBEY OF THE DEEP\n\nThe brothers keep four keys, one to a crypt, and the Abbot keeps the rest.",
+        "THE ABBEY OF THE DEEP\n\nThe brothers keep the crypts, and the Abbot keeps the brothers.",
         "The Abbot has kept the abbey since it sank. He says the sea is a blessing. He says it every time the "
         "tide comes in, while it heals his bad knee.\n\nWe have stopped arguing with him at high tide.",
     ], author="Brother Kelp")
@@ -213,8 +213,7 @@ def build(kit):
     d.lectern((bells.cx + 5, S, bells.cz), "west", "Burial Register", [
         "Called home to the deep:\n\nBrother Silt, in the year 251\nBrother Wick, in the year 340\n"
         "Sister Marl, in the year 212\nOswin, Clerk, in the year 389",
-        "The bells are rung for each of them, every evening, in the order they went into the water. "
-        "Getting it wrong upsets them.",
+        "The bells are rung for each of them every evening, eldest grief first. Getting it wrong upsets them.",
     ], author="Brother Kelp")
     d.open_area((bells.cx - 2, S, bz0), (bells.cx + 1, S, bz1), "the walk between the bells")
     d.open_area((bx1 - 4, S, bells.cz - 2), (bx1, S, bells.cz + 2), "the landing inside the door")
@@ -300,7 +299,7 @@ def build(kit):
         d.set((flood.x0 + 1, S + 1, TZ + sz * 2), "minecraft:skeleton_skull[rotation=4]")
     d.lectern((px1 + 2, S, TZ + 3), "west", "Brother Silt's Note", [
         "The sea breathes in and out of the old crypt like a sleeper. Not quite twice a minute.\n\n"
-        "Our founders lie under the west wall, where it runs deepest. Visit them between breaths.",
+        "The founders never minded. They've been down there longer than the sea has.",
     ], author="Brother Silt")
     d.open_area((px1 + 1, S, fz0), (fx1, S, fz1), "the walk round the basin")
     d.open_area((fx0, S, fz0), (px0 - 1, S, fz1), "the west floor")
@@ -362,8 +361,8 @@ def build(kit):
     d.gate("names", [(c, "minecraft:air") for c in cage], facing_lamp, hold_ticks=10, actions=[d.act_flag("names")],
            message="The four brothers look to the lamp. The bars round the casket sink away.")
     d.lectern((names.x0 + 2, S, names.cz + 3), "east", "Rite of Names", [
-        "In death the brothers turn their faces to the lamp.\n\nThey were buried in pairs, each across from the "
-        "one he could least stand, and to this day when one turns his head, the other turns away.",
+        "In death the brothers face the lamp, as in life they faced the Abbot: reluctantly.\n\nThey were buried "
+        "across from the one each could least stand. Some quarrels outlast the quarrellers.",
     ], author="Brother Kelp")
     for sx in (-1, 1):
         for sz in (-1, 1):

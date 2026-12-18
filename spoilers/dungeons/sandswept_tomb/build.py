@@ -92,8 +92,8 @@ def build(kit):
     # ================================================================== Tomb Steps (arrival)
     d.set_entry((CX, S, 76))
     d.lectern((CX - 3, S, 75), "east", "Robber's Diary", [
-        "Got in. Statues, fire bowls, and two doors to the north that want keys we haven't got.\n\n"
-        "Marek says the keys are in the side rooms. Marek says a lot of things.",
+        "Got in. Statues, fire bowls, and two doors to the north that won't budge.\n\n"
+        "Marek says he knows how to open them. Marek says a lot of things.",
         "Marek stepped on a pretty tile in the west room and the walls coughed up a dead man. "
         "Marek says the priests walked that floor singing.\n\nI said, singing what? He didn't know.",
         "The east room has three stone mourners with their hands out. Marek put a rock in one. "

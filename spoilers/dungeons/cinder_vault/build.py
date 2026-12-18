@@ -106,8 +106,8 @@ def build(kit):
     d.lectern((CX - 3, S, 75), "east", "Forge Ledger", [
         "Week's complaints:\n\n- Pour crew cast scrap twice. Again.\n- Gil fell asleep on a treadle. Again.\n"
         "- The Smith threw a husk through the quench trough and stood there glaring at the steam.",
-        "Strongroom keys: two. One is cast fresh each shift and one never leaves the strongroom. "
-        "I have stopped asking why.\n\nThe Smith does not like visitors.",
+        "The Smith does not like visitors. The Smith does not like the forge-hands either, or me, "
+        "or Tuesdays.",
     ], author="The forge clerk")
     # The clerk's cubby (a secret): warm light through a grille high in the west wall, cracked brick below it.
     d.room((ex0 - 4, F, 74), (ex0, F + 4, 78), WALL, floor=FLOOR, ceiling=CEIL)
@@ -340,8 +340,7 @@ def build(kit):
         "Third pour: east mould again. Scrap. The bench says the wheels were where the night crew left them. "
         "The night crew says the wheels were where the day crew left them.",
         "Fourth pour: west mould. Scrap, and it bit Orvin on the way out.\n\n"
-        "Fifth pour: I walked every trench from the crucible to the key bed with my finger before I touched a wheel. "
-        "Clean cast. Nobody asked me how.",
+        "Fifth pour: clean cast. I spent an hour on my knees over the floor first. Nobody asked me why.",
     ], author="Dace, pour master")
     # The mould store behind the old banner (a secret): the draught moves it.
     d.room((px0 - 5, F, 55), (px0, F + 4, 59), WALL, floor=FLOOR, ceiling=CEIL)
@@ -453,10 +452,9 @@ def build(kit):
     d.set((BX, S, fz1 - 4), "minecraft:polished_blackstone_bricks")
     d.set((BX, S + 1, fz1 - 4), "minecraft:chain[axis=y]")
     d.lectern((fx0 + 2, S, HZ - 3), "east", "Bellows Rota", [
-        "BELLOWS ROTA\n\nMarta and Gil this week.\n\nGil, it is a dance, not a nap. Left foot, right foot. The "
-        "forge does not care how hard you stamp, only that you keep the time.",
-        "The strongroom's cheap lock: it only lets go when the forge is as hot as it gets. Eight lamps, the "
-        "old man says. I have only ever seen six.",
+        "BELLOWS ROTA\n\nMarta and Gil this week.\n\nGil, it is a dance, not a nap.",
+        "The old man says he saw every lamp over the forge lit, once, the year the strongroom was built. "
+        "I have only ever seen six.",
     ], author="The forge clerk")
     for x in (fx0 + 5, fx1 - 5):
         d.hanging_lantern(x, fy1, HZ + 3, chain=3)

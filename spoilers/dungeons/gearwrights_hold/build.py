@@ -178,7 +178,7 @@ def build(kit):
     d.hanging_sign((43, ey1 - 1, ez1 - 2), ["GEARWRIGHT'S", "HOLD", "T. Hale, Maker", "Wipe your boots"], rotation=8)
     d.lectern((41, S, 93), "east", "Tobin's Journal", [
         "Day 412.\n\nThe Hollow took the east wing last night. I sealed the doors behind me.\n\n"
-        "The seal-core still holds. While it holds, the Hold stands.\n\nGave the shrine cog a turn for luck.",
+        "The seal-core still holds. While it holds, the Hold stands.",
         "If you are reading this, I am gone, and you came in through a rift.\n\n"
         "The Warden will not know you. Bring a bow. Bring friends.\n\n- T. Hale, Maker",
     ])
@@ -386,7 +386,7 @@ def build(kit):
     d.lectern((14, S, 49), "east", "Workshop Notes", [
         "The study winch skips a tooth again. Replace the small cog before the bars jam shut for good.\n\n"
         "Spares are in my toolbox, wherever my toolbox has got to.",
-        "Left my bow behind the bars with the spare key. I never could aim.\n\n- T.H.",
+        "I never could aim.\n\n- T.H.",
     ])
     d.set((22, S, 49), "minecraft:cauldron")
     d.set((22, S + 1, 49), "create:fluid_pipe[up=true,down=true,north=false,south=false,east=false,west=false]")
@@ -569,8 +569,7 @@ def build(kit):
     d.lectern((rx0 + 2, S, 47), "east", "Yard Notes", [
         "The drawbridge counterweight has been light since the Host made off with the ballast.\n\n"
         "Iron's iron. They melt it down for those dreadful masks.",
-        "Until I can cast a new one I've been weighting it with whatever wanders into the yard.\n\n"
-        "It doesn't have to be clever. It only has to be heavy.\n\n- T.H.",
+        "Until I can cast a new one, the cage has had some unusual passengers.\n\n- T.H.",
     ])
     # Far ledge: key chest and an ambush.
     d.chest((rx1 - 2, S, 44), "west", items=[{"slot": 13, "id": "incursions:rift_key"}])
@@ -714,10 +713,9 @@ def build(kit):
         for x in range(42, 47):
             d.set((x, S + 4, z), "create:brass_casing")
     d.lectern((gx0 + 2, S, 26), "east", "On the Warden", [
-        "Two keys for the Warden's hall: one past the range, one past the pit.\n\n"
         "I built him to guard the seal-core. He guards it still.",
-        "If he wakes against you, strike his back. He is slow to turn.\n\nAnd if the engine runs hot, mind the "
-        "slag gantry. It was never meant to run with anyone underneath.\n\nI am sorry.\n\n- T.H.",
+        "He was always slow to turn round. I never did fix that.\n\nThe slag gantry was never meant to run "
+        "with anyone underneath.\n\nI am sorry.\n\n- T.H.",
     ])
     d.pots([(gx1 - 1, S, gz0 + 1), (gx1 - 1, S, gz1 - 1), (gx1 - 2, S, gz1 - 1)])
     d.hanging_lantern(44, gy1, 26, chain=2, soul=True)
