@@ -78,6 +78,11 @@ would shape them; with `d.skin(block)` set, a block goes behind every see-throug
   `d.sightline(eye, target, why)` needs a clear line (archery targets from where players stand).
   Levers that open gates must be reachable. Chests need room above to open. Nothing solid stands in
   the cell right in front of (or behind) a recorded opening.
+- **Walkable.** The heart, every chest, spawn point, lever, spawner and secret must be reachable by a
+  player, not just by flying through air: walking, stepping or jumping up one block, falling, climbing
+  ladders and vines (a climbable column must run past the ledge it leads to, not stop under it), swimming,
+  and running jumps of about three blocks (two and a half when landing a block higher). Gates, breakables
+  and action cells count as open.
 - **Columns** (from `wall_columns`): none in or in front of a doorway, the same distance either side of
   each door, even spacing (within one block) between doors, and mirror symmetry about the wall's centre
   whenever its doors are symmetric. Ben's group cares about symmetry: keep features mirrored too.
@@ -104,8 +109,16 @@ against this list, and write what you checked in the PR:
    order? A reset must never strand a key, a part or a player (falling into a drained pit, sealed in a room).
 5. **Solo and party.** Solvable by one player (a bow covers "two places at once") and not broken by four.
 6. **Hints.** Two independent clues per puzzle, at least one in the room, none that spell it out.
+   Books are diaries, rotas and complaints written by people who lived there. A book may hold puzzle data
+   (dates, a catalogue) but never the rule that uses it, never a key's location, never a boss's weakness
+   stated as advice ("strike his back"), and never a secret. One oblique clue per page at most, and no
+   book covers the whole dungeon. Read each one as a player: if it works as a step, cut it.
 7. **Softlocks.** Could a key, the only cog or the only lure mob be lost (dropped in lava, killed early, carried
    out)? If so, give a way to get another.
+8. **Solvable from the start state.** For any puzzle built from cycling or toggling blocks (wheels, lights-out,
+   rotating effigies, linked rings), simulate it: apply the intended solution to the start state in a few
+   lines of Python and check it lands on the target. Linked moves keep invariants (a pair that turns
+   against each other keeps its sum), so a hand-picked start can be impossible.
 
 ## Mechanics (run by the mod, `DungeonRuntime`)
 

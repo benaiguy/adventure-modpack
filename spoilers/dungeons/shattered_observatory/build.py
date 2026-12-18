@@ -1,19 +1,27 @@
-"""The Shattered Observatory: a LARGE loot dungeon (no story), from difficulty tier 1. Won random rifts
+"""The Shattered Observatory: a medium loot dungeon (no story), from difficulty tier 1. Won random rifts
 sometimes hold open into it.
 
 A star-watchers' observatory from Vael, two floors high, its great telescope still pointed at a sky
 that isn't there any more. Three Rift Keys, three Rift Locks.
 
-Ground floor
-  Gatehouse (arrival) -> the Great Rotunda: a hanging orrery (fight, seals) with
-    west  the Lens Workshop: five levers under five panels; pull the ones under stars -> Rift Key I
-    east  the Clockwork Gallery: a three-wave gauntlet -> the cage opens -> Rift Key II
+Size M. Ground floor
+  Gatehouse (arrival) -> the Great Rotunda (fight, seals) and its orrery: three planets on pedestals round the
+    sun, four sockets each. Strike a planet and it steps on a socket clockwise, and the gearing drags the next
+    planet inward along a step with it. Line all three up north, between the sun and the great lens -> the
+    orrery's base opens -> ladder down to the sun vault -> Rift Key I.
+    west  the Lens Workshop: grind a lens the proper way: coarse wheel, fine wheel, wash basin, brass mount, in
+          that order (a step out of turn cracks it) -> the cage opens -> Rift Key II
+    east  the Clockwork Gallery: its keepers, then its prize exhibit, the Prowler (Cataclysm mini-boss) -> chest
     north Rift Lock I -> the Stair Hall: a grand double stair up to the landing
 Upper floor (from the landing)
-    west  the Star Archive: climb the bookcase towers -> Rift Key III on the tallest
+    west  the Star Archive: twenty copper star-lamps in the west wall; strike one to light or snuff it. Light
+          the constellation framed in gold on the ceiling above -> Rift Key III
     east  the Armillary Room: its keepers (fight) -> two chests
-    north the Vestibule: Rift Locks II and III one after the other -> the Telescope Dome:
-          the Stargazer (an evoker, boss, required) -> the heart + reliquary.
+    north the Vestibule: Rift Locks II and III one after the other -> the Telescope Dome: the Stargazer (an
+          evoker). Starlight is the only thing that touches him: crank open all three dome shutters (the
+          wheels on the west, east and north walls) and he is exposed for twelve seconds before they slam.
+Secrets: the cubby under the landing (a dark doorway in the Stair Hall's north wall); the clock works behind the
+  Gallery's pendulum case (the one weathered copper panel in a wall of polished copper).
 """
 import lootkit
 
@@ -35,6 +43,7 @@ def build(kit):
         "rewards": ["incursions:dungeon/loot"],
         "random_weight": 2,
         "min_tier": 1,
+        "size": "M",
     })
     SKY = Mix(("minecraft:black_concrete", 12), ("minecraft:sea_lantern", 0.6))
     st = lootkit.Style(kit,
@@ -64,9 +73,9 @@ def build(kit):
     d_l2 = p.door(vest, "s", kind="plain")
     d_l3 = p.door(vest, "n", kind="plain")
     p.niche(gate, "s", why="gate shrine")
-    p.niche(lens, "w", width=11, height=4, why="star panel")
     p.niche(lens, "n", why="key cage", reserve=True)
-    p.niche(gall, "e", why="key cage", reserve=True)
+    p.niche(gall, "e", why="pendulum case", reserve=True)
+    p.niche(arch, "s", why="key cage", reserve=True)
     p.niche(dome, "n", width=7, height=8, why="telescope")
     p.build()
 
@@ -88,14 +97,14 @@ def build(kit):
         d.set((x, S, gate.z1 - 1), "minecraft:polished_blackstone_bricks")
     d.set((CX, S + 1, gate.z1 - 1), "minecraft:lodestone")
     d.lectern((CX - 3, S, 105), "east", "Duty Roster", [
-        "OBSERVATORY OF THE LAST SKY\n\nThree keys to the great lens:\n\nI. the lens workshop (west)\n"
-        "II. the clockwork gallery (east)\nIII. the star archive (upstairs)",
-        "The first key opens the stair. The other two open the Vestibule, one lock each.\n\n"
-        "The Stargazer is not to be disturbed. He has been looking through that telescope for "
-        "four hundred years. He will not be pleased.",
+        "OBSERVATORY OF THE LAST SKY\n\nNight watch. Nothing to report. Nothing to report for four hundred "
+        "years, since the sky went out.",
+        "The Stargazer still won't leave the dome. Says the light will come back if he watches hard enough.\n\n"
+        "He hates the shutters open. Says starlight 'goes right through him'. Well, it would.",
     ], author="The Night Warden")
     lootkit.lanterns(d, gate, chain=2, step=6, pad=4)
     lootkit.mirror_pots(d, gate, "s")
+    d.open_area((CX - 2, S, gate.z0 + 1), (CX + 2, S, gate.z1 - 2), "the arrival walk")
 
     # ================================================================== Great Rotunda (hub fight)
     x0, z0, x1, z1 = rot.inside()
@@ -114,14 +123,57 @@ def build(kit):
                     d.set((CX + dx, sun_y + dy, RZ + dz), "minecraft:glowstone")
     for y in range(sun_y + 2, rot.top):
         d.set((CX, y, RZ), "minecraft:chain[axis=y]")
-    for (dx, dz, block, chain) in ((6, 0, "minecraft:lapis_block", 6), (-6, 0, "minecraft:waxed_copper_block", 7),
-                                   (0, 6, "minecraft:terracotta", 5), (0, -6, "minecraft:emerald_block", 8)):
-        planet(CX + dx, RZ + dz, rot.top, chain, block)
-    # A copper ring inlaid in the floor round the dais.
-    for dx in range(-5, 6):
-        for dz in range(-5, 6):
-            if 20 <= dx * dx + dz * dz <= 30 and d.is_air((CX + dx, S, RZ + dz)):
-                d.set((CX + dx, F, RZ + dz), "minecraft:waxed_cut_copper")
+    # The orrery: three planets on pedestals round the sun, four sockets a ring (north, east, south, west).
+    RINGS = [(5, "minecraft:waxed_copper_block"), (8, "minecraft:lapis_block"), (11, "minecraft:emerald_block")]
+    DIRS = [(0, -1), (1, 0), (0, 1), (-1, 0)]            # N, E, S, W: clockwise seen from above
+    START = [2, 3, 1]                                    # each planet's starting socket
+    sock = lambda r, k: (CX + DIRS[k][0] * RINGS[r][0], S + 1, RZ + DIRS[k][1] * RINGS[r][0])
+    for r, (rad, block) in enumerate(RINGS):
+        for dx in range(-rad - 1, rad + 2):
+            for dz in range(-rad - 1, rad + 2):
+                if rad * rad - rad <= dx * dx + dz * dz <= rad * rad + rad:
+                    d.set((CX + dx, F, RZ + dz), "minecraft:waxed_cut_copper")
+        for k in range(4):
+            x, y, z = sock(r, k)
+            d.set((x, S, z), "minecraft:chiseled_quartz_block")
+            if k == START[r]:
+                d.set((x, y, z), block)
+    AIR = "minecraft:air"
+
+    def moves(r, k):
+        return [(sock(r, k), AIR), (sock(r, (k + 1) % 4), RINGS[r][1])]
+    for r in range(3):
+        for k in range(4):
+            here = d.when(touched=[(sock(r, k), 4)], blocks=[(sock(r, k), RINGS[r][1], {})])
+            snd = d.act_sound("minecraft:block.grindstone.use", sock(r, k), 0.8, 1.3)
+            if r == 0:
+                d.trigger(f"orrery_{r}{k}", here, [d.act_place(moves(r, k)), snd])
+                continue
+            for m in range(4):          # the gearing drags the next planet in one socket along too
+                d.trigger(f"orrery_{r}{k}_{m}", d.when(all=[here], blocks=[(sock(r - 1, m), RINGS[r - 1][1], {})]),
+                          [d.act_place(moves(r, k) + moves(r - 1, m)), snd])
+    aligned = d.when(blocks=[(sock(r, 0), RINGS[r][1], {}) for r in range(3)])
+    # The sun vault under the dais: the orrery's base opens on a ladder down.
+    d.room((CX - 3, F - 5, RZ - 5), (CX + 3, F, RZ + 1), st.wall, floor=st.floor, ceiling=st.floor)
+    d.set((CX, F, RZ), "minecraft:polished_blackstone_bricks")
+    for y in range(F - 4, F):
+        d.set((CX, y, RZ), "minecraft:ladder[facing=north,waterlogged=false]")
+    LADDER = "minecraft:ladder[facing=north,waterlogged=false]"
+    d.gate("orrery", [((CX, S + 1, RZ), AIR)], aligned, hold_ticks=10,
+           actions=[d.act_place([((CX, S, RZ), LADDER), ((CX, F, RZ), LADDER)])],
+           message="Sun, three worlds and the great lens stand in a line. The orrery's base slides open.")
+    d.chest((CX, F - 4, RZ - 3), "south", items=[{"slot": 13, "id": "incursions:rift_key"}])
+    d.chest((CX - 1, F - 4, RZ - 3), "south", loot_table="incursions:chests/loot/shattered_observatory")
+    d.set((CX + 1, F - 4, RZ - 3), "minecraft:lantern[hanging=false,waterlogged=false]")
+    d.set((CX - 2, F - 4, RZ - 1), "minecraft:glowstone")
+    d.set((CX + 2, F - 4, RZ - 1), "minecraft:glowstone")
+    d.open_area((x0, S, RZ - 12), (x1, S, RZ + 12), "the orrery: its rings need walking room")
+    d.open_area((CX - 2, S, z0), (CX + 2, S, z1), "the aisle from the gate to the stair")
+    for sx in (-1, 1):
+        for sz in (-1, 1):
+            x, z = CX + sx * 11, RZ + sz * 12
+            d.set((x, S, z), "minecraft:polished_blackstone_bricks")
+            d.set((x, S + 1, z), "minecraft:lodestone")
     lootkit.mirror_pots(d, rot, "ns")
     for sx in (-1, 1):
         for sz in (-1, 1):
@@ -139,29 +191,53 @@ def build(kit):
 
     # ================================================================== Lens Workshop (west, star levers)
     lx0, lz0, lx1, lz1 = lens.inside()
-    stars = [True, True, False, True, False]
-    checks = []
-    for z in range(lens.cz - 5, lens.cz + 6):            # a dark panel so the stars read
-        for y in range(S, S + 4):
-            d.set((lens.x0, y, z), "minecraft:polished_blackstone")
-    for i, (lit, z) in enumerate(zip(stars, (lens.cz - 4, lens.cz - 2, lens.cz, lens.cz + 2, lens.cz + 4))):
-        lever = (lens.x0 + 1, S + 1, z)
-        d.set(lever, "minecraft:lever[face=wall,facing=east,powered=false]")
-        d.set((lens.x0, S + 3, z), "minecraft:sea_lantern" if lit else "minecraft:black_concrete")
-        checks.append((lever, "minecraft:lever", {"powered": "true" if lit else "false"}))
-        d.reserve((lens.x0 + 2, S, z), (lens.x0 + 2, S + 1, z), "standing room at a star lever")
+    # The four stations of the grinding, round the room; two of them look alike.
+    coarse = (lens.x0 + 1, S + 1, lens.cz - 4)
+    fine = (lens.x0 + 1, S + 1, lens.cz + 4)
+    basin = (lens.cx + 4, S, lens.z1 - 1)
+    mount = (lens.cx, S + 1, lens.z0 + 3)
+    d.set((coarse[0], S, coarse[2]), "minecraft:cobblestone")
+    d.set(coarse, "minecraft:grindstone[face=floor,facing=east]")
+    d.set((coarse[0], S, coarse[2] + 1), "minecraft:gravel")
+    d.set((fine[0], S, fine[2]), "minecraft:smooth_stone")
+    d.set(fine, "minecraft:grindstone[face=floor,facing=east]")
+    d.set((fine[0], S, fine[2] - 1), "minecraft:smooth_stone_slab[type=bottom,waterlogged=false]")
+    d.set(basin, "minecraft:water_cauldron[level=3]")
+    d.set((mount[0], S, mount[2]), "minecraft:waxed_copper_block")
+    d.set(mount, lootkit.pane(kit, "minecraft:glass_pane", "x"))
+    for x in (mount[0] - 1, mount[0] + 1):
+        d.set((x, S, mount[2]), "minecraft:waxed_cut_copper")
+        d.set((x, S + 1, mount[2]), "minecraft:lightning_rod[facing=up,powered=false,waterlogged=false]")
+    for c in (coarse, fine, mount):
+        d.reserve((c[0] + (1 if c[0] == lens.x0 + 1 else 0), S, c[2] + (1 if c == mount else 0)),
+                  (c[0] + (1 if c[0] == lens.x0 + 1 else 0), S + 1, c[2] + (1 if c == mount else 0)), "room at a station")
+    d.sequence("lens", [d.when(touched=[(coarse, 6)]), d.when(touched=[(fine, 6)]), d.when(touched=[(basin, 6)]),
+                        d.when(touched=[(mount, 6)])],
+               fail=[d.act_sound("minecraft:block.glass.break", mount, 1.0, 1.0), d.act_message("The lens cracks. Start again.")])
     box, wall_cells = lootkit.side_room(d, st, "n", lens, 3, 5)
     for c in wall_cells:
         d.set(c, lootkit.pane(kit, "minecraft:iron_bars", "x"))
-    d.gate("stars", [(c, "minecraft:air") for c in wall_cells], {"blocks": checks},
-           message="The lenses line up. The cage in the north wall opens.")
+    d.gate("lens_cage", [(c, "minecraft:air") for c in wall_cells], d.when(flags=["lens"]),
+           message="A perfect lens. The cage in the north wall opens.")
     d.chest((lens.cx, S, box[1] + 2), "south", items=[{"slot": 13, "id": "incursions:rift_key"}])
     d.hanging_lantern(lens.cx, F + 5, box[1] + 2, chain=1)
     d.lectern((lens.cx + 3, S, lens.cz), "west", "Grinding Notes", [
-        "Only the stars make it through the lens.\n\nPull a lever under a star. Leave the dark sky alone.",
+        "Apprentice: rough, then true. Then the rest, as I showed you.\n\n"
+        "If I find one more scratched lens in a mount I will mount YOU.",
     ], author="The Lens-Grinder")
+    for sz in (-1, 1):
+        d.set((lens.cx - 4, S, lens.cz + sz * 3), "minecraft:anvil[facing=north]")
+        d.set((lens.cx - 5, S, lens.cz + sz * 3), "minecraft:smithing_table")
+        d.set((lens.cx + 6, S, lens.cz + sz * 4), "minecraft:barrel[facing=up]")
+    d.open_area((lens.cx - 2, S, lens.z0 + 4), (lens.x1 - 1, S, lens.z1 - 2), "the workshop floor between the stations")
+    d.open_area((lens.x0 + 1, S, coarse[2] + 2), (lens.x0 + 5, S, fine[2] - 2), "the walk between the two wheels")
+    for sz in (-1, 1):                                  # glass racks by the west wall, mirrored
+        for dz in (5, 6, 7):
+            z = lens.cz + sz * dz
+            d.set((lens.x0 + 4, S, z), bs("minecraft:polished_blackstone_slab", type="top"))
+            d.set((lens.x0 + 4, S + 1, z), lootkit.pane(kit, "minecraft:glass_pane", "z") if dz != 6 else "minecraft:candle[candles=2,lit=true]")
     # Workbenches with lenses (glass panes) along the south wall.
-    for x in (lens.cx - 4, lens.cx + 4):
+    for x in (lens.cx - 4,):
         d.set((x, S, lens.z1 - 1), bs("minecraft:polished_blackstone_slab", type="top"))
         d.set((x, S + 1, lens.z1 - 1), lootkit.pane(kit, "minecraft:glass_pane", "x"))
     d.chest((lens.cx, S, lens.z1 - 1), "north", loot_table="incursions:chests/loot/shattered_observatory")
@@ -176,25 +252,42 @@ def build(kit):
             d.set((x, S, z), "minecraft:polished_blackstone_bricks")
             d.set((x, S + 1, z), "minecraft:waxed_copper_grate")
             d.set((x, S + 2, z), "minecraft:lightning_rod[facing=up,powered=false,waterlogged=false]")
+    # The great clock on the east wall, its pendulum case below: the one panel of weathered copper in a wall
+    # of polished copper gives way when struck (the clock works behind it are a secret).
+    for z in range(gall.cz - 3, gall.cz + 4):
+        for y in range(S, S + 7):
+            d.set((gall.x1, y, z), "minecraft:waxed_cut_copper")
+    for dz in range(-2, 3):
+        for dy in range(-2, 3):
+            if dz * dz + dy * dy in (4, 5):
+                d.set((gall.x1, S + 4 + dy, gall.cz + dz), "minecraft:waxed_copper_block")
+    d.set((gall.x1, S + 4, gall.cz), "minecraft:gold_block")
+    d.set((gall.x1, S + 5, gall.cz), "minecraft:waxed_copper_grate")
     box2, wall2 = lootkit.side_room(d, st, "e", gall, 3, 5)
+    case = [c for c in wall2 if c[1] < S + 2]
     for c in wall2:
-        d.set(c, lootkit.pane(kit, "minecraft:iron_bars", "z"))
-    d.gate("gauntlet_cage", [(c, "minecraft:air") for c in wall2], {"encounter": "gauntlet"},
-           message="The last automaton winds down. The cage in the east wall opens.")
-    d.chest((box2[2] - 2, S, gall.cz), "west", items=[{"slot": 13, "id": "incursions:rift_key"}])
+        d.set(c, "minecraft:weathered_cut_copper" if c in case else "minecraft:waxed_cut_copper")
+    d.breakable("clock_works", case, hits=4)
+    for z in range(box2[1] + 1, box2[3]):
+        d.set((box2[2] - 1, S + 1, z), "minecraft:waxed_copper_grate")
+    d.chest((box2[2] - 2, S, gall.cz), "west", loot_table="incursions:chests/loot/shattered_observatory_reliquary")
+    d.set((box2[2] - 2, S, gall.cz - 1), "minecraft:grindstone[face=floor,facing=north]")
     d.hanging_lantern(box2[2] - 2, F + 5, gall.cz, chain=1)
-    d.chest((gall.cx, S, gall.cz), "west", loot_table="incursions:chests/loot/shattered_observatory")
+    d.secret("clock_works", (box2[0] + 1, S, gall.cz - 1), (box2[2] - 1, S + 1, gall.cz + 1),
+             message="The clock works: still ticking, and still guarding the curator's best piece.")
+    d.chest((gall.cx - 4, S, gall.cz), "east", loot_table="incursions:chests/loot/shattered_observatory")
     d.hanging_lantern(gall.cx, gall.top, gall.cz - 4, chain=2)
     d.hanging_lantern(gall.cx, gall.top, gall.cz + 4, chain=2)
+    d.open_area((gx0, S, gall.cz - 2), (gx1, S, gall.cz + 2), "the gallery's middle walk")
+    prowler = {"entity": "cataclysm:the_prowler", "fallback": "minecraft:zombie", "count": 1, "name": "The Prize Exhibit",
+               "boss": True}
     d.encounter("gauntlet", (gx0, S, gz0), (gx1, gall.top - 1, gz1), [
-        [((gall.cx + 4, S, gz0 + 1), {"entity": "minecraft:zombie", "count": 1}),
+        [((gall.cx + 4, S, gz0 + 1), {"entity": "minecraft:skeleton", "count": 1}),
          ((gall.cx + 4, S, gz1 - 1), {"entity": "minecraft:zombie", "count": 1, "per_extra_player": 1})],
-        [((gall.cx + 6, S, gz0 + 1), {"entity": "minecraft:skeleton", "count": 1}),
-         ((gall.cx + 6, S, gz1 - 1), {"entity": "minecraft:skeleton", "count": 1, "per_extra_player": 1})],
-        [((gall.cx + 6, S, gall.cz - 2), {"entity": "minecraft:pillager", "count": 1}),
-         ((gall.cx + 6, S, gall.cz + 2), {"entity": "minecraft:zombie", "count": 1, "per_extra_player": 1,
-                                         "equipment": {"mainhand": "minecraft:stone_sword"}})],
-    ], title="The gallery's exhibits come to life")
+        [((gall.cx + 6, S, gall.cz), prowler)],
+    ], seal=p.open_cells(d_gall), boss=True, boss_bar="The Prize Exhibit",
+        title="The gallery's exhibits come to life", cleared_message="The Prize Exhibit winds down for good.",
+        boss_script=d.boss_script(abilities=[d.ability("aggro", every=20)]))
 
     # ================================================================== Stair Hall (lock I, double stair)
     p.lock(d_l1, "minecraft:chiseled_quartz_block", "minecraft:waxed_copper_block")
@@ -229,25 +322,70 @@ def build(kit):
         d.hanging_lantern(x, stair.top, SZ + 4, chain=4)
     d.reserve((stair.x0 + 1, US, stair.z0 + 1), (stair.x1 - 1, US + 2, land_edge - 1), "the landing")
     d.reserve((CX - 1, S, land_edge + 1), (CX + 1, S + 1, stair.z1 - 1), "the way from the lock to the stairs")
+    # The cubby under the landing (a secret): a dark doorway in the north wall, in the landing's shadow.
+    d.room((CX - 2, F, stair.z0 - 5), (CX + 2, F + 4, stair.z0), st.wall, floor=st.floor, ceiling="minecraft:polished_blackstone")
+    d.fill((CX - 2, F + 5, stair.z0 - 5), (CX + 2, UP - 1, stair.z0 - 1), "minecraft:polished_blackstone_bricks", only_air=True)
+    for y in (S, S + 1):
+        d.set((CX, y, stair.z0), "minecraft:air")
+    d.reserve((CX, S, stair.z0), (CX, S + 1, stair.z0), "the doorway into the cubby")
+    d.chest((CX, S, stair.z0 - 3), "south", loot_table="incursions:chests/loot/shattered_observatory")
+    d.set((CX - 1, S, stair.z0 - 3), "minecraft:red_bed[facing=south,part=head,occupied=false]")
+    d.set((CX - 1, S, stair.z0 - 2), "minecraft:red_bed[facing=south,part=foot,occupied=false]")
+    d.set((CX + 1, S, stair.z0 - 3), "minecraft:lantern[hanging=false,waterlogged=false]")
+    d.secret("cubby", (CX - 1, S, stair.z0 - 4), (CX + 1, S + 1, stair.z0 - 1),
+             message="The night warden's cubby: so that's where he slept on watch.")
+    d.open_area((stair.x0 + 3, S, stair.z0 + 1), (stair.x1 - 3, S, stair.z1 - 1), "the hall under the landing")
 
     # ================================================================== Star Archive (upper west, climb)
     ax0, az0, ax1, az1 = arch.inside()
-    # Bookcase towers rising towards the north-west corner, a step at the start.
-    towers = [(ax1 - 4, arch.cz + 4, 1), (ax1 - 7, arch.cz + 3, 2), (ax1 - 10, arch.cz + 1, 3),
-              (ax1 - 12, arch.cz - 2, 4), (ax1 - 15, arch.cz - 4, 5)]
-    for (x, z, h) in towers:
-        for dx in (0, 1):
-            for dz in (0, 1):
-                for y in range(US, US + h):
-                    d.set((x + dx, y, z + dz), "minecraft:bookshelf" if y < US + h - 1 else "minecraft:dark_oak_planks")
-        d.reserve((x, US + h, z), (x + 1, US + h + 2, z + 1), "head room on a bookcase tower")
-    tx, tz, th = towers[-1]
-    d.chest((tx, US + th, tz), "east", items=[{"slot": 13, "id": "incursions:rift_key"}])
-    d.chest((ax0 + 1, US, az1), "north", loot_table="incursions:chests/loot/shattered_observatory")
-    d.lectern((ax1 - 2, US, arch.cz - 3), "west", "Archivist's Complaint", [
-        "Someone shelved the third key on top of the tall case AGAIN.\n\nYou'll have to climb. "
-        "Start at the low case by the door.",
+    # The star-lamps: twenty copper bulbs in the west wall, five across and four high. Strike one to light or
+    # snuff it. The constellation to light hangs framed in gold in the ceiling overhead.
+    PATTERN = [".X.X.", "X.X.X", "X.X.X", ".X.X."]      # top row first; the same read any way round
+    lamps_ok = []
+    for r_i, row in enumerate(PATTERN):
+        for c_i, ch in enumerate(row):
+            pos = (arch.x0, US + 3 - r_i, arch.cz - 2 + c_i)
+            d.set(pos, "minecraft:waxed_copper_bulb[lit=false,powered=false]")
+            on, off = "minecraft:waxed_copper_bulb[lit=true,powered=false]", "minecraft:waxed_copper_bulb[lit=false,powered=false]"
+            d.trigger(f"star_{r_i}{c_i}", d.when(touched=[(pos, 4)]), [d.act_cycle({pos: [off, on]}),
+                                                                         d.act_sound("minecraft:block.copper_bulb.turn_on", pos, 0.8, 1.2)])
+            lamps_ok.append((pos, "minecraft:waxed_copper_bulb", {"lit": "true" if ch == "X" else "false"}))
+    for z in range(arch.cz - 3, arch.cz + 4):
+        for y in (US - 1 + 0, US + 4):
+            if d.get((arch.x0, y, z)) != "minecraft:air":
+                d.set((arch.x0, y, z), "minecraft:gold_block" if y == US + 4 else "minecraft:polished_blackstone_bricks")
+    for y in range(US, US + 4):
+        d.set((arch.x0, y, arch.cz - 3), "minecraft:gold_block")
+        d.set((arch.x0, y, arch.cz + 3), "minecraft:gold_block")
+    # The constellation in the ceiling, framed in gold.
+    for r_i in range(-1, 5):
+        for c_i in range(-1, 6):
+            pos = (arch.cx - 2 + r_i, arch.top, arch.cz - 2 + c_i)
+            if r_i in (-1, 4) or c_i in (-1, 5):
+                d.set(pos, "minecraft:gold_block")
+            else:
+                d.set(pos, "minecraft:sea_lantern" if PATTERN[r_i][c_i] == "X" else "minecraft:black_concrete")
+    box3, wall3 = lootkit.side_room(d, st, "s", arch, 3, 5)
+    for c in wall3:
+        d.set(c, lootkit.pane(kit, "minecraft:iron_bars", "x"))
+    d.gate("constellation", [(c, "minecraft:air") for c in wall3], d.when(blocks=lamps_ok), hold_ticks=10,
+           message="The Lantern-Bearer shines in the wall as it does overhead. The cage in the south wall opens.")
+    d.chest((arch.cx, US, box3[3] - 2), "north", items=[{"slot": 13, "id": "incursions:rift_key"}])
+    d.hanging_lantern(arch.cx, UP + 5, box3[3] - 2, chain=1)
+    d.chest((ax0 + 1, US, az0 + 1), "south", loot_table="incursions:chests/loot/shattered_observatory")
+    d.lectern((ax0 + 3, US, arch.cz + 4), "east", "Archivist's Complaint", [
+        "Four hundred years of copying the same sky off the ceiling. My favourite is the one they framed in gold.\n\n"
+        "Nobody visits.",
     ], author="The Archivist")
+    for sx in (-1, 1):
+        for dz in (-1, 0, 1):
+            d.set((arch.cx + 3, US, arch.cz + sx * 5 + dz), bs("minecraft:dark_oak_slab", type="top"))
+        d.set((arch.cx + 3, US + 1, arch.cz + sx * 5), "minecraft:candle[candles=2,lit=true]")
+        for k in range(3):
+            for y in range(US, US + 3):
+                d.set((arch.cx + 6, y, arch.cz + sx * (2 + k)), "minecraft:bookshelf")
+    d.open_area((ax0, US, arch.cz - 3), (ax0 + 3, US, arch.cz + 3), "the floor before the star-lamps")
+    d.open_area((arch.cx - 2, US, az0), (ax1, US, arch.cz + 1), "the walk in from the landing")
     for r_ in (arch,):
         for y in range(US, r_.top - 1):
             for x in range(r_.x0 + 1, r_.x1):
@@ -275,6 +413,15 @@ def build(kit):
                 d.set((mcx, core + dy, mcz + dz), "minecraft:waxed_cut_copper")
     d.chest((armil.x1 - 1, US, armil.cz - 3), "west", loot_table="incursions:chests/loot/shattered_observatory")
     d.chest((armil.x1 - 1, US, armil.cz + 3), "west", loot_table="incursions:chests/loot/shattered_observatory")
+    for sz in (-1, 1):                                   # star globes and chart tables, mirrored
+        for x in (armil.x0 + 3, armil.x0 + 8):
+            d.set((x, US, armil.cz + sz * 4), "minecraft:polished_blackstone_bricks")
+            d.set((x, US + 1, armil.cz + sz * 4), "minecraft:lodestone")
+        for dx in (0, 1, 2):
+            d.set((armil.x1 - 6 + dx, US, armil.cz + sz * 4), bs("minecraft:dark_oak_slab", type="top"))
+        d.set((armil.x1 - 5, US + 1, armil.cz + sz * 4), "minecraft:candle[candles=3,lit=true]")
+    d.open_area((armil.x0 + 1, US, armil.cz - 2), (mcx - 3, US, armil.cz + 2), "the walk in from the landing")
+    d.open_area((mcx + 3, US, armil.cz - 2), (armil.x1 - 1, US, armil.cz + 2), "the keepers' floor round the sphere")
     d.hanging_lantern(armil.cx - 5, armil.top, armil.cz, chain=2)
     d.hanging_lantern(armil.cx + 6, armil.top, armil.cz, chain=2)
     d.encounter("armillary", (mx0 + 2, US, mz0), (mx1, armil.top - 1, mz1), [
@@ -287,6 +434,8 @@ def build(kit):
     p.lock(d_l2, "minecraft:chiseled_quartz_block", "minecraft:waxed_copper_block")
     p.lock(d_l3, "minecraft:chiseled_quartz_block", "minecraft:waxed_copper_block")
     d.hanging_lantern(CX, vest.top, vest.cz, chain=1)
+    d.open_area((vest.x0 + 1, US, vest.z0 + 1), (vest.x1 - 1, US, vest.z1 - 1), "the vestibule between the locks")
+    d.open_area((stair.x0 + 1, US, stair.z0 + 1), (stair.x1 - 1, US, stair.z0 + 7), "the landing")
 
     # ================================================================== Telescope Dome (boss)
     ox0, oz0, ox1, oz1 = dome.inside()
@@ -327,14 +476,47 @@ def build(kit):
         for sz in (-1, 1):
             d.hanging_lantern(CX + sx * 9, dome.top, dome.cz + sz * 8, chain=6)
     lootkit.mirror_pots(d, dome, "s")
-    boss = {"entity": "minecraft:evoker", "count": 1, "name": "The Stargazer", "health_multiplier": 2.5}
+    # The dome shutters: a slit along the roof in three leaves, each worked by its own wheel. All three open lets
+    # the starlight in on the Stargazer.
+    SHUT = "minecraft:waxed_copper_block"
+    OPEN = "minecraft:glass"
+    leaves = {"west": range(dome.cz - 9, dome.cz - 3), "north": range(dome.cz - 3, dome.cz + 3), "east": range(dome.cz + 3, dome.cz + 9)}
+    wheels = {"west": (ox0, US + 1, dome.cz + 2), "east": (ox1, US + 1, dome.cz + 2), "north": (CX + 7, US + 1, dome.z0 + 1)}
+    faces = {"west": "east", "east": "west", "north": "south"}
+    closing, flags = [], []
+    for name, zs in leaves.items():
+        cells = [(x, dome.top, z) for x in range(CX - 1, CX + 2) for z in zs]
+        for c in cells:
+            d.set(c, SHUT)
+            d.set((c[0], dome.top + 1, c[2]), "minecraft:sea_lantern")
+        closing += [(c, SHUT) for c in cells]
+        w = wheels[name]
+        d.set(w, f"minecraft:grindstone[face=wall,facing={faces[name]}]")
+        flag = f"shutter_{name}"
+        flags.append(flag)
+        d.trigger(f"crank_{name}", d.when(touched=[(w, 4)], not_=d.when(flags=[flag])),
+                  [d.act_flag(flag), d.act_place([(c, OPEN) for c in cells]),
+                   d.act_sound("minecraft:block.piston.extend", (CX, dome.top - 1, zs[2]), 1.5, 0.6)],
+                  message=f"A shutter grinds open overhead.")
+    d.open_area((ox0, US, oz0 + 6), (ox1, US, oz1), "the dome floor: room to fight in")
+    boss = {"entity": "minecraft:evoker", "count": 1, "name": "The Stargazer", "boss": True, "health_multiplier": 3.0}
     d.encounter("dome", (ox0, US, oz0), (ox1, dome.top - 1, oz1), [
         [((CX, US, dome.cz), boss), ((CX - 5, US, dome.cz + 8), {"entity": "minecraft:skeleton", "count": 1}),
          ((CX + 5, US, dome.cz + 8), {"entity": "minecraft:zombie", "count": 1, "per_extra_player": 1})],
-        [((CX - 10, US, dome.cz + 8), {"entity": "minecraft:pillager", "count": 1}),
-         ((CX + 10, US, dome.cz + 8), {"entity": "minecraft:skeleton", "count": 1, "per_extra_player": 1})],
-    ], seal=p.cells(d_l3), required=True, boss=True,
-        title="The Stargazer", cleared_message="The Stargazer looks away from the lens at last. The heart lies open.")
+    ], seal=p.cells(d_l3), required=True, boss=True, boss_bar="The Stargazer",
+        title="The Stargazer", cleared_message="The Stargazer looks away from the lens at last. The heart lies open.",
+        boss_script=d.boss_script(
+            shield=d.when(flags=flags), vulnerable_ticks=240,
+            shield_reset=[*(d.act_clear_flag(f) for f in flags), d.act_place(closing),
+                          d.act_sound("minecraft:block.iron_door.close", (CX, dome.top - 1, dome.cz), 2.0, 0.5),
+                          d.act_message("The Stargazer flings out a hand. The shutters slam shut.")],
+            exposed_message="Starlight floods the dome. The Stargazer flickers, exposed!",
+            phases=[(0.5, [d.act_spawn([((CX - 9, US, oz1 - 2), {"entity": "minecraft:pillager", "count": 1}),
+                                        ((CX + 9, US, oz1 - 2), {"entity": "minecraft:skeleton", "count": 1})])],
+                     "The Stargazer calls the night watch to his side.")],
+            abilities=[d.ability("aggro", every=20),
+                       d.ability("blink", every=200, when="shielded",
+                                 points=[(CX - 8, US, dome.cz - 4), (CX + 8, US, dome.cz - 4), (CX, US, dome.cz + 6)])]))
 
     lootkit.clear_scatter(d)
     d.skin("minecraft:quartz_bricks")
@@ -343,10 +525,12 @@ def build(kit):
     d.view("upper", (120, 130, 130), (CX, UP + 4, 46), ortho=40, clip_y=UP + 7, caption="The upper floor from above")
     d.view("arrival", (CX, S + 1.6, 107), (CX, S + 2, 90), fov=75, caption="Arrival at the Gatehouse")
     d.view("rotunda", (CX, S + 3, rot.z1 - 1.5), (CX, S + 5, rot.z0), fov=85, caption="The Great Rotunda and its orrery")
-    d.view("lens", (lens.x1 - 1, S + 1.6, lens.cz + 0.5), (lens.x0, S + 1.5, lens.cz + 0.5), fov=80, caption="The Lens Workshop: pull the levers under the stars")
-    d.view("gallery", (gall.x0 + 1, S + 1.6, gall.cz + 0.5), (gall.x1, S + 1.5, gall.cz + 0.5), fov=80, caption="The Clockwork Gallery and the key cage")
+    d.view("orrery", (CX, 30, RZ + 0.01), (CX, F, RZ), ortho=14, clip_y=S + 3, caption="The orrery from above: three planets, four sockets a ring")
+    d.view("lens", (lens.x1 - 1, S + 1.6, lens.cz + 0.5), (lens.x0, S + 1.5, lens.cz + 0.5), fov=80, caption="The Lens Workshop: two grinding wheels, a basin and the brass mount")
+    d.view("gallery", (gall.x0 + 1, S + 1.6, gall.cz + 0.5), (gall.x1, S + 2.5, gall.cz + 0.5), fov=80, caption="The Clockwork Gallery: the great clock and its weathered pendulum case")
     d.view("stair", (CX, S + 2, stair.z1 - 1.5), (CX, UP, stair.z0), fov=85, caption="The Stair Hall: the double stair up to the landing")
-    d.view("archive", (arch.x1 - 1, US + 2, arch.cz + 4.5), (arch.x0 + 2, US + 3, arch.cz - 4), fov=80, caption="The Star Archive: climb the cases to the key")
+    d.view("archive", (arch.x1 - 2, US + 2, arch.cz + 0.5), (arch.x0, US + 2, arch.cz + 0.5), fov=80, caption="The Star Archive: the star-lamps in the west wall")
+    d.view("archive_sky", (arch.cx + 4, US + 1.6, arch.cz), (arch.cx - 2, arch.top, arch.cz), fov=80, caption="The Lantern-Bearer, framed in gold on the Archive ceiling")
     d.view("armillary", (armil.x0 + 1, US + 1.6, armil.cz + 0.5), (armil.x1, US + 3, armil.cz + 0.5), fov=80, caption="The Armillary Room")
     d.view("dome", (CX, US + 3, dome.z1 - 1.5), (CX, US + 4, dome.z0), fov=85, caption="The Telescope Dome and the heart under the great lens")
     return d

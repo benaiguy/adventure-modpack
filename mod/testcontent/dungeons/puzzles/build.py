@@ -11,6 +11,8 @@ air at y=1..3. Positions (x, y, z):
   missed drop: lever (6,1,10) drops the mossy cobblestone at (7,3,9) onto bare floor; it must shatter, not stay
   flood: lever (19,1,5) on puts water at (21,1,5), off takes it away; the ladder at (22,1,5) follows it
   "warded": box (15..21,1..3,7..10), boss zombie shielded until the bell (17,1,10) is rung, open 40 ticks
+  cycle: each time lever (1,1,10) goes on, (3,1,10) steps stone -> andesite -> diorite -> stone and (4,1,10) steps
+         through the same list backwards (it starts as granite, in neither, so it takes the first: diorite)
 """
 
 
@@ -67,4 +69,11 @@ def build(kit):
     warded = d.boss_script(shield=d.when(touched=[(17, 1, 10)]), vulnerable_ticks=40)
     d.encounter("warded", (15, 1, 7), (21, 3, 9), [[((18, 1, 8), {"entity": "minecraft:zombie", "boss": True})]],
                 boss=True, boss_script=warded)
+    cycle_lever = (1, 1, 10)
+    d.set(cycle_lever, off)
+    d.set((3, 1, 10), "minecraft:stone")
+    d.set((4, 1, 10), "minecraft:granite")
+    seq = ["minecraft:stone", "minecraft:andesite", "minecraft:diorite"]
+    d.trigger("cycle", d.when(blocks=[(cycle_lever, "minecraft:lever", {"powered": "true"})]),
+              [d.act_cycle({(3, 1, 10): seq, (4, 1, 10): seq[::-1]})])
     return d

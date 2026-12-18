@@ -43,7 +43,10 @@ DEFAULT_PALETTE = {
 PASSABLE_BLOCKS = {"minecraft:air", "minecraft:cave_air", "minecraft:light", "minecraft:cobweb", "minecraft:water"}
 PASSABLE_SUFFIXES = ("_carpet", "_wall_sign", "_sign", "_button", "_pressure_plate", "torch", "_banner",
                      "lantern", "_rail", "rail", "candle", "_door", "ladder", "vine", "scaffolding", "chain", "lever",
-                     "skull", "end_rod", "sweet_berry_bush", "short_grass", "fern", "_sapling", "flower")
+                     "skull", "end_rod", "sweet_berry_bush", "short_grass", "fern", "_sapling", "flower",
+                     "hanging_roots", "glow_lichen", "sculk_vein", "crimson_roots", "warped_roots", "dead_bush",
+                     "_mushroom", "seagrass", "kelp", "kelp_plant", "_coral", "_coral_fan", "tall_grass",
+                     "spore_blossom", "pink_petals", "sugar_cane", "nether_sprouts", "torchflower", "_tulip")
 
 
 class CompileError(Exception):
@@ -118,8 +121,12 @@ def parse_block(s):
     return name, props
 
 
+def is_climbable(block_name):
+    return "ladder" in block_name or "vine" in block_name or block_name.endswith("scaffolding")
+
+
 def is_passable(block_name):
-    return block_name in PASSABLE_BLOCKS or block_name.endswith(PASSABLE_SUFFIXES)
+    return block_name in PASSABLE_BLOCKS or block_name.endswith(PASSABLE_SUFFIXES) or is_climbable(block_name)
 
 
 def text_json(line):
@@ -277,6 +284,67 @@ def check_reachable(folder, start, targets, passable, w, h, d):
         raise CompileError(f"{folder}: not reachable from the entry: {', '.join(unreachable)}")
 
 
+def check_walkable(folder, start, targets, passable, climb, water):
+    """Reachability for a player, not a ghost: walk, step or jump up one block, fall, climb ladders and vines,
+    swim, and jump gaps of up to three blocks. Catches ledges and lofts that the air flood above calls
+    reachable but nobody can get onto without an ender pearl."""
+    def up(c, n=1):
+        return (c[0], c[1] + n, c[2])
+
+    def fits(c):                   # a player can be here: two cells of room, or one if swimming
+        return c in passable and (up(c) in passable or c in water)
+
+    def held(c):                   # standing, climbing or swimming here, not falling
+        return (c[0], c[1] - 1, c[2]) not in passable or c in climb or c in water or (c[0], c[1] - 1, c[2]) in water
+
+    def land(c):
+        while not held(c):
+            c = (c[0], c[1] - 1, c[2])
+        return c
+
+    s0 = land(start)
+    seen = {s0}
+    q = deque([s0])
+    while q:
+        c = q.popleft()
+        nxt = []
+        if c in climb or c in water:
+            if fits(up(c)):
+                nxt.append(up(c))
+            if (c[0], c[1] - 1, c[2]) in passable:
+                nxt.append((c[0], c[1] - 1, c[2]))
+        for dx, dz in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+            n = (c[0] + dx, c[1], c[2] + dz)
+            if fits(n):
+                nxt.append(land(n))
+            if up(c, 2) in passable and fits(up(n)):          # step or jump up one block
+                nxt.append(land(up(n)))
+        # Running jumps off an edge: about three blocks of gap (two and a half landing a block higher), any direction.
+        standing = (c[0], c[1] - 1, c[2]) not in passable
+        if standing and up(c, 2) in passable and any(fits(e) and not held(e) for e in
+                                                     ((c[0] + 1, c[1], c[2]), (c[0] - 1, c[1], c[2]), (c[0], c[1], c[2] + 1), (c[0], c[1], c[2] - 1))):
+            for dx in range(-4, 5):
+                for dz in range(-4, 5):
+                    gap = (max(abs(dx) - 1, 0) ** 2 + max(abs(dz) - 1, 0) ** 2) ** 0.5
+                    for dy in (-2, -1, 0, 1):
+                        far = (c[0] + dx, c[1] + dy, c[2] + dz)
+                        if gap <= (2.5 if dy > 0 else 3.3) and fits(far) and held(far) and \
+                                (c[0] + dx, c[1] + dy - 1, c[2] + dz) not in passable:
+                            nxt.append(far)
+        for n in nxt:
+            if n not in seen:
+                seen.add(n)
+                q.append(n)
+    zone = seen | {up(c) for c in seen}
+    stuck = []
+    for name, (x, y, z) in targets:
+        near = [(x + 1, y, z), (x - 1, y, z), (x, y + 1, z), (x, y - 1, z), (x, y, z + 1), (x, y, z - 1), (x, y, z)]
+        if not any(n in zone for n in near):
+            stuck.append(f"{name} at {x},{y},{z}")
+    if stuck:
+        raise CompileError(f"{folder}: a player can't walk, jump, climb or swim to: {', '.join(stuck)}")
+
+
 def compile_dungeon(folder, out):
     spec = json.loads((folder / "dungeon.json").read_text(encoding="utf-8"))
     did = spec.get("id", folder.name)
@@ -378,7 +446,7 @@ def fix_states(obj):
 def action_cells(obj, found):
     """Collects (pos, block) of every cell any action places, anywhere in a dungeon's mechanics."""
     if isinstance(obj, dict):
-        if obj.get("type") == "place":
+        if obj.get("type") in ("place", "cycle"):
             for c in obj.get("cells", []):
                 found.append((tuple(c["pos"]), c["open"]))
         for v in obj.values():
@@ -422,6 +490,7 @@ def compile_built_dungeon(folder, out, d=None):
         for c in b["cells"]:
             gate_open[tuple(c)] = "minecraft:air"
     seal_cells = {tuple(c) for e in d.encounters for c in e["seal"]}
+    climb, water = set(), set()
     for x in range(w):
         for y in range(h):
             for z in range(dd):
@@ -447,8 +516,13 @@ def compile_built_dungeon(folder, out, d=None):
                     chest_cells.append(p)
                 # Movement check: gates count as open, locks and seals as passable.
                 check_name = parse_block(gate_open[p])[0] if p in gate_open else name
-                if is_passable(check_name) or check_name == "incursions:rift_lock" or p in seal_cells:
+                low_snow = check_name == "minecraft:snow" and p not in gate_open and int(props.get("layers", "1")) <= 4
+                if is_passable(check_name) or low_snow or check_name == "incursions:rift_lock" or p in seal_cells:
                     passable.add(p)
+                if is_climbable(check_name) or is_climbable(name):
+                    climb.add(p)
+                if check_name == "minecraft:water" or name == "minecraft:water" or props.get("waterlogged") == "true":
+                    water.add(p)
                 if name != "minecraft:air":
                     built.blocks.append((x, y, z, built.state(name, props), nbt))
     root = {
@@ -482,6 +556,7 @@ def compile_built_dungeon(folder, out, d=None):
         lo, hi = sc["min"], sc["max"]
         targets.append((f"secret {sc['id']}", ((lo[0] + hi[0]) // 2, min(lo[1], hi[1]), (lo[2] + hi[2]) // 2)))
     check_reachable(folder, d.entry, targets, passable, w, h, dd)
+    check_walkable(folder, d.entry, targets, passable, climb, water)
 
     def mob_json(m):
         return dict(m)

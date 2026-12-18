@@ -141,8 +141,8 @@ def build(kit):
     d.set_entry((CX, S, 72))
     d.open_area((CX - 1, S, ez0 + 1), (CX + 1, S, ez1 - 2), "the way from the arrival to the cistern")
     d.lectern((CX - 3, S, 71), "east", "Sluice Keeper's Log", [
-        "Day 212. Pell flooded the towpath again. Third time this month.\n\n\"Gate first, Pell,\" I tell him. "
-        "\"A lock can't hold water with its mouth open.\"",
+        "Day 212. Pell flooded the towpath again. Third time this month.\n\nI have stopped explaining locks "
+        "to Pell.",
         "Ran the drain to get at the stores. The good stores we keep down below, where no thief can walk to them.\n\n"
         "Channel came back on its own, same as always. Pell nearly had to swim for it.",
         "The Captain's lot have the pump chamber now. They don't mind the water.\n\nI'd wager they'd mind it gone.",
@@ -448,10 +448,9 @@ def build(kit):
         d.set((CX + sx * 5, S + 6, pz1 - 3), "minecraft:prismarine_wall")
     d.reserve((CX - 3, S + 7, pz1 - 2), (CX + 3, S + 8, pz1 - 1), "the gallery walk")
     d.lectern((CX + 2, S + 7, pz1 - 1), "north", "Pump Watch Roster", [
-        "VALVE DUTY\nTwo to a shift.\n\nThe sump only drains if both valves are thrown together, and they're a "
-        "whole chamber apart. Whoever built this never had to work it.",
-        "Hessa does the valves alone. Nobody's seen how. She just takes her bow on shift.\n\nPell is not to "
-        "take his bow on shift.",
+        "VALVE DUTY\nTwo to a shift.\n\nWhoever built the sump never had to work it.",
+        "Hessa does her shift alone. Nobody's seen how.\n\nPell is still not to take his bow on shift. "
+        "We all remember why.",
     ], author="The pump watch")
     # The great pump against the north wall: a copper housing with the heart in its intake.
     for x in range(CX - 2, CX + 3):

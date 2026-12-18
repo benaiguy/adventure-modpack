@@ -115,6 +115,29 @@ public final class IncursionGameTests {
         helper.succeed();
     }
 
+    /** A won random rift never rolls one of the last two dungeons opened, unless nothing else is left. */
+    @GameTest(template = PLATFORM)
+    public static void lootDungeonSkipsRecent(GameTestHelper helper) {
+        var dungeons = IncursionContent.dungeons();
+        var random = net.minecraft.util.RandomSource.create(1812);
+        var pool = IncursionScheduler.lootDungeonPool(dungeons, 10);
+        helper.assertTrue(pool.size() >= 3, "need three loot dungeons for this test");
+        java.util.Set<ResourceLocation> recent = java.util.Set.of(pool.get(0).getKey(), pool.get(1).getKey());
+        for (int i = 0; i < 300; i++) {
+            ResourceLocation id = IncursionScheduler.pickLootDungeon(dungeons, 10, 100, random, recent).orElse(null);
+            helper.assertTrue(id != null && !recent.contains(id), "rolled recent dungeon " + id);
+        }
+        java.util.Set<ResourceLocation> everything = new java.util.HashSet<>();
+        pool.forEach(e -> everything.add(e.getKey()));
+        helper.assertTrue(IncursionScheduler.pickLootDungeon(dungeons, 10, 100, random, everything).isPresent(),
+                "all-recent pool rolled nothing");
+        var data = new net.adventurepack.incursions.incursion.IncursionSavedData();
+        for (var e : pool.subList(0, 3)) data.noteDungeonOpened(e.getKey());
+        helper.assertTrue(data.recentDungeonIds().equals(java.util.Set.of(pool.get(1).getKey(), pool.get(2).getKey())),
+                "recent list keeps the last two: " + data.recentDungeons);
+        helper.succeed();
+    }
+
     /** Host mobs wear the Host's masks unless a spawn entry picks their headgear; named officers wear the bellwether's. */
     @GameTest(template = PLATFORM)
     public static void hostMobsWearMasks(GameTestHelper helper) {

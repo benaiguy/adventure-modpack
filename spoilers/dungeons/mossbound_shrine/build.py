@@ -196,10 +196,12 @@ def build(kit):
     cols = wall_columns(nx0, nz0, nx1, nz1, ny1, step=6)
     d.room((nx0 - 4, S + 5, LZ - 2), (nx0, S + 9, LZ + 2), WALL, floor=FLOOR, ceiling=CEIL)
     d.clear((nx0, S + 6, LZ - 1), (nx0, S + 8, LZ + 1))
-    for z in range(LZ - 1, LZ + 2):
+    for z in (LZ - 1, LZ + 1):
         d.set((nx0 + 1, S + 5, z), bs("minecraft:mossy_stone_brick_slab", type="top"))   # the loft's lip
-    d.set((nx0 + 1, S + 5, LZ), "minecraft:mossy_stone_bricks")   # the vine needs a full block to hang from
-    for y in range(S, S + 5):
+    # The vine hangs from a corbel under the roof and runs past the loft's mouth, so a climber can step
+    # straight off it into the loft (Ben, 2026-12-18: hung from the lip, it stopped a block short).
+    d.set((nx0 + 1, S + 9, LZ), "minecraft:mossy_stone_bricks")   # a corbel under the cornice to hang it from
+    for y in range(S, S + 9):
         d.set((nx0 + 1, y, LZ), "minecraft:cave_vines_plant[berries=" + ("true" if y % 2 else "false") + "]")
     d.set((nx0 + 1, S, LZ), "minecraft:cave_vines[age=25,berries=true]")
     d.chest((nx0 - 3, S + 6, LZ), "east", loot_table=SECRET_LOOT)
@@ -334,18 +336,15 @@ def build(kit):
     d.set((wx0 - 3, S, NZ), "minecraft:candle[candles=4,lit=true]")
     d.hanging_lantern(wx0 - 3, F + 5, NZ, chain=1)
     d.lectern((wx0 - 5, S, NZ + 2), "east", "Brother Aldo's Ledger", [
-        "Hung the third stone today, over the north end. That makes one for each wall and one for the roof. "
-        "It sleeps under all three now.",
-        "If it ever wakes, the roof will remind it who keeps this shrine.\n\nNote for the novices: the posts "
-        "hold the ropes. NEVER knock the posts. And keep your bows off that old beam at the north end; "
-        "it's half rotten as it is.",
+        "Hung the third stone today. It sleeps under all three now, and the moss keeps it dreaming.",
+        "If it ever wakes, the roof will remind it who keeps this shrine.\n\nThe novices keep leaning on the "
+        "posts. I have told them what the posts are for. They lean on them anyway.",
     ], author="Brother Aldo")
     d.gate("kneelers", [((wx0, y, z), "minecraft:air") for z in range(NZ - 1, NZ + 2) for y in range(S, S + 3)],
            {"blocks": [(p, "minecraft:oak_pressure_plate", {"powered": "true"}) for p in plates]},
            message="Stone grinds on stone. The shrine wall sinks into the floor.")
     d.lectern((wx1 - 3, S, NZ + 3), "west", "A Note, Folded Twice", [
-        "Mira,\n\nI waited at that wall until my knees gave out. You KNOW it won't open for one of us. "
-        "Aldo told us both.\n\nWhere were you?",
+        "Mira,\n\nI waited at that wall until my knees gave out. Where were you?",
         "If you're reading this, I've gone back to the garden to help the old man with his roots. Come find me. "
         "Don't you dare go into the reliquary without me.\n\n- Tomas",
     ], author="Tomas")
@@ -455,8 +454,8 @@ def build(kit):
     d.lectern((gx0 + 3, S, NZ - 3), "east", "Gardener's Almanac", [
         "Moon of Rain. The cage has my good chest in it again. The roots that feed it come through the east "
         "wall with the rest, and they're greedy.",
-        "Gate-roots drink where the blossoms weep. The thorn-roots drink nothing, and it's made them bitter. "
-        "Cut the wrong one and you'll hear about it.\n\nTomas helped today. He's quick with a knife.",
+        "Some roots are thirsty and some drink nothing at all, and it has made them bitter. "
+        "Cut a bitter one and you'll hear about it.\n\nTomas helped today. He's quick with a knife.",
     ], author="Old Wend, gardener")
     for x in (gcx - 5, gcx + 5):
         for z in (NZ - 5, NZ + 5):
