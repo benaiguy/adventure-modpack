@@ -157,7 +157,7 @@ def build(kit):
     LIT = "minecraft:shroomlight"
     DARK = cap_block("brown")
     grid = {(i, j): (pens.cx - 2 + 2 * i, S + 1, pens.cz - 2 + 2 * j) for i in range(3) for j in range(3)}
-    start_dark = {(0, 0), (1, 0), (0, 1), (1, 1), (2, 1), (1, 2)}      # all lit after striking (0,0) and (1,1)
+    start_dark = {(0, 0), (1, 1), (2, 2)}      # all lit after striking (0,0), (1,1) and (2,2): the only solution
     for (i, j), pos in grid.items():
         x, y, z = pos
         d.set((x, S, z), STEM)

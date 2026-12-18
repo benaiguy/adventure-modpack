@@ -330,7 +330,9 @@ def build(kit):
     # ================================================================== the Crypt of Names (NE, effigies)
     nx0, nz0, nx1, nz1 = names.inside()
     ROT = [f"minecraft:skeleton_skull[rotation={r}]" for r in (0, 4, 8, 12)]     # facing south, west, north, east
-    effigies = {"n": ((names.cx, S + 1, names.cz - 4), 1, 0), "s": ((names.cx, S + 1, names.cz + 4), 1, 2),
+    # Striking one turns it a quarter clockwise and its partner a quarter back, so each pair's rotations sum
+    # to a constant: the starts must share the target's sum (mod 4) or the crypt can't be solved.
+    effigies = {"n": ((names.cx, S + 1, names.cz - 4), 2, 0), "s": ((names.cx, S + 1, names.cz + 4), 0, 2),
                 "w": ((names.cx - 4, S + 1, names.cz), 2, 3), "e": ((names.cx + 4, S + 1, names.cz), 2, 1)}
     partner = {"n": "s", "s": "n", "w": "e", "e": "w"}
     for key, (pos, start, _target) in effigies.items():
