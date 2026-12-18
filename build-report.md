@@ -2,7 +2,7 @@
 
 Minecraft 1.21.1, neoforge = "21.1.268"
 
-## Added or present (67)
+## Added or present (69)
 - create (already in pack)
 - sable (already in pack)
 - create-aeronautics (already in pack)
@@ -20,6 +20,7 @@ Minecraft 1.21.1, neoforge = "21.1.268"
 - create-bits-n-bobs (already in pack)
 - create-connected (already in pack)
 - create-dreams-and-desires (already in pack)
+- create-diesel-generators (Modrinth)
 - create-aeroworks (already in pack)
 - create-propulsion-simulated (already in pack)
 - create-aeronautics-toolgun (already in pack)
@@ -30,6 +31,7 @@ Minecraft 1.21.1, neoforge = "21.1.268"
 - create-deep-seas (already in pack)
 - bits-n-tracks-ce (already in pack)
 - more-wheels (already in pack)
+- aeronautical-diesel (CurseForge)
 - create-aeronautics-compatability (already in pack)
 - sZbcIrJb (already in pack)
 - waystones (already in pack)
@@ -74,6 +76,7 @@ Minecraft 1.21.1, neoforge = "21.1.268"
 ## Failed (0)
 
 ## Resolved files (check names match what was intended)
+- aeronautical-diesel: Create: Aeronautical Diesel, aeronautical_diesel-1.1.0.jar, side=both
 - appleskin: AppleSkin, appleskin-neoforge-mc1.21-3.0.9.jar, side=both
 - architectury-api: Architectury API, architectury-13.0.12-neoforge.jar, side=both
 - artifacts: Artifacts, artifacts-neoforge-13.2.5.jar, side=both
@@ -100,6 +103,7 @@ Minecraft 1.21.1, neoforge = "21.1.268"
 - create-deco: Create Deco, createdeco-2.1.3.jar, side=both
 - create-deep-seas: Create Deep Seas [BETA], create_submarine-3.4.8.jar, side=both
 - create-design-n-decor: Create: Design n' Decor, Design-n-Decor-1.21.1-2.2b.jar, side=both
+- create-diesel-generators: Create: Diesel Generators, createdieselgenerators-1.21.1-1.3.16.jar, side=both
 - create-dragons-plus: Create: Dragons Plus, CreateDragonsPlus-1.11.9.jar, side=both
 - create-dreams-and-desires: Create: Dreams & Desires, DnDesires-1.21.1-2.3a-BETA.jar, side=both
 - create-enchantment-industry: Create: Enchantment Industry, create-enchantment-industry-2.5.4b.jar, side=both

@@ -61,6 +61,11 @@ file = "kubejs/data/cataclysm/curios/slots/talisman.json"
 hash = "b78d34056b5ef43757444667f76c4900e166fa67c2d55647cba0e2ceae09828f"
 
 [[files]]
+file = "mods/aeronautical-diesel.pw.toml"
+hash = "220e04ee6e34433fac022160070f966bac12a5ea576c8a93308bdd8ccff381b3"
+metafile = true
+
+[[files]]
 file = "mods/appleskin.pw.toml"
 hash = "716d930feff599bf9ce732e05979fbae8025dc8a3c13ccf4f1cb207a70883bc6"
 metafile = true
@@ -188,6 +193,11 @@ metafile = true
 [[files]]
 file = "mods/create-design-n-decor.pw.toml"
 hash = "e05bc0c3ee97da0dfcf9dabd3c3eaee0e90819091ead3f500ddc3b1caf77fe54"
+metafile = true
+
+[[files]]
+file = "mods/create-diesel-generators.pw.toml"
+hash = "c9a4c5929341af6f88616f13151b3efdc44eb868db7d9c01ba5300ef96d9b8a3"
 metafile = true
 
 [[files]]
