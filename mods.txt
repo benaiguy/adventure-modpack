@@ -33,6 +33,7 @@ create-central-kitchen
 create-bits-n-bobs
 create-connected
 create-dreams-and-desires
+create-diesel-generators
 
 ## Create: Aeronautics addons
 create-aeroworks
@@ -45,6 +46,7 @@ create-tracks
 create-deep-seas
 bits-n-tracks-ce
 cf:more-wheels
+cf:aeronautical-diesel
 create-aeronautics-compatability
 mr:sZbcIrJb
 waystones
