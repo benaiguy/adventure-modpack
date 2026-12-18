@@ -447,7 +447,8 @@ def compile_built_dungeon(folder, out, d=None):
                     chest_cells.append(p)
                 # Movement check: gates count as open, locks and seals as passable.
                 check_name = parse_block(gate_open[p])[0] if p in gate_open else name
-                if is_passable(check_name) or check_name == "incursions:rift_lock" or p in seal_cells:
+                low_snow = check_name == "minecraft:snow" and p not in gate_open and int(props.get("layers", "1")) <= 4
+                if is_passable(check_name) or low_snow or check_name == "incursions:rift_lock" or p in seal_cells:
                     passable.add(p)
                 if name != "minecraft:air":
                     built.blocks.append((x, y, z, built.state(name, props), nbt))
