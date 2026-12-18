@@ -106,6 +106,10 @@ against this list, and write what you checked in the PR:
 6. **Hints.** Two independent clues per puzzle, at least one in the room, none that spell it out.
 7. **Softlocks.** Could a key, the only cog or the only lure mob be lost (dropped in lava, killed early, carried
    out)? If so, give a way to get another.
+8. **Solvable from the start state.** For any puzzle built from cycling or toggling blocks (wheels, lights-out,
+   rotating effigies, linked rings), simulate it: apply the intended solution to the start state in a few
+   lines of Python and check it lands on the target. Linked moves keep invariants (a pair that turns
+   against each other keeps its sum), so a hand-picked start can be impossible.
 
 ## Mechanics (run by the mod, `DungeonRuntime`)
 
