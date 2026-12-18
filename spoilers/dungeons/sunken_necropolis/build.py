@@ -251,10 +251,11 @@ def build(kit):
             if d.get((x, LOW, z)) == "minecraft:sand":
                 d.set((x, LOW - 1, z), "minecraft:dark_prismarine")
     ladders = set()
-    for z in (fz0 + 1, fz1 - 1):                      # ladders down and up, on the door side
+    for z in (fz0 + 1, fz1 - 1):                      # ladders down and up on both sides: the west floor has no other way in
         for y in range(LOW + 1, F + 1):
             d.set((px1, y, z), "minecraft:ladder[facing=west,waterlogged=false]")
-            ladders.add((px1, y, z))
+            d.set((px0, y, z), "minecraft:ladder[facing=east,waterlogged=false]")
+            ladders.update({(px1, y, z), (px0, y, z)})
     # A low rail round the basin's edge, open at the ladders.
     for z in range(fz0, fz1 + 1):
         if z in (fz0 + 1, fz1 - 1):
@@ -262,7 +263,10 @@ def build(kit):
         d.set((px1 + 1, S, z), lootkit.wall_block(kit, "minecraft:prismarine_wall", north=z > fz0 and z - 1 not in (fz0 + 1, fz1 - 1),
                                                   south=z < fz1 and z + 1 not in (fz0 + 1, fz1 - 1)))
     for z in range(fz0, fz1 + 1):
-        d.set((px0 - 1, S, z), lootkit.wall_block(kit, "minecraft:prismarine_wall", north=z > fz0, south=z < fz1))
+        if z in (fz0 + 1, fz1 - 1):
+            continue
+        d.set((px0 - 1, S, z), lootkit.wall_block(kit, "minecraft:prismarine_wall", north=z > fz0 and z - 1 not in (fz0 + 1, fz1 - 1),
+                                                  south=z < fz1 and z + 1 not in (fz0 + 1, fz1 - 1)))
     # The low arch in the basin's west wall, and the brothers' vault beyond it under the west floor.
     vx0 = flood.x0 - 4
     d.room((vx0, LOW, TZ - 3), (px0 - 1, LOW + 4, TZ + 3), "minecraft:prismarine_bricks", floor="minecraft:dark_prismarine",

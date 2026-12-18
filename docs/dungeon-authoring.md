@@ -78,6 +78,11 @@ would shape them; with `d.skin(block)` set, a block goes behind every see-throug
   `d.sightline(eye, target, why)` needs a clear line (archery targets from where players stand).
   Levers that open gates must be reachable. Chests need room above to open. Nothing solid stands in
   the cell right in front of (or behind) a recorded opening.
+- **Walkable.** The heart, every chest, spawn point, lever, spawner and secret must be reachable by a
+  player, not just by flying through air: walking, stepping or jumping up one block, falling, climbing
+  ladders and vines (a climbable column must run past the ledge it leads to, not stop under it), swimming,
+  and running jumps of about three blocks (two and a half when landing a block higher). Gates, breakables
+  and action cells count as open.
 - **Columns** (from `wall_columns`): none in or in front of a doorway, the same distance either side of
   each door, even spacing (within one block) between doors, and mirror symmetry about the wall's centre
   whenever its doors are symmetric. Ben's group cares about symmetry: keep features mirrored too.

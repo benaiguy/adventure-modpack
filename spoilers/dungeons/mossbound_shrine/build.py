@@ -196,10 +196,12 @@ def build(kit):
     cols = wall_columns(nx0, nz0, nx1, nz1, ny1, step=6)
     d.room((nx0 - 4, S + 5, LZ - 2), (nx0, S + 9, LZ + 2), WALL, floor=FLOOR, ceiling=CEIL)
     d.clear((nx0, S + 6, LZ - 1), (nx0, S + 8, LZ + 1))
-    for z in range(LZ - 1, LZ + 2):
+    for z in (LZ - 1, LZ + 1):
         d.set((nx0 + 1, S + 5, z), bs("minecraft:mossy_stone_brick_slab", type="top"))   # the loft's lip
-    d.set((nx0 + 1, S + 5, LZ), "minecraft:mossy_stone_bricks")   # the vine needs a full block to hang from
-    for y in range(S, S + 5):
+    # The vine hangs from a corbel under the roof and runs past the loft's mouth, so a climber can step
+    # straight off it into the loft (Ben, 2026-12-18: hung from the lip, it stopped a block short).
+    d.set((nx0 + 1, S + 9, LZ), "minecraft:mossy_stone_bricks")   # a corbel under the cornice to hang it from
+    for y in range(S, S + 9):
         d.set((nx0 + 1, y, LZ), "minecraft:cave_vines_plant[berries=" + ("true" if y % 2 else "false") + "]")
     d.set((nx0 + 1, S, LZ), "minecraft:cave_vines[age=25,berries=true]")
     d.chest((nx0 - 3, S + 6, LZ), "east", loot_table=SECRET_LOOT)

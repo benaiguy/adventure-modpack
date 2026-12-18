@@ -115,21 +115,23 @@ def build(kit):
     lootkit.lanterns(d, mouth, chain=2, soul=True, step=6, pad=4)
     # The wanderer's cache (a secret): snow drifts across the floor from a crack in the east wall.
     mx1 = mouth.x1
-    d.room((mx1, F, 73), (mx1 + 5, F + 4, 77), WALL, floor="minecraft:snow_block", ceiling="minecraft:deepslate_bricks")
-    crack = [(mx1, S, 75), (mx1, S + 1, 75)]
+    # Off-centre so the wall pilaster at z=75 doesn't stand in front of the crack.
+    CZ = 77
+    d.room((mx1, F, CZ - 2), (mx1 + 5, F + 4, CZ + 2), WALL, floor="minecraft:snow_block", ceiling="minecraft:deepslate_bricks")
+    crack = [(mx1, S, CZ), (mx1, S + 1, CZ)]
     for c in crack:
         d.set(c, "minecraft:cracked_deepslate_bricks")
-    d.set((mx1, S + 2, 75), "minecraft:cracked_deepslate_tiles")
+    d.set((mx1, S + 2, CZ), "minecraft:cracked_deepslate_tiles")
     d.breakable("wanderer_cache", crack, hits=3)
     for x, layers in ((mx1 - 1, 4), (mx1 - 2, 3), (mx1 - 3, 2), (mx1 - 4, 1)):
-        d.set((x, S, 75), f"minecraft:snow[layers={layers}]")
-    d.set((mx1 - 1, S, 74), "minecraft:snow[layers=2]")
-    d.set((mx1 - 1, S, 76), "minecraft:snow[layers=1]")
-    d.chest((mx1 + 3, S, 75), "west", loot_table="incursions:chests/loot/frostbound_barrow")
-    d.set((mx1 + 3, S, 74), "minecraft:snow[layers=6]")
-    d.set((mx1 + 3, S, 76), "minecraft:skeleton_skull[rotation=12]")
-    d.set((mx1 + 4, S, 75), "minecraft:soul_lantern[hanging=false]")
-    d.secret("wanderer_cache", (mx1 + 1, S, 74), (mx1 + 4, S + 1, 76),
+        d.set((x, S, CZ), f"minecraft:snow[layers={layers}]")
+    d.set((mx1 - 1, S, CZ - 1), "minecraft:snow[layers=2]")
+    d.set((mx1 - 1, S, CZ + 1), "minecraft:snow[layers=1]")
+    d.chest((mx1 + 3, S, CZ), "west", loot_table="incursions:chests/loot/frostbound_barrow")
+    d.set((mx1 + 3, S, CZ - 1), "minecraft:snow[layers=6]")
+    d.set((mx1 + 3, S, CZ + 1), "minecraft:skeleton_skull[rotation=12]")
+    d.set((mx1 + 4, S, CZ), "minecraft:soul_lantern[hanging=false]")
+    d.secret("wanderer_cache", (mx1 + 1, S, CZ - 1), (mx1 + 4, S + 1, CZ + 1),
              message="The wanderer's cache: whoever wrote the journal meant to come back for this.")
 
     # ================================================================== Ice Hall (slippery fight)
