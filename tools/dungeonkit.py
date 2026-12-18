@@ -468,6 +468,11 @@ class Dungeon:
     def act_reset_sequence(self, sid):
         return {"type": "reset_sequence", "sequence": sid}
 
+    def act_cycle(self, cycles):
+        """cycles: {pos: [state, state, ...]}. Each block steps on to its next state (the last wraps to the
+        first; a block in none of them takes the first): toggling lamps, turning statues, moving pieces."""
+        return {"type": "cycle", "cells": [{"pos": list(self.T(p)), "open": s} for p, states in cycles.items() for s in states]}
+
     def act_take(self, item, a, b):
         """Use up one `item` in the box a..b: a loose stack first, else from a player standing there. For a part
         the players fit into the dungeon (a cog into a winch), so they don't keep it as well."""

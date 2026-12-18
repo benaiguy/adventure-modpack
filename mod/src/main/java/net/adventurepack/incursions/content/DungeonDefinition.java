@@ -207,7 +207,8 @@ public record DungeonDefinition(String name, ResourceLocation structure, BlockPo
      * {@code place} (cells: put each block), {@code drop} (positions: those blocks fall; a falling block that
      * lands on a boss with {@code crush} counts as a hit), {@code spawn} (mobs; joined to {@code encounter}
      * if it's being fought), {@code message}/{@code title} (text), {@code sound} (sound at positions[0], or
-     * to every run member), {@code reset_sequence} (sequence), {@code take} (one {@code item} from the box
+     * to every run member), {@code reset_sequence} (sequence), {@code cycle} (cells sharing a position are its states in order: the block
+     * moves on to the next one), {@code take} (one {@code item} from the box
      * positions[0]..positions[1]: a loose stack first, else a player standing there; a part fitted into the
      * dungeon is used up, not kept).
      */

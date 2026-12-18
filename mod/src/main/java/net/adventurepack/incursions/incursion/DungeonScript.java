@@ -146,6 +146,27 @@ public final class DungeonScript {
                     inc.live.falling.put(fall.getUUID(), new DungeonState.Dropped(state, pos));
                 }
             }
+            case "cycle" -> {
+                // cells: for each position, its states in order (several cells share a position). The block there
+                // moves on to the state after the one it's in (from the last back to the first); a block in none
+                // of them takes the first. A rotating statue, a lamp that toggles, a planet stepping round its ring.
+                java.util.Map<BlockPos, List<BlockState>> states = new java.util.LinkedHashMap<>();
+                for (GateCell cell : a.cells()) states.computeIfAbsent(cell.pos(), k -> new ArrayList<>()).add(cell.open());
+                Set<BlockPos> wet = new java.util.HashSet<>();
+                for (var entry : states.entrySet()) {
+                    BlockPos pos = inc.dungeonOrigin.offset(entry.getKey());
+                    List<BlockState> list = entry.getValue();
+                    BlockState here = rift.getBlockState(pos);
+                    int at = -1;
+                    for (int i = 0; i < list.size() && at < 0; i++) if (list.get(i) == here) at = i;
+                    for (int i = 0; i < list.size() && at < 0; i++) if (list.get(i).getBlock() == here.getBlock()) at = i;
+                    BlockState next = list.get(at < 0 ? 0 : (at + 1) % list.size());
+                    boolean wasWater = rift.getFluidState(pos).is(net.minecraft.tags.FluidTags.WATER);
+                    DungeonRuntime.place(rift, pos, next);
+                    if (wasWater != rift.getFluidState(pos).is(net.minecraft.tags.FluidTags.WATER)) wet.add(pos);
+                }
+                if (!wet.isEmpty()) DungeonRuntime.followWater(rift, wet);
+            }
             case "take" -> {
                 if (a.positions().size() < 2 || a.item().isEmpty()) return;
                 net.minecraft.world.item.Item item = BuiltInRegistries.ITEM.get(a.item().get());

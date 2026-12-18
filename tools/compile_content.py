@@ -378,7 +378,7 @@ def fix_states(obj):
 def action_cells(obj, found):
     """Collects (pos, block) of every cell any action places, anywhere in a dungeon's mechanics."""
     if isinstance(obj, dict):
-        if obj.get("type") == "place":
+        if obj.get("type") in ("place", "cycle"):
             for c in obj.get("cells", []):
                 found.append((tuple(c["pos"]), c["open"]))
         for v in obj.values():
