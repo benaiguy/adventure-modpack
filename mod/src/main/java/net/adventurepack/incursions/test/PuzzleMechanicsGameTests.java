@@ -250,6 +250,31 @@ public final class PuzzleMechanicsGameTests {
                 .thenSucceed();
     }
 
+    /** The cycle action steps each block on through its list (an unknown block takes the first state). */
+    @GameTest(template = PLATFORM, timeoutTicks = 600)
+    public static void cycleStepsBlocksThroughTheirStates(GameTestHelper helper) {
+        Incursion inc = start(helper);
+        AtomicReference<ServerPlayer> player = new AtomicReference<>();
+        BlockPos lever = new BlockPos(1, 1, 10);
+        java.util.function.BiConsumer<net.minecraft.world.level.block.Block, net.minecraft.world.level.block.Block> expect = (a, b) -> {
+            helper.assertTrue(rift(helper).getBlockState(at(inc, 3, 1, 10)).is(a), "forward cell is not " + a);
+            helper.assertTrue(rift(helper).getBlockState(at(inc, 4, 1, 10)).is(b), "backward cell is not " + b);
+        };
+        open(helper, inc, player)
+                .thenExecute(() -> setLever(rift(helper), at(inc, lever.getX(), lever.getY(), lever.getZ()), true))
+                .thenWaitUntil(() -> expect.accept(Blocks.ANDESITE, Blocks.DIORITE))
+                .thenExecute(() -> setLever(rift(helper), at(inc, lever.getX(), lever.getY(), lever.getZ()), false))
+                .thenIdle(10)
+                .thenExecute(() -> setLever(rift(helper), at(inc, lever.getX(), lever.getY(), lever.getZ()), true))
+                .thenWaitUntil(() -> expect.accept(Blocks.DIORITE, Blocks.ANDESITE))
+                .thenExecute(() -> setLever(rift(helper), at(inc, lever.getX(), lever.getY(), lever.getZ()), false))
+                .thenIdle(10)
+                .thenExecute(() -> setLever(rift(helper), at(inc, lever.getX(), lever.getY(), lever.getZ()), true))
+                .thenWaitUntil(() -> expect.accept(Blocks.STONE, Blocks.STONE))
+                .thenExecute(() -> close(helper, inc, player.get()))
+                .thenSucceed();
+    }
+
     /** A shielded boss takes no damage until the bell rings, then only for its window. */
     @GameTest(template = PLATFORM, timeoutTicks = 900)
     public static void shieldedBossOpensOnBell(GameTestHelper helper) {
