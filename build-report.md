@@ -2,7 +2,7 @@
 
 Minecraft 1.21.1, neoforge = "21.1.268"
 
-## Added or present (70)
+## Added or present (71)
 - create (already in pack)
 - sable (already in pack)
 - create-aeronautics (already in pack)
@@ -65,8 +65,9 @@ Minecraft 1.21.1, neoforge = "21.1.268"
 - trash-cans (already in pack)
 - trashslot (already in pack)
 - sophisticated-storage (already in pack)
-- rechiseled (Modrinth)
-- rechiseled-create (Modrinth)
+- chisels-bits (already in pack)
+- rechiseled (already in pack)
+- rechiseled-create (already in pack)
 - simple-voice-chat (already in pack)
 - modernfix (already in pack)
 - ferrite-core (already in pack)
@@ -85,6 +86,7 @@ Minecraft 1.21.1, neoforge = "21.1.268"
 - balm: Balm, balm-neoforge-1.21.1-21.0.68.jar, side=both
 - bits-n-tracks-ce: Create: Bits 'n' Tracks Community Edition, bits_n_tracks-3.0.4.jar, side=both
 - carry-on: Carry On, carryon-neoforge-1.21.1-2.2.6.13.jar, side=both
+- chisels-bits: Chisels & Bits - For Forge, chisels-and-bits-neoforge-21.1.41.jar, side=both
 - chunky: Chunky, Chunky-NeoForge-1.4.23.jar, side=both
 - comforts: Comforts, comforts-neoforge-9.0.5+1.21.1.jar, side=both
 - copycats-plus-aeronautics-weight: Copycats+ aeronautics weight, aerocopycats-1.1.1.jar, side=both
