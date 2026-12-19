@@ -66,3 +66,5 @@ jei
 simple-voice-chat
 create-diesel-generators
 cf:aeronautical-diesel
+rechiseled
+rechiseled-create
