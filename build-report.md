@@ -2,7 +2,7 @@
 
 Minecraft 1.21.1, neoforge = "21.1.268"
 
-## Added or present (69)
+## Added or present (71)
 - create (already in pack)
 - sable (already in pack)
 - create-aeronautics (already in pack)
@@ -66,6 +66,8 @@ Minecraft 1.21.1, neoforge = "21.1.268"
 - trashslot (already in pack)
 - sophisticated-storage (already in pack)
 - chisels-bits (already in pack)
+- rechiseled (already in pack)
+- rechiseled-create (already in pack)
 - simple-voice-chat (already in pack)
 - modernfix (already in pack)
 - ferrite-core (already in pack)
@@ -120,6 +122,7 @@ Minecraft 1.21.1, neoforge = "21.1.268"
 - ftb-library-forge: FTB Library (NeoForge), ftb-library-neoforge-2101.1.40.jar, side=both
 - ftb-quests-forge: FTB Quests (NeoForge), ftb-quests-neoforge-2101.1.39.jar, side=both
 - ftb-teams-forge: FTB Teams (NeoForge), ftb-teams-neoforge-2101.1.12.jar, side=both
+- fusion-connected-textures: Fusion (Connected Textures), fusion-1.3.18-neoforge-mc1.21.1.jar, side=client
 - geckolib: Geckolib, geckolib-neoforge-1.21.1-4.9.6.jar, side=both
 - interiors: Create: Interiors, interiors-1.21.1-neoforge-0.6.1.jar, side=both
 - inventory-profiles-next: Inventory Profiles Next, InventoryProfilesNext-neoforge-1.21.1-2.2.5.jar, side=client
@@ -140,6 +143,8 @@ Minecraft 1.21.1, neoforge = "21.1.268"
 - mowzies-mobs: Mowzie's Mobs, mowziesmobs-1.21.1-1.8.2.jar, side=both
 - natures-compass: Nature's Compass, NaturesCompass-1.21.1-3.4.0-neoforge.jar, side=both
 - puzzles-lib: Puzzles Lib, puzzleslib-v21.1.66-mc1.21.1+neoforge.jar, side=both
+- rechiseled-create: Rechiseled: Create, rechiseledcreate-1.1.1-neoforge-mc1.21.jar, side=both
+- rechiseled: Rechiseled, rechiseled-1.3.0-neoforge-mc1.21.jar, side=both
 - redomesticate: Redomesticate, redomesticate-2.2.1+1.21.1-neoforge.jar, side=both
 - rhino: Rhino, rhino-2101.2.7-build.85.jar, side=both
 - rightclickharvest: RightClickHarvest, rightclickharvest-neoforge-4.7.2-1.21.1.jar, side=both

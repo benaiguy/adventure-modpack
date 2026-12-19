@@ -60,10 +60,12 @@ rightclickharvest
 natures-compass
 trash-cans
 trashslot
-chisels-bits
 sophisticated-backpacks
 sophisticated-storage
 jei
 simple-voice-chat
 create-diesel-generators
 cf:aeronautical-diesel
+rechiseled
+rechiseled-create
+chisels-bits
