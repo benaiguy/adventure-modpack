@@ -86,6 +86,7 @@ natures-compass
 trash-cans
 trashslot
 sophisticated-storage
+chisels-bits
 rechiseled
 rechiseled-create
 

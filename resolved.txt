@@ -68,3 +68,4 @@ create-diesel-generators
 cf:aeronautical-diesel
 rechiseled
 rechiseled-create
+chisels-bits
