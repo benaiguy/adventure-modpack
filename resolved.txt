@@ -60,7 +60,6 @@ rightclickharvest
 natures-compass
 trash-cans
 trashslot
-chisels-bits
 sophisticated-backpacks
 sophisticated-storage
 jei

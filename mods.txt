@@ -86,7 +86,8 @@ natures-compass
 trash-cans
 trashslot
 sophisticated-storage
-chisels-bits
+rechiseled
+rechiseled-create
 
 ## Voice
 # Proximity voice chat. Server host must forward UDP 24454 (see docs/server-setup.md).
